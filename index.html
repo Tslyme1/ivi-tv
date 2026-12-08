@@ -1240,7 +1240,7 @@ const web=document.querySelector('#web-preview');
 const platformBtns=[...document.querySelectorAll('[data-platform]')];
 const remotePad=document.querySelector('.controls .remote');
 let platform='tv';
-const W={user:'dm',page:'profile',menu:'',dialog:'',plan:0};
+const W={user:'dm',page:'home',menu:'',dialog:'',plan:0};
 const webIsAuth=()=>selectedScenario==='authorized';
 const webButton=(id,html,cl='',attrs='')=>'<button type="button" class="'+cl+'" data-web-action="'+id+'" '+attrs+'>'+html+'</button>';
 const webBack=(id,label)=>webButton(id,ic('left')+label,'web-back');
@@ -1402,7 +1402,7 @@ function renderWeb(preserve=false){
  }
  layoutWebProfile();initWebProfile();
 }
-function resetWeb(){Object.assign(W,{user:'dm',page:webIsAuth()?'profile':'home',menu:'',dialog:'',plan:0,profileScroll:0,profileTab:'account',webChildren:[],slide:0});renderWeb();}
+function resetWeb(){Object.assign(W,{user:'dm',page:'home',menu:'',dialog:'',plan:0,profileScroll:0,profileTab:'account',webChildren:[],slide:0});renderWeb();}
 function switchPlatform(next){
  if(next===platform)return;
  closeScenarios();
@@ -1412,7 +1412,8 @@ function switchPlatform(next){
  tv.hidden=inWeb;tv.inert=inWeb;web.hidden=!inWeb;remotePad.hidden=inWeb;
  if(inWeb){
   simulate.hidden=true;
-  if(!web.firstElementChild)resetWeb();else layoutWebProfile();
+  clearTimeout(webMenuTimer);closedHover=false;
+  Object.assign(W,{page:'home',menu:'',dialog:''});renderWeb();
  }else{
   simulate.hidden=!(S.mode==='login'||S.mode==='add');scale();if(S.focus)putFocus(S.focus);
  }
