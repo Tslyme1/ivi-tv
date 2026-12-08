@@ -518,6 +518,9 @@
  .web-viewer-list{margin-bottom:12px}
 }
 
+/* Profile section headings use the same type as the profile name. */
+.profile-view:has(.profile-layout){--profile-heading-size:21px;--profile-heading-leading:26px}
+.profile-view .profile-who b,.profile-view .profile-pane h2{font-size:var(--profile-heading-size);line-height:var(--profile-heading-leading)}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
