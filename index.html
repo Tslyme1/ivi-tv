@@ -19,10 +19,8 @@
 .cross button:nth-child(1){grid-area:1/2}.cross button:nth-child(2){grid-area:2/1}.cross button:nth-child(3){grid-area:2/2;border:1px solid #ffffff1a;font-size:12px}.cross button:nth-child(4){grid-area:2/3}.cross button:nth-child(5){grid-area:3/2}
 .remote .remote-back{width:40px;height:40px;font-size:18px}.remote-hint{font:11px/15px system-ui;color:#a6a4af;text-align:center}
 @media(max-width:680px){.workspace{grid-template-columns:minmax(0,1fr) 92px;gap:8px}.remote{padding:10px 5px;border-radius:24px;margin-top:0;gap:9px}.remote .remote-back{width:30px;height:30px}.remote-hint{display:none}}
-.home,.home-track,.posters{transition:transform var(--move)}
+.home-track,.posters{transition:transform var(--move)}
 .home[data-zone=shelf] .home-track{transform:translateY(-320px)}
-.tv[data-depth=rail] .home{transform:translateX(89px)}
-.tv[data-depth=context] .home{transform:translateX(89px)}
 .rail-mask{width:70px}
 .shade,.shade.open-rail{z-index:2;opacity:0;transition:opacity var(--move);background:linear-gradient(90deg,#000 0%,#000 38.24%,#0000 100%)}
 .shade.open-rail{background:linear-gradient(90deg,#000 0%,#000 18%,#000c 38%,#0005 67%,transparent 100%)}
@@ -75,7 +73,6 @@
 .posters button:nth-child(2){background-position:0 0,-218px top}.posters button:nth-child(3){background-position:0 0,-436px top}.posters button:nth-child(4){background-position:0 0,-654px top}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 
-.tv[data-depth=context].is-chooser .home{transform:translateX(0)}
 .hero-art{background-size:cover;background-position:center top;right:54px}
 .hero-peek{right:0;width:54px;background-position:left center;background-size:auto 100%}
 .tv[data-depth=context].is-chooser .herocopy{opacity:0}
