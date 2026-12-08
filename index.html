@@ -99,6 +99,16 @@
 .pair .qr svg>rect:first-child,.share .qr svg>rect:first-child{fill:transparent}
 .back .icon{width:15px;height:15px}.sheet.add .pair{margin-top:24px}.code-help{font-weight:400}
 .person .avatar.gift{background:#32181a}
+
+/* Virtual remote: only the directional pad has a surface. */
+.remote{width:min(100%,150px);max-width:150px;padding:8px 0 0;background:transparent;border:0;border-radius:0}
+.remote .cross{width:100%;max-width:none;box-sizing:border-box;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr))}
+.remote .cross .ok,.remote .remote-back{background:#202026;border:1px solid #ffffff0f;color:#c5c3cc;box-sizing:border-box}
+.remote .cross .ok{font-weight:750}
+.remote .remote-back{width:calc((100% - 2px)/3);height:auto;aspect-ratio:1}
+.remote .remote-back svg{stroke-width:1.75}
+.remote .cross .ok:hover,.remote .remote-back:hover{background:#303038;color:#fff}
+.remote .cross .ok.is-used,.remote .remote-back.is-used{background:#41414b;color:#fff}
 </style></head>
 <body><main class="shell">
 <div class="lab"><div><h1>Иви ТВ</h1><p>Интерактивный прототип · переключение аккаунта</p></div><div class="lab-actions"><select id="scenario" aria-label="Начальный сценарий"><option value="authorized">Авторизован</option><option value="guest">Не авторизован</option><option value="share">Поделиться подпиской</option><option value="add">Новый аккаунт</option></select><button id="restart">С начала</button><button id="simulate" class="demo" hidden>Сымитировать вход с телефона</button><button id="full">На весь экран</button></div></div>
