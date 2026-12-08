@@ -368,7 +368,9 @@
 .web-content.is-profile{height:calc(100% - 55px);max-width:1600px;padding:0}
 .is-profile .profile-on-web{position:relative;inset:auto;height:100%;padding:clamp(18px,2.4cqw,38px) 5% 22px;background:#0b0b0e}
 .profile-on-web .profile-layout{grid-template-columns:clamp(170px,24cqw,295px) minmax(0,1fr);gap:clamp(19px,4cqw,52px)}
-.profile-on-web .profile-menu{overflow:auto;scrollbar-width:thin}
+.profile-on-web .profile-menu{display:flex;flex-direction:column;overflow:visible;min-height:0}
+.profile-on-web .profile-who{flex:none}
+.profile-on-web .profile-tabs{min-height:0;overflow:auto;scrollbar-width:none;padding:4px;margin:-4px}
 .profile-on-web .profile-pane{scrollbar-width:thin;scrollbar-color:#414045 transparent}
 .profile-on-web .profile-pane h2{font-size:clamp(24px,2.8cqw,36px);line-height:1.13}
 .profile-on-web .profile-who b{max-width:100%}
@@ -523,13 +525,63 @@
 .profile-view:has(.profile-layout){--profile-heading-size:21px;--profile-heading-leading:26px}
 .profile-view .profile-who b,.profile-view .profile-pane h2{font-size:var(--profile-heading-size);line-height:var(--profile-heading-leading)}
 /* Web profile identity: hover and keyboard focus use the TV-style avatar ring. */
-.profile-on-web .profile-who{background:transparent;transition:background-color 160ms ease}
+.profile-on-web .profile-who{background:transparent}
 .profile-on-web .profile-who>.icon{opacity:0;color:#fff;transition:opacity 160ms ease}
 .profile-on-web .profile-who .avatar{box-shadow:0 0 0 2px #0000,0 0 0 3.5px #fff0;transition:box-shadow 180ms ease}
-.profile-on-web .profile-who:is(:hover,:focus-visible){background-color:#222}
 .profile-on-web .profile-who:is(:hover,:focus-visible)>.icon{opacity:1}
 .profile-on-web .profile-who:is(:hover,:focus-visible) .avatar{outline:0;box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
 @media(prefers-reduced-motion:reduce){.profile-on-web .profile-who,.profile-on-web .profile-who>.icon,.profile-on-web .profile-who .avatar{transition:none}}
+/* The internal web pages run on the same logical grid and scale as the profile. */
+.web-content.is-inner{zoom:var(--ivi-web-scale);width:100%;max-width:828px;margin:0 auto;padding:24px 0 42px;font:500 15px/20px ivi-text,Arial,sans-serif}
+.is-inner>h1,.is-inner .web-title{font-size:29px;line-height:35px;font-weight:700}
+.is-inner>p,.is-inner .web-title+p{margin:6px 0 0;color:#a6a6a6;font-size:15px;line-height:21px}
+.is-inner .web-back{height:31px;gap:7px;margin:0 0 11px;font-size:14px;font-weight:700;text-decoration:none}
+.is-inner .web-back .icon{width:15px;height:15px}
+.is-inner .web-group{margin-top:24px}
+.is-inner .web-group h2,.is-inner .web-panel h2{font-size:21px;line-height:26px;margin:0 0 12px}
+.is-inner .web-grid{gap:8px}
+.is-inner .web-quick{min-height:64px;gap:14px;padding:12px 16px;border-radius:14px;background:#161616}
+.is-inner .web-quick:is(:hover,:focus-visible){background:#262626}
+.is-inner .web-quick b{font-size:17px;line-height:23px}
+.is-inner .web-quick small{font-size:13px;line-height:17px;color:#b1b1b1}
+.is-inner .web-quick img{width:40px;height:40px}
+.is-inner .web-quick .icon{width:18px;height:18px}
+.is-inner .web-panel{background:#161616;border-radius:14px;padding:18px 20px}
+.is-inner .web-panel>p{color:#aaa;font-size:15px;line-height:21px}
+.is-inner .web-family-grid,.is-inner .web-summary-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:start;gap:12px;margin-top:18px}
+.is-inner .web-member{min-height:54px;padding:8px 0;gap:12px;font-size:16px;line-height:21px}
+.is-inner .web-member .avatar{width:37px;height:37px;font-size:17px;flex:none}
+.is-inner .web-member small{display:block;color:#a3a3a3;font-size:13px;line-height:17px;font-weight:400}
+.is-inner .web-panel .web-family-kids{margin-top:20px;margin-bottom:6px}
+.is-inner .web-field{min-height:44px;background:#272727;border-radius:10px;padding:10px 12px;line-height:20px;font-size:15px;margin:12px 0 9px}
+.is-inner .web-primary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 18px;font-size:15px;line-height:20px;border-radius:12px;white-space:normal;text-decoration:none}
+.is-inner .web-panel form>.web-primary,.is-inner .web-checkout .web-primary{width:100%}
+.is-inner .web-brand{display:flex;align-items:center;gap:10px}
+.is-inner .web-brand>img{width:40px;height:40px}
+.is-inner .web-status{margin:8px 0 0;color:#76d99c}
+.is-inner .web-plan{min-height:276px;position:relative;isolation:isolate;border-radius:16px;overflow:hidden;padding:18px 20px;background:#161616}
+.is-inner .web-plan-art{position:absolute;inset:0 0 0 auto;width:55%;object-fit:cover;height:100%;opacity:.85;z-index:-2}
+.is-inner .web-plan::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#161616 40%,#161616d9 53%,#16161620 76%),linear-gradient(0deg,#161616,transparent 58%)}
+.is-inner .web-plan-copy{max-width:470px}
+.is-inner .web-plan-copy h2{margin-bottom:8px;font-size:17px;line-height:23px}
+.is-inner .web-plan-copy .web-group{margin-top:16px}
+.is-inner .web-plan-copy .web-period{display:grid;align-content:center;justify-items:start;gap:2px;min-height:59px;background:#262626;padding:9px 10px}
+.is-inner .web-period[aria-pressed=true]{background:#414141}
+.is-inner .web-period:is(:hover,:focus-visible){background:#505050}
+.is-inner .web-period>span{font-size:13px;color:#bbb}
+.is-inner .web-plan-copy .web-primary{margin-top:12px}
+.is-inner .web-checkout-label{min-height:45px;display:flex;align-items:center;gap:9px;font-weight:700}
+.is-inner .web-checkout-label input{accent-color:#ea0644}
+.is-inner .web-confirm{max-width:420px;padding:23px 24px}
+.is-inner .web-confirm .web-primary{margin-top:8px}
+.is-inner .web-detail-panel{max-width:540px;margin-top:18px}
+@container(max-width:720px){
+ .web-content.is-inner{zoom:1;width:auto;padding:16px 15px 25px}
+ .is-inner .web-family-grid,.is-inner .web-summary-grid{grid-template-columns:1fr}
+ .is-inner .web-plan .web-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .is-inner .web-plan-art{width:65%;opacity:.38}
+ .is-inner .web-plan-copy .web-period{padding:7px}
+}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -1248,13 +1300,25 @@ function webHome(){
   '<section class="web-group"><h2>'+(webIsAuth()?'Продолжить просмотр':'Залетевшие новинки')+'</h2><div class="web-posters">'+posterLinks.map((url,i)=>'<a class="web-poster poster-'+i+'" href="'+iviSite+url+'" aria-label="Открыть подборку '+(i+1)+' на Иви"></a>').join('')+'</div></section></div>';
 }
 function webFamily(){
- return webBack('profile','Профиль')+'<h1>Моя семья</h1><p>1 свободное место</p><div class="web-family-grid"><section class="web-panel"><h2>Участники подписки</h2>'+familyMembers.map(([,id,name])=>'<div class="web-member">'+avatar(id)+'<span>'+escapeHtml(name)+(id==='dm'?' · владелец подписки':'')+'</span></div>').join('')+'<h2 class="web-group">Детские аккаунты</h2><div class="web-member">'+avatar('ki')+'Детский аккаунт</div></section><section class="web-panel"><h2>Пригласи близкого</h2><p>Приглашение можно отправить на телефон или почту.</p><form data-web-form="invite"><input class="web-field" aria-label="Телефон или почта" placeholder="Телефон или почта" autocomplete="off" required><button class="web-primary">Пригласить</button><output class="web-feedback" aria-live="polite"></output></form></section></div>';
+ const roster=familyMembers.map(([,id,name,meta])=>'<div class="web-member">'+avatar(id)+'<span><b>'+escapeHtml(name)+'</b><small>'+meta+'</small></span></div>').join('');
+ const kids=['Детский аккаунт',...(W.webChildren||[])].map(name=>'<div class="web-member">'+avatar('ki')+'<b>'+escapeHtml(name)+'</b></div>').join('');
+ return webBack('profile','Профиль')+'<h1>Моя семья</h1><p>'+familyMembers.length+' участника · 1 свободное место</p>'+
+ '<div class="web-family-grid"><section class="web-panel"><h2>Участники подписки</h2>'+roster+'<h2 class="web-family-kids">Детские аккаунты</h2>'+kids+'</section>'+
+ '<section class="web-panel"><h2>Пригласи близкого</h2><p>Приглашение можно отправить на телефон или почту.</p><form data-web-form="invite"><input class="web-field" aria-label="Телефон или почта" placeholder="Телефон или почта" autocomplete="off" required><button class="web-primary">Пригласить</button><output class="web-feedback" aria-live="polite"></output></form></section></div>';
 }
 function webSubs(){
- if(W.page==='subs')return webBack('profile','Профиль')+'<h1>Все подписки</h1>'+webGroup('Подключённые',webTile('plan','Подписка Иви','Активна до '+DEMO_SUB.renewal,webPlanMark()),1)+webGroup('Доступные',webTile('amediateka','Иви + Амедиатека','Сериалы и кино')+webTile('start-plan','START','Фильмы и сериалы'),2);
- if(W.page==='plan')return webBack('subs','Все подписки')+'<h1>Подписка Иви</h1><p>Активна до '+DEMO_SUB.renewal+'</p>'+webGroup('Продлить подписку',PERIODS.map((p,i)=>webTile('period-'+i,p.label,p.price+(W.plan===i?' · выбран':''))).join(''))+'<div class="web-group">'+webButton('payment','Перейти к оплате','web-primary')+'</div><section class="web-group"><h2>Что входит в подписку</h2><p>Фильмы и сериалы без рекламы · Семейный доступ</p></section>';
- if(W.page==='payment')return webBack('plan','Подписка Иви')+'<h1>Оплата подписки</h1><div class="web-family-grid"><section class="web-panel"><h2>Способ оплаты</h2><label><input type="radio" name="web-pay" checked> Сбер ··· 4790</label></section><section class="web-panel"><h2>К оплате '+PERIODS[W.plan].price+'</h2><p>Демонстрационная оплата</p>'+webButton('paid','Оплатить','web-primary')+'</section></div>';
- return webBack('profile','Профиль')+'<section class="web-panel"><h2>Подписка продлена</h2><p>Это демо. Деньги не списаны.</p>'+webButton('profile','Вернуться в профиль','web-primary')+'</section>';
+ if(W.page==='subs')return webBack('profile','Профиль')+'<h1>Все подписки</h1>'+
+  webGroup('Подключённые',webTile('plan','Подписка Иви','Активна до '+DEMO_SUB.renewal,webPlanMark()),1)+
+  webGroup('Доступные',webTile('amediateka','Иви + Амедиатека','Сериалы и кино',ic('right'))+webTile('start-plan','START','Фильмы и сериалы',ic('right')),2);
+ if(W.page==='plan')return webBack('subs','Все подписки')+'<section class="web-plan"><img class="web-plan-art" src="'+gupArt+'" alt="">'+
+  '<div class="web-plan-copy"><div class="web-brand">'+webPlanMark()+'<h1 class="web-title">Подписка Иви</h1></div><p class="web-status">Активна до '+DEMO_SUB.renewal+'</p>'+
+  webGroup('Период подписки',PERIODS.map((p,i)=>webButton('period-'+i,'<span>'+p.label+'</span><b>'+p.price+'</b>'+(W.plan===i?'<span class="sr">выбран</span>':''),'web-quick web-period','aria-pressed="'+(W.plan===i)+'"')).join(''))+
+  webButton('payment','Перейти к оплате','web-primary')+'</div></section>'+
+  '<section class="web-group"><h2>Что входит в подписку</h2><div class="web-grid" style="--cols:2">'+webTile('family','Семейный доступ','Поделиться подпиской',ic('right'))+webTile('subs','Другие подписки','Посмотреть все предложения',ic('right'))+'</div></section>';
+ if(W.page==='payment')return webBack('plan','Подписка Иви')+'<h1>Оплата подписки</h1><div class="web-summary-grid">'+
+  '<section class="web-panel"><h2>Способ оплаты</h2><label class="web-checkout-label"><input type="radio" name="web-pay" checked> Сбер ··· 4790</label></section>'+
+  '<section class="web-panel web-checkout"><h2>К оплате '+PERIODS[W.plan].price+'</h2><p>'+PERIODS[W.plan].label+' · демонстрационная оплата</p>'+webButton('paid','Оплатить','web-primary')+'</section></div>';
+ return webBack('profile','Профиль')+'<section class="web-panel web-confirm"><h2>Подписка продлена</h2><p>Это демо. Деньги не списаны.</p>'+webButton('profile','Вернуться в профиль','web-primary')+'</section>';
 }
 const webInfo={
  saved:['Буду смотреть','Здесь будут фильмы и сериалы, которые ты сохранишь.'],history:['Просмотры','Здесь будут показаны последние просмотры.'],purchases:['Покупки','Купленные фильмы и сериалы появятся здесь.'],devices:['Устройства','Этот браузер · текущее устройство.'],settings:['Настройки профиля','Личные данные и управление профилями.'],methods:['Способы оплаты','Сбер ··· 4790 · демо'],connect:['Вход по коду с ТВ','Введи код с экрана телевизора.'],promo:['Активировать промокод','Проверь код подарка или акции.'],help:['Помощь','Поддержка по входу, подпискам и оплате.'],amediateka:['Иви + Амедиатека','В этом прототипе можно оформить только подписку Иви.'],'start-plan':['START','В этом прототипе можно оформить только подписку Иви.']
@@ -1265,13 +1329,13 @@ function webPage(){
  if(W.page==='family')return webFamily();
  if(['subs','plan','payment','paid'].includes(W.page))return webSubs();
  const [title,body]=webInfo[W.page]||webInfo.help;
- return webBack('profile','Профиль')+'<h1>'+title+'</h1><p>'+body+'</p>'+
- (['connect','promo'].includes(W.page)?'<form data-web-form="code" class="web-group"><input class="web-field" aria-label="Код" placeholder="Код" autocomplete="off" required><button class="web-primary">Продолжить</button><output class="web-feedback" aria-live="polite"></output></form>':'');
+ return webBack('profile','Профиль')+'<h1>'+title+'</h1><section class="web-panel web-detail-panel"><p>'+body+'</p>'+
+ (['connect','promo'].includes(W.page)?'<form data-web-form="code"><input class="web-field" aria-label="Код" placeholder="Код" autocomplete="off" required><button class="web-primary">Продолжить</button><output class="web-feedback" aria-live="polite"></output></form>':'')+'</section>';
 }
 function renderWeb(preserve=false){
  const scroll=preserve?web.scrollTop:0;
  const webBell='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17c1.7-1.6 2-3.1 2-6a5 5 0 0 1 10 0c0 2.9.3 4.4 2 6H5Zm5 3a2 2 0 0 0 4 0"/></svg>';
- web.innerHTML='<header class="web-head"><nav class="web-nav" aria-label="Разделы Иви">'+webButton('home','<img src="'+assets.logo+'" alt="Иви">')+webButton('home','Мой Иви')+webCatalogLinks()+'</nav><div class="web-actions"><a class="web-search-link" href="'+iviSite+'/search">'+ic('search')+'Поиск</a>'+(webIsAuth()?'<a class="web-icon-link" href="'+iviSite+'/profile/notifications" aria-label="Уведомления">'+webBell+'</a>':'' )+(webIsAuth()?webButton('subs','Все подписки','web-text')+'<div class="web-popper">'+webButton('avatar',avatar(W.user),'web-avatar','aria-label="Меню профиля" aria-expanded="'+Boolean(W.menu)+'"')+webMenu()+'</div>':webButton('auth','Войти','web-chip'))+'</div></header><main class="web-content'+(W.page==='profile'?' is-profile':W.page==='home'?' is-home':'')+'">'+webPage()+'</main>'+
+ web.innerHTML='<header class="web-head"><nav class="web-nav" aria-label="Разделы Иви">'+webButton('home','<img src="'+assets.logo+'" alt="Иви">')+webButton('home','Мой Иви')+webCatalogLinks()+'</nav><div class="web-actions"><a class="web-search-link" href="'+iviSite+'/search">'+ic('search')+'Поиск</a>'+(webIsAuth()?'<a class="web-icon-link" href="'+iviSite+'/profile/notifications" aria-label="Уведомления">'+webBell+'</a>':'' )+(webIsAuth()?webButton('subs','Все подписки','web-text')+'<div class="web-popper">'+webButton('avatar',avatar(W.user),'web-avatar','aria-label="Меню профиля" aria-expanded="'+Boolean(W.menu)+'"')+webMenu()+'</div>':webButton('auth','Войти','web-chip'))+'</div></header><main class="web-content'+(W.page==='profile'?' is-profile':W.page==='home'?' is-home':' is-inner')+'">'+webPage()+'</main>'+
  (W.dialog==='switch'?webSwitchDialog():W.dialog==='auth'?'<div class="web-auth"><section class="web-panel" role="dialog" aria-modal="true" aria-label="Войти в Иви">'+webButton('close','Закрыть','web-close web-chip')+'<h2>Войти в Иви</h2><p>Введи телефон или почту</p><form data-web-form="auth"><input class="web-field" aria-label="Телефон или почта" placeholder="Телефон или почта" autocomplete="off" required><button class="web-primary">Получить код</button><output class="web-feedback" aria-live="polite"></output></form></section></div>':webProfileDialog());
  web.scrollTop=scroll;
  if(W.dialog==='switch'){
