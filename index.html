@@ -52,9 +52,9 @@
 .family-list .person:last-child{min-height:56px}
 .pair{margin-top:22px}.sheet.login .pair{margin-top:44px}
 .remote-action,.sheet.login .remote-action{top:452px;background:#ffffff20}
-.share .pair{margin:8px 0 0}
-.share .share-family{display:inline-grid;justify-items:center;gap:4px;width:222px;margin-top:8px;padding:4px 8px;border-radius:12px;background:transparent}
-.share .share-family[data-focus]{box-shadow:inset 0 0 0 2px #fff}
+.share .pair{margin:16px 0 0;height:326px;display:grid;grid-template-rows:215px 1fr;justify-items:center;align-items:center}
+.share .share-family{appearance:none;display:inline-grid;justify-items:center;gap:4px;width:222px;margin:0;padding:4px 8px;border:0;border-radius:12px;outline:0;box-shadow:none;background:transparent}
+.share .share-family[data-focus]{background:#262626;box-shadow:inset 0 0 0 2px #fff}
 .share-family .stack{display:flex;align-items:center;padding:0 3px;isolation:isolate}
 .share-family .stack .avatar{width:34px;height:34px;font-size:15px;position:relative}
 .share-family .stack .avatar+.avatar{margin-left:-6px}
@@ -112,8 +112,8 @@
 .family-scroll .family-action{margin-top:16px}
 .family-scroll .family-action .avatar{border-radius:50%}
 .family-scroll .children-head{margin-top:24px;padding-top:16px;border-top:1px solid #ffffff24}
-.pair .qr,.share .qr{width:225px;height:225px;position:relative;border-radius:24px;background:linear-gradient(135deg,#FFFFFF42 0%,#FFFFFF21 32%,#FFFFFF21 68%,#FFFFFF42 100%);box-shadow:none}
-.pair .qr svg,.share .qr svg{width:225px;height:225px}
+.pair .qr,.share .qr{width:215px;height:215px;position:relative;border-radius:24px;background:linear-gradient(135deg,#FFFFFF42 0%,#FFFFFF21 32%,#FFFFFF21 68%,#FFFFFF42 100%);box-shadow:none}
+.pair .qr svg,.share .qr svg{position:absolute;top:50%;left:50%;width:225px;height:225px;transform:translate(-50%,-50%)}
 .pair .qr svg>rect:first-child,.share .qr svg>rect:first-child{fill:transparent}
 .back .icon{width:15px;height:15px}.sheet.add .pair{margin-top:24px}.code-help{font-weight:400}
 .person .avatar.gift{background:#32181a}
