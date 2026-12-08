@@ -425,7 +425,8 @@
 .profile-on-web .profile-layout{grid-template-columns:226px minmax(0,1fr);gap:38px}
 .profile-on-web .profile-pane h2{font-size:29px;line-height:35px}
 .profile-reader{position:relative;min-width:0;min-height:0}
-.profile-on-web .profile-pane{height:100%;scrollbar-width:none;scroll-padding-block:24px 36px}
+.profile-reader>.profile-pane{height:100%}
+.profile-on-web .profile-pane{scrollbar-width:none;scroll-padding-block:24px 36px}
 .profile-on-web .profile-menu{scrollbar-width:none}
 .profile-reader::before,.profile-reader::after{content:'';position:absolute;z-index:2;inset-inline:-6px;pointer-events:none;opacity:0;transition:opacity 160ms ease}
 .profile-reader::before{top:0;height:24px;background:linear-gradient(#000,transparent)}
@@ -832,7 +833,7 @@ function profileShell({viewer,tab,action,prefix='',webMode=false}){
  return '<section class="profile-view'+(webMode?' profile-on-web':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
  '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,ic(icon)+title,'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
- '</nav></aside>'+(webMode?'<div class="profile-reader">':'')+'<div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'?'Моя семья':title)+'</h2><div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div></section>').join('')+'</div>'+(webMode?'</div>':'')+'</div></section>';
+ '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'?'Моя семья':title)+'</h2><div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div></section>').join('')+'</div></div></div></section>';
 }
 function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button});}
 function profileInfo(){
@@ -851,9 +852,11 @@ function initProfileScroll(node){
  const pane=node.querySelector('.profile-pane');
  if(!pane)return;
  pane.scrollTop=S.profileScroll;
+ reflectProfileScrollEdges(pane);
  pane.addEventListener('scroll',()=>{
   if(pane!==activeProfilePane())return;
   S.profileScroll=pane.scrollTop;
+  reflectProfileScrollEdges(pane);
   const sections=[...pane.querySelectorAll('.profile-section')];
   const selected=sections.filter(s=>s.offsetTop<=pane.scrollTop+40).at(-1)??sections[0];
   if(selected&&pane===activeProfilePane())changeProfileTab(selected.dataset.profilePane);
@@ -1200,19 +1203,19 @@ function layoutWebProfile(){
  web.style.setProperty('--ivi-web-scale',String(scale));
  web.style.setProperty('--web-picker-height',web.clientHeight/Math.max(.85,Math.min(scale*.75,1.45))+'px');
  const pane=web.querySelector('.profile-reader .profile-pane');
- if(pane)reflectWebScrollEdges(pane);
+ if(pane)reflectProfileScrollEdges(pane);
 }
 new ResizeObserver(layoutWebProfile).observe(web);
-function reflectWebScrollEdges(pane){
+function reflectProfileScrollEdges(pane){
  const frame=pane.parentElement;
  frame.toggleAttribute('data-more-above',pane.scrollTop>2);
  frame.toggleAttribute('data-more-below',pane.scrollTop+pane.clientHeight<pane.scrollHeight-3);
 }
 function initWebProfile(){
  const pane=web.querySelector('.profile-on-web .profile-pane');if(!pane)return;
- pane.scrollTop=W.profileScroll||0;reflectWebScrollEdges(pane);
+ pane.scrollTop=W.profileScroll||0;reflectProfileScrollEdges(pane);
  pane.addEventListener('scroll',()=>{
-  W.profileScroll=pane.scrollTop;reflectWebScrollEdges(pane);
+  W.profileScroll=pane.scrollTop;reflectProfileScrollEdges(pane);
   const sections=[...pane.querySelectorAll('.profile-section')];
   const selected=sections.filter(s=>s.offsetTop<=pane.scrollTop+34).at(-1)??sections[0];
   if(selected)updateWebProfileSection(selected.dataset.profilePane);
