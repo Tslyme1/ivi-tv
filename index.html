@@ -698,7 +698,7 @@ const rail=()=>{
 };
 function chooser(){
  const ids=chooserIds();
- return '<section class="sheet" aria-label="Кто смотрит Иви"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё одно место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
+ return '<section class="sheet" aria-label="Кто смотрит Иви"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr('login')+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
