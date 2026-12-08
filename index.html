@@ -168,10 +168,10 @@
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div></div>
 <aside class="controls" aria-label="Управление прототипом">
 <div class="lab-actions"><div class="scenario-control">
-<button type="button" class="control-button scenario-trigger" id="scenario" aria-haspopup="listbox" aria-controls="scenario-options" aria-expanded="false"><span id="scenario-label">Выбрать сценарий</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+<button type="button" class="control-button scenario-trigger" id="scenario" aria-haspopup="listbox" aria-controls="scenario-options" aria-expanded="false"><span id="scenario-label">Авторизован</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <div class="scenario-options" id="scenario-options" role="listbox" aria-label="Сценарии" hidden>
-<button type="button" role="option" aria-selected="false" data-scenario="share">Поделиться подпиской</button>
-<button type="button" role="option" aria-selected="false" data-scenario="add">Новый аккаунт</button>
+<button type="button" role="option" aria-selected="true" data-scenario="authorized">Авторизован</button>
+<button type="button" role="option" aria-selected="false" data-scenario="guest">Не авторизован</button>
 </div></div>
 <button type="button" class="control-button quiet" id="simulate" hidden>Сымитировать вход с телефона</button></div>
 <div class="remote" aria-label="Виртуальный пульт"><div class="cross"><button data-remote="ArrowUp" aria-label="Вверх"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5-5 5 5"/></svg></button><button data-remote="ArrowLeft" aria-label="Влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5-5 5 5 5"/></svg></button><button class="ok" data-remote="Enter" aria-label="ОК">OK</button><button data-remote="ArrowRight" aria-label="Вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5 5 5-5 5"/></svg></button><button data-remote="ArrowDown" aria-label="Вниз"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5 5 5-5"/></svg></button></div><button class="remote-back" data-remote="Escape" aria-label="Назад"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5 5 9l5 4M5 9h8a3.5 3.5 0 0 1 0 7h-3"/></svg></button></div>
@@ -394,7 +394,6 @@ function steer(k){
 }
 function start(choice){
  lastHomeFocus='watch';++seq;clearTimeout(toastTimer);Object.assign(S,{mode:'home',area:'hero',focus:'watch',auth:choice!=='guest',profile:'dm',extended:false,back:[],extra:false,tab:0,toast:''});render();
- if(choice==='share'||choice==='add'){homeScreen('identity','rail');openIdentity();putFocus(choice);activate(choice);}
 }
 tv.addEventListener('click',e=>{const target=e.target.closest('[data-key]');if(!target)return;const key=target.dataset.key;putFocus(key);activate(key);});
 document.addEventListener('keydown',e=>{
@@ -407,7 +406,10 @@ document.addEventListener('keydown',e=>{
 document.querySelectorAll('[data-remote]').forEach(x=>x.addEventListener('click',()=>steer(x.dataset.remote)));
 const scenarioList=document.querySelector('#scenario-options'),scenarioLabel=document.querySelector('#scenario-label');
 const options=[...scenarioList.querySelectorAll('[data-scenario]')];
-const initialScenario=location.hash==='#guest'?'guest':'authorized';
+let selectedScenario=location.hash==='#guest'?'guest':'authorized';
+function reflectScenario(){
+ for(const option of options){const active=option.dataset.scenario===selectedScenario;option.setAttribute('aria-selected',String(active));if(active)scenarioLabel.textContent=option.textContent;}
+}
 function closeScenarios(restore=false){
  if(scenarioList.hidden)return;
  scenarioList.hidden=true;scenario.setAttribute('aria-expanded','false');
@@ -428,16 +430,15 @@ scenarioList.onkeydown=e=>{
  if(next!==undefined){e.preventDefault();e.stopPropagation();options[Math.min(options.length-1,Math.max(0,next))]?.focus();}
 };
 options.forEach(b=>b.onclick=()=>{
- options.forEach(x=>x.setAttribute('aria-selected',String(x===b)));
- scenarioLabel.textContent=b.textContent;closeScenarios();start(b.dataset.scenario);
+ selectedScenario=b.dataset.scenario;reflectScenario();closeScenarios();start(selectedScenario);
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.scenario-control'))closeScenarios();});
 document.querySelector('.scenario-control').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))closeScenarios();});
 document.querySelector('#restart').onclick=()=>{
- closeScenarios();options.forEach(b=>b.setAttribute('aria-selected','false'));scenarioLabel.textContent='Выбрать сценарий';start(initialScenario);
+ closeScenarios();start(selectedScenario);
 };
 simulate.onclick=()=>simulateSwitch(S.mode==='add'?'new':'dm');
 document.querySelector('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await viewport.requestFullscreen();}catch{}if(S.focus)putFocus(S.focus);};
 document.addEventListener('fullscreenchange',scale);
-start(initialScenario);
+reflectScenario();start(selectedScenario);
 </script></body></html>
