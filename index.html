@@ -52,14 +52,20 @@
 .family-list .person:last-child{min-height:56px}
 .pair{margin-top:22px}.sheet.login .pair{margin-top:44px}
 .remote-action,.sheet.login .remote-action{top:452px;background:#ffffff20}
-.share .pair{width:225px;margin:20px auto 0;display:grid;gap:4px}
+.share .pair{margin:8px 0 0}
+.share .share-family{display:inline-grid;justify-items:center;gap:4px;width:222px;margin-top:8px;padding:4px 8px;border-radius:12px;background:transparent}
+.share .share-family[data-focus]{box-shadow:inset 0 0 0 2px #fff}
+.share-family .stack{display:flex;align-items:center;padding:0 3px;isolation:isolate}
+.share-family .stack .avatar{width:34px;height:34px;font-size:15px;position:relative}
+.share-family .stack .avatar+.avatar{margin-left:-6px}
+.share-family .stack .avatar:nth-child(1){z-index:4}.share-family .stack .avatar:nth-child(2){z-index:3}.share-family .stack .avatar:nth-child(3){z-index:2}
+.share-family .family-copy{display:grid;justify-items:center;gap:1px;font-size:15px;line-height:18px}
+.share-family .family-copy b{display:flex;align-items:center;gap:4px}
+.share-family .family-copy .icon{width:12px;height:12px}
+.share-family .family-copy small{color:#ccc8d1;font-size:13px;line-height:16px}
 .share .qr{background:linear-gradient(140deg,#ffffff31,#ffffff1e);border-radius:25px;box-shadow:none}
 .share .qr svg>rect:first-child{fill:transparent}
-.share-family{display:grid;grid-template-columns:1fr 16px;grid-template-areas:"copy copy" "people arrow";position:relative;width:100%;height:114px;margin:0;padding:12px;border-radius:24px;gap:16px 8px;isolation:isolate;background:linear-gradient(135deg,#FFFFFF42 0%,#FFFFFF21 32%,#FFFFFF21 68%,#FFFFFF42 100%)}
-.share-family .stack{grid-area:people;display:flex;align-items:center;min-width:0;padding-left:4px;isolation:isolate}
 .tv[data-mode^="invite-"] [data-rail]{visibility:hidden}
-.share .share-family{height:92px;gap:8px;padding:10px 12px}
-.share .invite-method{min-height:44px;border-radius:12px;background:#ffffff20;font-size:15px;font-weight:700}
 .invite-phone .auth-keyboard{top:222px;left:324px;right:324px;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .invite-phone .auth-key{height:39px}
 .invite-phone .auth-continue{top:444px;left:324px;width:312px;height:40px}
@@ -76,13 +82,6 @@
 .invite-stage .invite-actions{position:absolute;bottom:58px;left:0;right:0;display:flex;justify-content:center;gap:12px}
 .invite-actions button{height:40px;padding:0 20px;border-radius:10px;background:#242424;color:#fff;font-size:15px;font-weight:700}
 .invite-actions .primary{background:#f30745}
-.share-family .stack .avatar{position:relative}
-.share-family .stack .avatar+.avatar{margin-left:-6px}
-.share-family .stack .avatar:nth-child(1){z-index:4}.share-family .stack .avatar:nth-child(2){z-index:3}.share-family .stack .avatar:nth-child(3){z-index:2}.share-family .stack .avatar:nth-child(4){z-index:1}
-.share-family .avatar{width:32px;height:32px;font-size:14px}
-.share-family .family-copy{grid-area:copy;font-size:18px;line-height:24px}
-.share-family .family-copy small{color:#d2cfd5;font-size:13px;line-height:18px}
-.share-family>.icon{grid-area:arrow;align-self:center}
 .share .qr svg{width:226px;height:226px}
 .remote button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .remote .remote-back svg{width:19px;height:19px}
@@ -723,7 +722,7 @@ function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr('login')+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
 }
 function sharing(){
- return '<section class="sheet share" aria-label="Поделиться подпиской">'+backButton()+'<h2>Поделиться подпиской</h2><p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p><div class="pair">'+qr('share')+button('invite-phone','Пригласить по номеру','invite-method')+button('family','<span class="stack">'+avatar('dm')+avatar('da')+avatar('vas')+avatar('ol')+'</span><span class="family-copy">Моя семья<small>Ещё 1 место</small></span>'+ic('right'),'share-family')+'</div></section>';
+ return '<section class="sheet share" aria-label="Поделиться подпиской">'+backButton()+'<h2>Поделиться подпиской</h2><p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p><div class="pair">'+qr('share')+button('family','<span class="stack" aria-hidden="true">'+familyMembers.map(([,aid])=>avatar(aid)).join('')+'</span><span class="family-copy"><b>Моя семья'+ic('right')+'</b><small>'+familyMembers.length+' участника</small></span>','share-family')+'</div>'+button('invite-phone','Пригласить по телефону'+ic('right'),'remote-action')+'</section>';
 }
 const familyMembers=[
  ['owner','dm','Дмитрий','Владелец подписки'],['dar','da','Дарья','В подписке'],
@@ -1272,7 +1271,7 @@ function steer(k){
  if(S.mode==='gup-confirm'){if(up||down)moveList(['back','done-demo'],delta);return;}
  if(S.mode==='profile-info'&&S.profileInfo==='profile-exit'){if(up||down)moveList(['back','sign-out-demo'],delta);return;}
  if(S.mode==='subscriptions-all'){if(up||down)moveList(['back','profile-plan','plan-amediateka','plan-start'],delta);return;}
- const keys={chooser:[...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','invite-phone','family'],family:familyKeys()}[S.mode];
+ const keys={chooser:[...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],family:familyKeys()}[S.mode];
  if(!keys)return;
  if(nkeys.includes(S.focus)){
    if(right)putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:keys[0]);
