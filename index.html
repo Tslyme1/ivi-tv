@@ -522,6 +522,14 @@
 /* Profile section headings use the same type as the profile name. */
 .profile-view:has(.profile-layout){--profile-heading-size:21px;--profile-heading-leading:26px}
 .profile-view .profile-who b,.profile-view .profile-pane h2{font-size:var(--profile-heading-size);line-height:var(--profile-heading-leading)}
+/* Web profile identity: hover and keyboard focus use the TV-style avatar ring. */
+.profile-on-web .profile-who{background:transparent;transition:background-color 160ms ease}
+.profile-on-web .profile-who>.icon{opacity:0;color:#fff;transition:opacity 160ms ease}
+.profile-on-web .profile-who .avatar{box-shadow:0 0 0 2px #0000,0 0 0 3.5px #fff0;transition:box-shadow 180ms ease}
+.profile-on-web .profile-who:is(:hover,:focus-visible){background-color:#222}
+.profile-on-web .profile-who:is(:hover,:focus-visible)>.icon{opacity:1}
+.profile-on-web .profile-who:is(:hover,:focus-visible) .avatar{outline:0;box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
+@media(prefers-reduced-motion:reduce){.profile-on-web .profile-who,.profile-on-web .profile-who>.icon,.profile-on-web .profile-who .avatar{transition:none}}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
