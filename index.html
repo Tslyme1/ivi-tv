@@ -189,7 +189,8 @@
 .tv .auth-key[data-focus],.tv .keyboard-group.mid .keyboard-row:first-child .auth-key[data-focus]{background:#f30745;color:#fff;box-shadow:none}
 .auth-key.language:not([data-focus]){color:#00bf4c}.auth-key.erase:not([data-focus]){color:#00a5ff}.auth-key.space:not([data-focus]){color:#f3be3f}.auth-key svg{vertical-align:middle;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.auth-key.space svg{width:42px;height:17px}
 .tv-auth.child .auth-entry,.tv-auth.form .auth-entry{top:169px}
-.chooser{position:relative;max-height:426px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:5px 6px 12px;margin-left:-6px}
+/* Keep the scaled avatar focus ring inside the scroll viewport. */
+.chooser{position:relative;max-height:429px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px 8px 12px;margin:19px 0 0 -8px}
 .chooser::-webkit-scrollbar{display:none}
 .family-scroll .person .avatar{border-radius:50%}.family-scroll .person>.pname,.family-scroll .person .pname,.chooser .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-view{padding:42px 44px 42px 88px;background:#000}
