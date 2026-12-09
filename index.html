@@ -1095,6 +1095,22 @@
 }
 .local-media-grid .media-rating{color:#2dc360;font-weight:700;flex:none}
 .local-media-grid .media-genre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Back sits on its own line above the internal profile heading. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer){
+ --profile-back-lift:34px;
+ inset-block-start:calc(-1 * var(--profile-back-lift));
+ padding-block-start:calc(var(--profile-head-align) + var(--profile-back-lift));
+}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-back{
+ position:absolute;inset:auto;inset-inline-start:0;inset-block-start:calc(-1 * var(--profile-back-lift));
+ transform:none;margin:0;width:28px;height:28px;
+}
+@container(max-width:720px){
+ [data-ui-version=nebula] .web-preview .profile-328 .local-detail:not(.local-drawer){
+  inset-block-start:0;
+  padding-block-start:calc(var(--profile-back-lift) + 4px);
+ }
+}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
