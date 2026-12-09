@@ -1007,7 +1007,7 @@ function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=fals
  (replaceNav?'<div class="profile-nav-title">'+action('profile-parent-back',ic('left'),'profile-nav-back','aria-label="Назад из профиля"')+'<strong>Профиль</strong></div>':'')+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
  '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,ic(icon)+(replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
- '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
+ '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title,action,webMode):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
 const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
 const replaceProfileNav=()=>document.documentElement.dataset.profileNav==='replace';
@@ -1019,15 +1019,15 @@ const profile328Groups={
  billing:[['promo-code','Активация промокода','','gift'],['profile-balance','Личный счёт','128 ₽','wallet'],['payment-methods','Способы оплаты','','card'],['receipts','Чеки','','invoice']],
  help:[['profile-settings','Настройки','','settings'],['help-signin','Поддержка','','help'],['profile-about','О сервисе','','info'],['profile-exit','Выйти','','exit']]
 };
-function profile328Row([id,title,meta,icon,sub]){
- if(id==='profile-plan')return subscriptionCard();
+function profile328Row([id,title,meta,icon,sub],action=button){
+ if(id==='profile-plan')return subscriptionCard(action);
  const chev='<svg class="profile328-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 2 4 6-4 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- return button(id,'<span class="profile328-row-icon">'+ic(icon)+'</span><span class="profile328-row-copy"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(meta?'<small class="profile328-meta">'+meta+'</small>':'')+(id==='profile-exit'?'':chev),'profile-item profile328-row');
+ return action(id,'<span class="profile328-row-icon">'+ic(icon)+'</span><span class="profile328-row-copy"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(meta?'<small class="profile328-meta">'+meta+'</small>':'')+(id==='profile-exit'?'':chev),'profile-item profile328-row');
 }
-function profile328Content(viewer,key,title){
- if(key==='account')return renderShortcuts(viewer).replace('Ещё 1 место</small>','Ещё 1 место бесплатно</small>');
- const rows=profile328Groups[key]||[];
- const list=arr=>'<div class="profile-items" role="group" aria-label="'+title+'">'+arr.map(profile328Row).join('')+'</div>';
+function profile328Content(viewer,key,title,action,webMode){
+ if(key==='account')return renderShortcuts(viewer,action).replace('Ещё 1 место</small>','Ещё 1 место бесплатно</small>');
+ const rows=(profile328Groups[key]||[]).map(row=>webMode&&row[0]==='device-list'?[row[0],row[1],'Этот браузер',row[3]]:row);
+ const list=arr=>'<div class="profile-items" role="group" aria-label="'+title+'">'+arr.map(row=>profile328Row(row,action)).join('')+'</div>';
  return key==='help'?list(rows.slice(0,-1))+list(rows.slice(-1)):list(rows);
 }
 function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button,profile328:profile328Enabled(),replaceNav:replaceProfileNav()});}
@@ -1417,10 +1417,10 @@ function webSwitchDialog(){
 }
 const webPlanMark=()=>'<img src="'+planMark+'" alt="">';
 function webProfile(){
- return profileShell({viewer:W.user,tab:W.profileTab||'account',action:webButton,prefix:'web-',webMode:true});
+ return profileShell({viewer:W.user,tab:W.profileTab||'account',action:webButton,prefix:'web-',webMode:true,profile328:profile328Enabled(),replaceNav:replaceProfileNav()});
 }
 const webProfileRoutes={
- 'profile-plan':'plan','subscriptions-all':'subs','share-profile':'family','quick-share':'family','quick-family':'family','family-profile':'family','payment-methods':'methods','promo-code':'promo','device-connect':'connect','help-signin':'help'
+ 'profile-plan':'plan','subscriptions-all':'subs','share-profile':'family','quick-share':'family','quick-family':'family','family-profile':'family','payment-methods':'methods','promo-code':'promo','device-connect':'connect','device-code':'connect','device-list':'devices','help-signin':'help'
 };
 const webProfileDialogs=new Set(['profile-account','children-profile','settings-recommend','settings-alerts','profile-balance','receipts','profile-settings','profile-about','profile-exit']);
 function webProfileDialog(){
@@ -1538,7 +1538,17 @@ function renderWeb(preserve=false){
  }
  layoutWebProfile();initWebProfile();
 }
-function resetWeb(){Object.assign(W,{user:'dm',page:'home',menu:'',dialog:'',plan:0,profileScroll:0,profileTab:'account',webChildren:[],slide:0});renderWeb();}
+window.addEventListener('ivi-ui-version-change',()=>{
+ if(W.page!=='profile')return;
+ const prev=web.querySelector('.profile-on-web');
+ if(!prev)return;
+ const focus=prev.contains(document.activeElement)?document.activeElement.dataset.webAction:null;
+ prev.outerHTML=webProfile();
+ layoutWebProfile();initWebProfile();
+ const restored=focus&&web.querySelector('.profile-on-web [data-web-action="'+focus+'"]');
+ if(restored)restored.focus({preventScroll:true});
+});
+function resetWeb(){Object.assign(W,{user:'dm',page:'home',menu:'',dialog:'',plan:0,profileScroll:0,profileTab:'account',profileReturn:'',webChildren:[],slide:0});renderWeb();}
 function switchPlatform(next){
  if(next===platform)return;
  closeScenarios();
@@ -1584,7 +1594,8 @@ web.addEventListener('click',e=>{
    W.slide=((W.slide||0)+webSlides.length+(id==='prev-slide'?-1:1))%webSlides.length;
    renderWeb(true);focusAction(id);return;
  }
- if(id.startsWith('p-tab-')){
+ if(id==='profile-parent-back'){W.page='home';W.menu='';W.dialog='';W.profileReturn='';renderWeb();focusAction('avatar');return;}
+ if(id?.startsWith('p-tab-')){
    const k=id.slice(6),pane=web.querySelector('.profile-on-web .profile-pane'),section=web.querySelector('#web-profile-pane-'+k);
    if(pane&&section){updateWebProfileSection(k);pane.scrollTo({top:section.offsetTop,behavior:reducedMotion()?'instant':'smooth'});}
    return;
@@ -1619,7 +1630,11 @@ web.addEventListener('click',e=>{
  }else{
    if(!webIsAuth()&&id!=='home'){W.dialog='auth';renderWeb(true);web.querySelector('.web-auth input').focus();return;}
    if(id==='quick-year')W.plan=PERIODS.findIndex(p=>p.id==='year');
-   W.page=id==='quick-year'?'plan':(webProfileRoutes[id]||id);W.menu='';W.dialog='';renderWeb();
+   const from=W.page,next=id==='quick-year'?'plan':(webProfileRoutes[id]||id);
+   if(profile328Enabled()&&from==='profile'&&next!=='profile'&&next!=='home')W.profileReturn=id;
+   W.page=next;W.menu='';W.dialog='';renderWeb();
+   if(profile328Enabled()&&next==='profile'&&W.profileReturn){focusAction(W.profileReturn);W.profileReturn='';return;}
+   if(next==='home')W.profileReturn='';
    const heading=web.querySelector('main h1,main h2');
    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
  }

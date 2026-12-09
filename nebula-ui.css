@@ -70,68 +70,68 @@
 [data-ui-version=nebula] .tv .paper-hero [data-nb="button"]{border-radius:var(--nb-pill)}
 @media(prefers-reduced-motion:reduce){.version-pick button{transition:none}}
 
-/* Figma 328:74446 — TV profile only, with the global rail kept visible. */
-[data-ui-version=nebula] .tv .profile-328{--profile-card-fill:#191919;--profile-card-active:#292929;--profile328-group:#141414;--profile328-divider:#242424;color:#fff}
-[data-ui-version=nebula] .tv .profile-328 .profile-menu{position:relative;border-color:#232323}
-[data-ui-version=nebula] .tv .profile-328 .profile-tab{min-height:43px;padding:0 12px;gap:12px;border-radius:22px;font-size:14px;line-height:18px;color:#a3a3a3}
-[data-ui-version=nebula] .tv .profile-328 .profile-tab>.icon{width:18px;height:18px;color:#e3e3e3}
-[data-ui-version=nebula] .tv .profile-328 .profile-tab[aria-current=location]{background:#191919;color:#fff}
-[data-ui-version=nebula] .tv .profile-328 .profile-tab[data-focus]{background:#292929;color:#fff}
-[data-ui-version=nebula] .tv .profile-328 .profile-who{height:60px;margin:0 0 28px;gap:14px}
-[data-ui-version=nebula] .tv .profile-328 .profile-who .avatar{width:56px;height:56px;flex:none}
-[data-ui-version=nebula] .tv .profile-328 .profile-who small{color:#a3a3a3}
-.tv .profile-328 .profile-pane>.profile-section{border:0;padding:0;margin:0}
-.tv .profile-328 .profile-pane>.profile-section+.profile-section{margin-top:40px}
-.tv .profile-328 .profile-pane>.profile-section:last-child{padding-bottom:12px}
-.tv .profile-328 .profile-pane>.profile-section h2{margin:0 0 8px;padding:0 12px;font-size:15px;line-height:20px;font-weight:700;color:#999}
-.tv .profile-328 .profile-pane>[data-profile-pane=account] h2{padding:0;font-size:21px;line-height:27px;color:#e0e0e0}
-[data-ui-version=nebula] .tv .profile-328 .profile-promos{gap:8px}
-[data-ui-version=nebula] .tv .profile-328 .profile-promos>.promo-year{display:flex;position:relative;min-height:134px;height:134px;justify-content:space-between;align-items:flex-start;padding:16px;gap:0;overflow:hidden;border-radius:14px}
-[data-ui-version=nebula] .tv .profile-328 .promo-year>span b{font-size:17px;line-height:22px}
-[data-ui-version=nebula] .tv .profile-328 .promo-year>span small{margin-top:4px;line-height:17px;color:#a3a3a3}
-[data-ui-version=nebula] .tv .profile-328 .promo-year .promo-cta{display:grid;place-items:center;min-height:32px;height:32px;margin:0;padding:0 16px;font-size:15px;line-height:18px;font-weight:600;background:#2c2c2c}
-[data-ui-version=nebula] .tv .profile-328 .promo-year>img{width:128px;height:109px;top:5px;right:16px;bottom:auto}
-[data-ui-version=nebula] .tv .profile-328 .profile-quick-grid{gap:8px}
-[data-ui-version=nebula] .tv .profile-328 .profile-quick-grid .profile-item{min-height:68px;height:68px}
-[data-ui-version=nebula] .tv .profile-328 .profile-section>.profile-items{padding:4px 12px;display:grid;gap:0;background:var(--profile328-group);border-radius:16px}
-[data-ui-version=nebula] .tv .profile-328 .profile-section>.profile-items+.profile-items{margin-top:2px;padding-block:0}
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item{position:relative;min-height:58px;height:58px;padding:0 1px;display:flex;gap:12px;justify-content:flex-start;background:none;border-radius:10px}
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item+.profile-item::before{content:'';position:absolute;left:40px;right:0;top:0;height:1px;background:var(--profile328-divider);pointer-events:none}
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]{background:#292929;box-shadow:inset 0 0 0 2px #fff}
-.tv .profile-328 .profile328-row-icon{width:28px;height:32px;display:grid;place-items:center;color:#a3a3a3;flex:none}
-.tv .profile-328 .profile328-row-icon>.icon{width:22px;height:22px}
-.tv .profile-328 .profile328-row-copy{min-width:0;flex:1;display:grid;gap:2px}
-.tv .profile-328 .profile328-row-copy b,.tv .profile-328 .sub-plan-title{font-size:13px;font-weight:600;line-height:16px}
-[data-ui-version=nebula] .tv .profile-328 .profile328-row small,.tv .profile-328 .sub-plan small{font-size:12px;line-height:15px;color:#aaa}
-.tv .profile-328 .profile328-meta{white-space:nowrap;margin-left:auto}
-.tv .profile-328 .profile328-chevron,.tv .profile-328 .sub-plan>.icon{width:14px;height:14px;color:#a3a3a3;flex:none}
-.tv .profile-328 .sub-plan-mark{width:32px;height:32px}
-.tv .profile-328 .sub-plan-content{display:grid;gap:2px}
-[data-ui-version=nebula] .tv .profile-328:has(.profile-layout){--profile-card-fill:#191919;--profile-card-active:#292929}
-[data-ui-version=nebula] .tv .profile-328 .profile-tab{white-space:nowrap;letter-spacing:0}
-[data-ui-version=nebula] .tv .profile-328 .profile-tab[data-key=p-tab-help]{font-size:13px}
-[data-ui-version=nebula] .tv .profile-328 .profile-quick-grid .quick-share>svg{width:20px;height:20px;padding:0;background:none;margin-right:8px}
-[data-ui-version=nebula] .tv .profile-328 .profile-reader::before{height:9px;background:linear-gradient(#000,transparent)}
+/* Figma 328:74446 — shared TV and Web profile styling. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328{--profile-card-fill:#191919;--profile-card-active:#292929;--profile328-group:#141414;--profile328-divider:#242424;color:#fff}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-menu{position:relative;border-color:#232323}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab{min-height:43px;padding:0 12px;gap:12px;border-radius:22px;font-size:14px;line-height:18px;color:#a3a3a3}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab>.icon{width:18px;height:18px;color:#e3e3e3}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab[aria-current=location]{background:#191919;color:#fff}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab[data-focus]{background:#292929;color:#fff}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-who{height:60px;margin:0 0 28px;gap:14px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-who .avatar{width:56px;height:56px;flex:none}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-who small{color:#a3a3a3}
+:is(.tv,.web-preview) .profile-328 .profile-pane>.profile-section{border:0;padding:0;margin:0}
+:is(.tv,.web-preview) .profile-328 .profile-pane>.profile-section+.profile-section{margin-top:40px}
+:is(.tv,.web-preview) .profile-328 .profile-pane>.profile-section:last-child{padding-bottom:12px}
+:is(.tv,.web-preview) .profile-328 .profile-pane>.profile-section h2{margin:0 0 8px;padding:0 12px;font-size:15px;line-height:20px;font-weight:700;color:#999}
+:is(.tv,.web-preview) .profile-328 .profile-pane>[data-profile-pane=account] h2{padding:0;font-size:21px;line-height:27px;color:#e0e0e0}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-promos{gap:8px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-promos>.promo-year{display:flex;position:relative;min-height:134px;height:134px;justify-content:space-between;align-items:flex-start;padding:16px;gap:0;overflow:hidden;border-radius:14px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .promo-year>span b{font-size:17px;line-height:22px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .promo-year>span small{margin-top:4px;line-height:17px;color:#a3a3a3}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .promo-year .promo-cta{display:grid;place-items:center;min-height:32px;height:32px;margin:0;padding:0 16px;font-size:15px;line-height:18px;font-weight:600;background:#2c2c2c}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .promo-year>img{width:128px;height:109px;top:5px;right:16px;bottom:auto}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-quick-grid{gap:8px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-quick-grid .profile-item{min-height:68px;height:68px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-section>.profile-items{padding:4px 12px;display:grid;gap:0;background:var(--profile328-group);border-radius:16px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-section>.profile-items+.profile-items{margin-top:2px;padding-block:0}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item{position:relative;min-height:58px;height:58px;padding:0 1px;display:flex;gap:12px;justify-content:flex-start;background:none;border-radius:10px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item+.profile-item::before{content:'';position:absolute;left:40px;right:0;top:0;height:1px;background:var(--profile328-divider);pointer-events:none}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item[data-focus]{background:#292929;box-shadow:inset 0 0 0 2px #fff}
+:is(.tv,.web-preview) .profile-328 .profile328-row-icon{width:28px;height:32px;display:grid;place-items:center;color:#a3a3a3;flex:none}
+:is(.tv,.web-preview) .profile-328 .profile328-row-icon>.icon{width:22px;height:22px}
+:is(.tv,.web-preview) .profile-328 .profile328-row-copy{min-width:0;flex:1;display:grid;gap:2px}
+:is(.tv,.web-preview) .profile-328 .profile328-row-copy b,:is(.tv,.web-preview) .profile-328 .sub-plan-title{font-size:13px;font-weight:600;line-height:16px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile328-row small,:is(.tv,.web-preview) .profile-328 .sub-plan small{font-size:12px;line-height:15px;color:#aaa}
+:is(.tv,.web-preview) .profile-328 .profile328-meta{white-space:nowrap;margin-left:auto}
+:is(.tv,.web-preview) .profile-328 .profile328-chevron,:is(.tv,.web-preview) .profile-328 .sub-plan>.icon{width:14px;height:14px;color:#a3a3a3;flex:none}
+:is(.tv,.web-preview) .profile-328 .sub-plan-mark{width:32px;height:32px}
+:is(.tv,.web-preview) .profile-328 .sub-plan-content{display:grid;gap:2px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328:has(.profile-layout){--profile-card-fill:#191919;--profile-card-active:#292929}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab{white-space:nowrap;letter-spacing:0}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab[data-key=p-tab-help]{font-size:13px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-quick-grid .quick-share>svg{width:20px;height:20px;padding:0;background:none;margin-right:8px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before{height:9px;background:linear-gradient(#000,transparent)}
 
-/* TV rows: focus inside the group, with breathing room around content. */
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item{
+/* Keep the row content aligned; only the ring grows toward the group edges. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item{
  padding-inline:10px; isolation:isolate;
 }
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item+.profile-item::before{
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item+.profile-item::before{
  left:50px; right:10px;
 }
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]{
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item:is([data-focus],:focus-visible){
  background:transparent; box-shadow:none; outline:none;
 }
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]::after{
- content:""; position:absolute; inset:4px 0; z-index:-1; pointer-events:none;
- border-radius:12px; background:#282828; box-shadow:inset 0 0 0 2px #fff;
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item:is([data-focus],:focus-visible)::after{
+ content:""; position:absolute; inset:-2px -10px; z-index:-1; pointer-events:none;
+ border-radius:18px; background:#262626; box-shadow:inset 0 0 0 2px #fff;
 }
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]::before,
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]+.profile-item::before{
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item:is([data-focus],:focus-visible)::before,
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item:is([data-focus],:focus-visible)+.profile-item::before{
  visibility:hidden;
 }
-[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus] :is(.profile328-row-icon,.profile328-chevron,.sub-plan>.icon){color:#e5e5e5}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item:is([data-focus],:focus-visible){z-index:1}
 
 /* TV-only replacement navigation experiment: the content stays aligned to the other versions. */
 .version-pick button[data-ui-pick=profile-menu]{grid-column:1/-1}
@@ -147,3 +147,56 @@
 [data-profile-nav=replace] .tv .profile-nav-replace .profile-tabs{width:238px;gap:6px}
 [data-profile-nav=replace] .tv .profile-nav-replace .profile-tab{min-height:40px}
 [data-profile-nav=replace] .tv .profile-chooser-back{position:absolute;top:0;right:0}
+
+/* Web keeps its native header and input behavior. Shared profile rows use a quiet
+   pointer hover, and the same inset ring as TV only for keyboard focus. */
+[data-ui-version=nebula] .web-preview .profile-on-web.profile-328{background:#000;--nb-secondary:#a3a3a3}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-tab:hover{background:#202020}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-tab:focus-visible,
+[data-ui-version=nebula] .web-preview .profile-328 :is(.promo-year,.profile-quick-grid .profile-item):focus-visible{
+ outline:none;box-shadow:inset 0 0 0 2px #fff;background:#282828
+}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-items>.profile-item:is(:hover,:focus-visible){
+ outline:none;background:transparent;box-shadow:none
+}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-items>.profile-item:hover:not(:focus-visible)::after{
+ content:"";position:absolute;inset:2px -8px;z-index:-1;pointer-events:none;border-radius:16px;background:#282828
+}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-items>.profile-item:is(:hover,:focus-visible)::before,
+[data-ui-version=nebula] .web-preview .profile-328 .profile-items>.profile-item:is(:hover,:focus-visible)+.profile-item::before{
+ visibility:hidden
+}
+[data-profile-nav=replace] .web-preview:has(.profile-nav-replace) .web-nav>:not(:first-child),
+[data-profile-nav=replace] .web-preview:has(.profile-nav-replace) .web-actions{display:none}
+[data-profile-nav=replace] .web-preview .profile-nav-title{
+ display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#eee;font-size:21px;line-height:26px
+}
+[data-profile-nav=replace] .web-preview .profile-nav-back{
+ display:grid;place-items:center;flex:none;width:38px;height:34px;background:#191919;border-radius:10px;color:#fff
+}
+[data-profile-nav=replace] .web-preview .profile-nav-back:hover{background:#282828}
+[data-profile-nav=replace] .web-preview .profile-nav-back .icon{width:18px;height:18px}
+[data-profile-nav=replace] .web-preview .profile-nav-replace .profile-who{margin-bottom:14px}
+@container(max-width:620px){
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-who{height:44px;margin-bottom:12px}
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-who .avatar{width:40px;height:40px}
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-tab{min-height:36px;padding:0 9px;gap:6px}
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-promos>.promo-year{padding-right:104px}
+ [data-ui-version=nebula] .web-preview .profile-328 .promo-year>img{width:88px;height:80px;right:9px;top:10px}
+ [data-profile-nav=replace] .web-preview .profile-nav-title{margin-bottom:8px;font-size:17px}
+}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-tabs{grid-template-columns:minmax(0,1fr)}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-tab{min-width:0}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-who{
+ display:grid;grid-template-columns:56px minmax(0,1fr) 16px;align-items:center;width:100%;gap:10px
+}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-who b{max-width:none}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-who>.icon{width:16px;height:16px;margin:0}
+[data-profile-nav=replace] .web-preview:has(.profile-nav-replace)>.web-head{display:none}
+[data-profile-nav=replace] .web-preview:has(.profile-nav-replace) .web-content.is-profile{height:100%}
+@container(max-width:720px){
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-who{grid-template-columns:40px minmax(0,1fr) 16px;max-width:220px}
+}
+
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-section>.profile-items+.profile-items>.profile-item:is([data-focus],:focus-visible)::after{inset-block:2px}
+[data-ui-version=nebula] .web-preview .profile-328 .profile-tab[data-web-action=p-tab-help]{font-size:12px}
