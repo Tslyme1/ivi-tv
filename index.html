@@ -1089,20 +1089,16 @@
 }
 .local-media-grid .media-rating{color:#2dc360;font-weight:700;flex:none}
 .local-media-grid .media-genre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Put the return control next to the heading without moving the content grid. */
+/* Align the entire return-and-title row with the content it labels. */
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-back{
- position:absolute;inset:auto;inset-inline-end:100%;margin:0 5px 0 0;
- inset-block-start:calc(var(--profile-head-line) / 2);transform:translateY(-50%);
- width:min(28px,calc(var(--profile-back-lane) - 6px));height:auto;
+ --profile-back-size:26px;
+ position:static;order:-1;inset:auto;transform:none;
+ margin:calc((var(--profile-head-line) - var(--profile-back-size)) / 2) 0 0;
+ width:var(--profile-back-size);height:var(--profile-back-size);
  background:none;color:#a6a6a6;box-shadow:none;
 }
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-back:is([data-focus],:focus){
  background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none;
-}
-@container(max-width:720px){
- [data-ui-version=nebula] .web-preview .profile-328 .local-detail:not(.local-drawer) .local-back{
-  position:static;order:-1;transform:none;width:26px;height:26px;margin:0;
- }
 }
 /* Match the top of the profile avatar to the compact TV logo. */
 [data-ui-version=nebula] .tv .profile-328:not(.profile-nav-replace){
@@ -1110,7 +1106,7 @@
  padding-block-start:var(--profile-scroll-inset-top);
 }
 [data-ui-version=nebula] .tv .profile-328:not(.profile-nav-replace) .local-detail:not(.local-drawer) .local-back{
- width:min(23px,calc(var(--profile-back-lane) - 6px));height:auto;
+ --profile-back-size:23px;
 }
 /* Screen-level motion leaves focus and both navigation trees live. */
 .profile-screen-enter{animation:profile-screen-in 245ms cubic-bezier(.22,.72,.24,1) both}
