@@ -964,13 +964,13 @@
 }
 .sub-plan-group+.sub-plan-group{margin-top:13px}
 .sub-plan-group h3{margin:0 10px 6px;font-size:13px;line-height:18px}
-.sub-plan-group .profile-items{padding:4px 10px;display:grid;gap:0;background:#141414;border-radius:16px}
+.sub-plan-group .profile-items{--sub-cell-gutter:12px;padding:4px var(--sub-cell-gutter);display:grid;gap:0;background:#141414;border-radius:16px}
 .sub-plan-group .profile-items>.sub-plan-row{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:58px;height:auto;padding:8px 8px;background:transparent;color:#fff;text-align:left;border-radius:10px;isolation:isolate}
 .sub-plan-group .sub-plan-row+.sub-plan-row::before{content:'';position:absolute;inset:0 0 auto;height:1px;background:#242424;pointer-events:none}
 .sub-plan-group .profile-items>.sub-plan-row[aria-current=true]:not([data-focus],:focus-visible){background:#212121}
 [data-ui-version=nebula] :is(.tv,.web-preview) .sub-plan-group .profile-items>.sub-plan-row:is([data-focus],:focus-visible){background:transparent;outline:none;box-shadow:none;z-index:1}
 /* One inset focus ring, using the same profile fill, radius and motion. */
-.sub-plan-group .sub-plan-row:is([data-focus],:focus-visible)::after{content:'';position:absolute;inset:2px -8px;z-index:-1;border-radius:18px;background:#262626;box-shadow:inset 0 0 0 2px #fff;pointer-events:none}
+.sub-plan-group .sub-plan-row:is([data-focus],:focus-visible)::after{content:'';position:absolute;inset:-2px calc(2px - var(--sub-cell-gutter));z-index:-1;border-radius:18px;background:#262626;box-shadow:inset 0 0 0 2px #fff;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.tv .sub-plan-group .sub-plan-row[data-focus]::after{animation:profile-focus-arrive 180ms cubic-bezier(.2,.8,.2,1) both}}
 .sub-plan-group .sub-plan-row:is([data-focus],:focus-visible)::before,.sub-plan-group .sub-plan-row:is([data-focus],:focus-visible)+.sub-plan-row::before{visibility:hidden}
 .sub-plan-group .profile328-row-icon{width:32px;height:32px;flex:none;display:grid;place-items:center}
@@ -1004,9 +1004,8 @@
 .sub-slide:is([data-focus],:focus-visible) .sub-slide-cta{box-shadow:0 0 0 2px #fff}
 @container(max-width:600px){
  .web-preview .sub-columns{grid-template-columns:minmax(135px,34%) minmax(0,1fr)}
- .web-preview .sub-plan-group .profile-items{padding-inline:6px}
+ .web-preview .sub-plan-group .profile-items{--sub-cell-gutter:8px}
  .web-preview .sub-plan-group .profile-items>.sub-plan-row{padding-inline:4px;gap:5px}
- .web-preview .sub-plan-group .sub-plan-row:is([data-focus],:focus-visible)::after{inset-inline:-4px}
  .web-preview .sub-plan-group .profile328-row-icon,.web-preview .sub-plan-group .sub-plan-logo{width:24px;height:24px}
  .web-preview .sub-plan-group .profile328-chevron{display:none}
  .web-preview .sub-slide-mark{top:11px;right:11px}
@@ -1287,10 +1286,10 @@
 .device-confirm-layer .device-confirm-copy{display:grid;align-content:start;justify-content:stretch;gap:5px;padding:0;flex:none}
 .device-confirm-copy h2{margin:0;color:white;font-size:24px;line-height:28px;font-weight:700;text-align:left}
 .device-confirm-copy p{margin:0;max-width:none;text-align:left}
-.device-confirm-art{display:grid;place-items:center;min-height:133px;margin:22px 0 24px;flex:none}
-.device-mock{position:relative;display:block;width:var(--mock-w,166px);max-width:100%;aspect-ratio:var(--mock-ratio,166 / 133);flex:none}
+.device-confirm-art{--device-art-scale:1.16;display:grid;place-items:center;min-height:156px;padding-block:12px;flex:1 0 auto}
+.device-mock{position:relative;display:block;width:calc(var(--mock-w,166px) * var(--device-art-scale,1));max-width:100%;aspect-ratio:var(--mock-ratio,166 / 133);flex:none}
 .device-mock-base{display:block;width:100%;height:100%;object-fit:contain}
-.device-mock-badge{position:absolute;left:50%;top:var(--badge-y,43%);transform:translate(-50%,-50%);width:var(--badge-size,40px);height:var(--badge-size,40px);display:grid;place-items:center}
+.device-mock-badge{position:absolute;left:50%;top:var(--badge-y,43%);transform:translate(-50%,-50%);width:calc(var(--badge-size,40px) * var(--device-art-scale,1));height:calc(var(--badge-size,40px) * var(--device-art-scale,1));display:grid;place-items:center}
 .device-mock-badge .avatar{width:100%;height:100%;border-radius:50%;font-size:14px}
 .device-mock[data-device-kind=desktop]{--badge-y:40%}
 .device-mock[data-device-kind=phone]{--mock-w:58px;--mock-ratio:58 / 110;--badge-size:24px;--badge-y:50%}
@@ -1299,21 +1298,14 @@
 .device-mock[data-device-kind=box]{--mock-ratio:166 / 100;--badge-size:25px;--badge-y:61%;--badge-x:40%}
 .device-mock[data-device-kind=box] .device-mock-badge{left:var(--badge-x)}
 .web-preview .device-confirm-layer .device-confirm{padding-block-start:36px}
-@container(max-width:720px){
- .web-preview .device-confirm-layer .device-confirm-art{min-height:0;margin:8px 0 10px}
- .web-preview .device-confirm-layer .device-mock{width:calc(var(--mock-w,166px) * .52)}
- .web-preview .device-confirm-layer .device-mock-badge{width:calc(var(--badge-size,40px) * .52);height:calc(var(--badge-size,40px) * .52)}
-}
-.device-confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.device-confirm-actions{flex:none;margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .device-confirm-actions .device-confirm-button{min-width:0;margin:0;padding:9px 10px;background:#222;color:#fff;border-radius:11px;justify-content:center;text-align:center}
 .device-confirm-actions .device-confirm-button:is([data-focus],:focus-visible){background:var(--ivi-action-focus,#e30740);outline:none;box-shadow:none}
 .device-confirm-actions .device-confirm-button{min-height:40px;width:100%;display:grid;place-items:center;line-height:1.2;font-size:14px;font-weight:650}
 @container(max-width:720px){
  .web-preview .device-confirm-layer .device-confirm{padding-block-end:15px}
  [data-ui-version=nebula] .web-preview .device-confirm-layer .local-drawer.device-confirm{background:linear-gradient(270deg,#000 82%,#000e)}
- .web-preview .device-confirm-art{min-height:98px;margin:12px 0 14px}
- .web-preview .device-mock{width:calc(var(--mock-w,166px) * .68)}
- .web-preview .device-mock-badge{width:calc(var(--badge-size,40px) * .68);height:calc(var(--badge-size,40px) * .68)}
+ .web-preview .device-confirm-layer .device-confirm-art{--device-art-scale:.64;min-height:96px;padding-block:6px}
  .web-preview .device-confirm-actions .device-confirm-button{min-height:29px;padding:5px 8px;font-size:11px}
 }
 /* Screen-level motion leaves focus and both navigation trees live. */
@@ -1858,13 +1850,9 @@ function refreshSubscriptionPeek(list){list?.parentElement.toggleAttribute('data
 function revealSubscriptionFocus(el){
  const list=el.closest('.sub-plan-list');
  if(!list)return;
- const a=list.getBoundingClientRect(),b=el.getBoundingClientRect(),k=a.height/list.offsetHeight||1;
- const top=list.scrollTop+(b.top-a.top)/k,bottom=top+el.offsetHeight;
- let target=list.scrollTop;
- if(top<target+5) target=top-5;
- else if(bottom>target+list.clientHeight-27)target=bottom-list.clientHeight+27;
+ const {y,h}=profilePosition(el,list);
+ glideProfile(list,y+(h-list.clientHeight)/2,()=>list.isConnected&&Boolean(list.offsetHeight));
  refreshSubscriptionPeek(list);
- if(Math.abs(list.scrollTop-target)>1)list.scrollTo({top:Math.max(0,target),behavior:reducedMotion()?'instant':'smooth'});
 }
 function steerSubscriptions(key){
  const cards=storefrontPlans.map(x=>x.tv),i=cards.indexOf(S.focus);
@@ -1997,7 +1985,7 @@ const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula
 const replaceProfileNav=()=>document.documentElement.dataset.profileNav==='replace';
 const profile328Groups={
  subscriptions:[['profile-plan','Подписка Иви','',''],['subscriptions-all','Другие подписки','','diamond','Российское, зарубежное, спорт']],
- devices:[['device-code','Вход по коду','','code'],['device-connect','Подключить телевизор','','screen'],['device-list','Мои устройства','подключено 1 шт.','screen']],
+ devices:[['device-code','Вход по коду','','code'],['device-connect','Подключить телевизор','','screen'],['device-list','Мои устройства','','screen']],
  family:[['share-profile','Поделиться подпиской','ещё 1 место','gift'],['children-profile','Детский аккаунт','','kid'],['family-profile','Управление семьёй','','group']],
  personal:[['profile-account','Мой аккаунт','uid '+DEMO_UID,'user'],['settings-recommend','Настройка рекомендаций','','sparkles'],['settings-alerts','Настройка уведомлений','','bell']],
  billing:[['promo-code','Активация промокода','','gift'],['profile-balance','Личный счёт','128 ₽','wallet'],['payment-methods','Способы оплаты','','card'],['receipts','Чеки','','invoice']],
@@ -2063,7 +2051,7 @@ const profilePaperArrows={
 };
 function profile328Content(viewer,key,title,action,webMode){
  if(key==='account')return profilePaperOverview(viewer,action);
- const rows=(profile328Groups[key]||[]).filter(row=>!['settings-recommend',...(!webMode?['receipts','device-code','device-connect','profile-balance','profile-exit']:[])].includes(row[0])).map(row=>webMode&&row[0]==='device-list'?[row[0],row[1],'Этот браузер',row[3]]:row[0]==='device-connect'&&webMode?[row[0],'Подключить устройство',row[2],row[3]]:row[0]==='settings-alerts'?[row[0],'Уведомления',row[2],row[3]]:row);
+ const rows=(profile328Groups[key]||[]).filter(row=>!['settings-recommend',...(!webMode?['receipts','device-code','device-connect','profile-balance','profile-exit']:[])].includes(row[0])).map(row=>row[0]==='device-list'?[row[0],row[1],demoDeviceCountLabel(webMode),row[3]]:row[0]==='device-connect'&&webMode?[row[0],'Подключить устройство',row[2],row[3]]:row[0]==='settings-alerts'?[row[0],'Уведомления',row[2],row[3]]:row);
  const list=arr=>'<div class="profile-items" role="group" aria-label="'+title+'">'+arr.map(row=>profile328Row(row,action)).join('')+'</div>';
  if(key==='help'&&!webMode)return list(rows)+list([['profile-close-app','Закрыть приложение','','exit']]);
  return key==='help'&&rows.at(-1)?.[0]==='profile-exit'?list(rows.slice(0,-1))+list(rows.slice(-1)):list(rows);
@@ -2123,6 +2111,12 @@ function visibleDemoDevices(isWeb){
  const removed=(isWeb?W:S).inlineHiddenDevices||[];
  const current=currentDemoDevice(isWeb);
  return [...demoDevices.filter(d=>d.id===current),...demoDevices.filter(d=>d.id!==current&&!removed.includes(d.id))];
+}
+const demoDeviceCountLabel=isWeb=>'Подключено '+visibleDemoDevices(isWeb).length+' шт.';
+function refreshDemoDeviceCount(isWeb){
+ const key=isWeb?'data-web-action':'data-key';
+ const count=(isWeb?web:tv).querySelector('.profile-328 ['+key+'="device-list"] .profile328-meta');
+ if(count)count.textContent=demoDeviceCountLabel(isWeb);
 }
 const deviceMinus='<svg class="device-minus" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M7 10h6"/></svg>';
 function demoDeviceRows(isWeb,action){
@@ -2201,6 +2195,7 @@ function finishDeviceModal(isWeb,remove=false){
  }
  if(remove&&id!==currentDemoDevice(isWeb)&&before.some(d=>d.id===id)){
   (state.inlineHiddenDevices||=[]).push(id);
+  refreshDemoDeviceCount(isWeb);
   detail.querySelector('.device-list-rows').innerHTML=demoDeviceRows(isWeb,action);
   const status=detail.querySelector('.device-list-status');
   const removed=before.find(d=>d.id===id);
@@ -3214,7 +3209,7 @@ function setWebMenu(open){
  if(!open&&pop)pop.remove();
 }
 web.addEventListener('focusin',e=>{
- if(W.page==='subs'&&profile328Enabled()){const row=e.target.closest('.sub-plan-row');previewSubscription(true,row);if(row)revealSubscriptionFocus(row);}
+ if(W.page==='subs'&&profile328Enabled()){const row=e.target.closest('.sub-plan-row');previewSubscription(true,row);if(row?.matches(':focus-visible'))revealSubscriptionFocus(row);}
 });
 web.addEventListener('pointerover',e=>{
  if(W.page==='subs'&&profile328Enabled()&&e.pointerType!=='touch')previewSubscription(true,e.target.closest('.sub-plan-row'));
