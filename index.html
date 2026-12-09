@@ -53,7 +53,7 @@
 .pair{margin-top:22px}.sheet.login .pair{margin-top:44px}
 .remote-action,.sheet.login .remote-action{top:452px;background:#ffffff20}
 .share .pair{margin:16px 0 0;height:326px;display:grid;grid-template-rows:215px 1fr;justify-items:center;align-items:center}
-.share .share-family{appearance:none;display:inline-grid;justify-items:center;gap:4px;width:222px;margin:0;padding:4px 8px;border:0;border-radius:12px;outline:0;box-shadow:none;background:transparent}
+.share .share-family{appearance:none;display:inline-grid;justify-items:center;gap:4px;width:222px;margin:0;padding:10px 8px;border:0;border-radius:12px;outline:0;box-shadow:none;background:transparent}
 .share .share-family[data-focus]{background:#262626;box-shadow:inset 0 0 0 2px #fff}
 .share-family .stack{display:flex;align-items:center;padding:0 3px;isolation:isolate}
 .share-family .stack .avatar{width:34px;height:34px;font-size:15px;position:relative}
@@ -673,6 +673,8 @@
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile328-row-icon--subs{width:32px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile328-row-icon--subs>.icon{width:32px;height:32px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 [data-profile-pane=subscriptions] .profile-item+.profile-item::before{left:54px}
+/* Preserve air around the avatar focus ring in the TV switcher. */
+[data-ui-version=nebula] .tv .chooser .person{column-gap:12px}
 </style><link rel="stylesheet" href="./nebula-ui.css"></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
