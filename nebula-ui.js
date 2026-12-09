@@ -24,9 +24,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
   const modeKey = 'ivi-ui-version-v1';
   const query = new URLSearchParams(location.search).get('ui');
   const storage = () => { try { return localStorage.getItem(modeKey); } catch { return null; } };
-  const pick = v => ['legacy','nebula','profile-menu'].includes(v) ? v : null;
+  const pick = v => ['legacy','nebula','profile-menu','profile-pages'].includes(v) ? v : null;
   let mode = pick(query) || pick(storage()) || 'legacy';
-  function syncRoot(){root.dataset.uiVersion=mode==='profile-menu'?'nebula':mode;root.dataset.profileNav=mode==='profile-menu'?'replace':'rail';}
+  function syncRoot(){root.dataset.uiVersion=['profile-menu','profile-pages'].includes(mode)?'nebula':mode;root.dataset.profilePages=String(mode==='profile-pages');root.dataset.profileNav=mode==='profile-menu'?'replace':'rail';}
   syncRoot();
 
   const pairs = {};
