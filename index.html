@@ -860,7 +860,7 @@
 /* Preserve air around the avatar focus ring in the TV switcher. */
 [data-ui-version=nebula] .tv .chooser .person{column-gap:12px}
 </style><link rel="stylesheet" href="./nebula-ui.css"><style>
-/* Keep equal gutters around the divider and use only tint at the scroll edges. */
+/* Keep equal gutters around the divider. */
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328{--profile-divider-gutter:24px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-layout{column-gap:var(--profile-divider-gutter)}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-menu{padding-inline-end:var(--profile-divider-gutter)}
@@ -872,14 +872,8 @@
  [data-ui-version=nebula] .web-preview .profile-328 .profile-menu{padding-inline-end:0;border-inline-end:0}
  [data-ui-version=nebula] .web-preview .profile-328 .profile-menu::after{display:none}
 }
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader{
- --profile-fade-size:min(56px,14%);
- --profile-scroll-tint:#000 0%,#000e 15%,#000a 38%,#0005 62%,#0001 84%,#0000 100%;
-}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before,
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{height:var(--profile-fade-size);z-index:2}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before{background:linear-gradient(to bottom,var(--profile-scroll-tint))}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{background:linear-gradient(to top,var(--profile-scroll-tint))}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{display:none}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
