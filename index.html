@@ -1111,6 +1111,17 @@
   padding-block-start:calc(var(--profile-back-lift) + 4px);
  }
 }
+/* Match the top of the profile avatar to the compact TV logo. */
+[data-ui-version=nebula] .tv .profile-328:not(.profile-nav-replace){
+ --profile-scroll-inset-top:26px;
+ padding-block-start:var(--profile-scroll-inset-top);
+}
+[data-ui-version=nebula] .tv .profile-328:not(.profile-nav-replace) .local-detail:not(.local-drawer){
+ --profile-back-lift:27px;
+}
+[data-ui-version=nebula] .tv .profile-328:not(.profile-nav-replace) .local-detail:not(.local-drawer) .local-back{
+ width:23px;height:23px;
+}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
