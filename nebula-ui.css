@@ -112,3 +112,38 @@
 [data-ui-version=nebula] .tv .profile-328 .profile-tab[data-key=p-tab-help]{font-size:13px}
 [data-ui-version=nebula] .tv .profile-328 .profile-quick-grid .quick-share>svg{width:20px;height:20px;padding:0;background:none;margin-right:8px}
 [data-ui-version=nebula] .tv .profile-328 .profile-reader::before{height:9px;background:linear-gradient(#000,transparent)}
+
+/* TV rows: focus inside the group, with breathing room around content. */
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item{
+ padding-inline:10px; isolation:isolate;
+}
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item+.profile-item::before{
+ left:50px; right:10px;
+}
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]{
+ background:transparent; box-shadow:none; outline:none;
+}
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]::after{
+ content:""; position:absolute; inset:4px 0; z-index:-1; pointer-events:none;
+ border-radius:12px; background:#282828; box-shadow:inset 0 0 0 2px #fff;
+}
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]::before,
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus]+.profile-item::before{
+ visibility:hidden;
+}
+[data-ui-version=nebula] .tv .profile-328 .profile-items>.profile-item[data-focus] :is(.profile328-row-icon,.profile328-chevron,.sub-plan>.icon){color:#e5e5e5}
+
+/* TV-only replacement navigation experiment: the content stays aligned to the other versions. */
+.version-pick button[data-ui-pick=profile-menu]{grid-column:1/-1}
+[data-profile-nav=replace] .tv .rail[hidden]{display:none!important}
+[data-profile-nav=replace] .tv .profile-nav-replace{padding-left:24px}
+[data-profile-nav=replace] .tv .profile-nav-replace .profile-layout{grid-template-columns:290px minmax(0,1fr)}
+[data-profile-nav=replace] .tv .profile-nav-replace .profile-menu{padding-right:26px}
+[data-profile-nav=replace] .tv .profile-nav-title{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#eee;font-size:21px;line-height:26px}
+[data-profile-nav=replace] .tv .profile-nav-back{display:grid;place-items:center;flex:none;width:38px;height:34px;background:#191919;border-radius:10px;color:#fff}
+[data-profile-nav=replace] .tv .profile-nav-back .icon{width:18px;height:18px}
+[data-profile-nav=replace] .tv .profile-nav-back[data-focus]{background:#292929;box-shadow:inset 0 0 0 2px #fff;outline:none}
+[data-profile-nav=replace] .tv .profile-nav-replace .profile-who{width:238px;margin-bottom:12px}
+[data-profile-nav=replace] .tv .profile-nav-replace .profile-tabs{width:238px;gap:6px}
+[data-profile-nav=replace] .tv .profile-nav-replace .profile-tab{min-height:40px}
+[data-profile-nav=replace] .tv .profile-chooser-back{position:absolute;top:0;right:0}

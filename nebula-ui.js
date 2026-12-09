@@ -24,9 +24,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
   const modeKey = 'ivi-ui-version-v1';
   const query = new URLSearchParams(location.search).get('ui');
   const storage = () => { try { return localStorage.getItem(modeKey); } catch { return null; } };
-  const pick = v => v === 'nebula' || v === 'legacy' ? v : null;
+  const pick = v => ['legacy','nebula','profile-menu'].includes(v) ? v : null;
   let mode = pick(query) || pick(storage()) || 'legacy';
-  root.dataset.uiVersion = mode;
+  function syncRoot(){root.dataset.uiVersion=mode==='profile-menu'?'nebula':mode;root.dataset.profileNav=mode==='profile-menu'?'replace':'rail';}
+  syncRoot();
 
   const pairs = {};
   const legacySvg = (key, cls, markup, stroke = '1.85') =>
@@ -56,7 +57,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
     const sync = () => controls.forEach(x => x.setAttribute('aria-pressed',String(x.dataset.uiPick === mode)));
     controls.forEach(x => x.addEventListener('click',e => {
       mode = x.dataset.uiPick;
-      root.dataset.uiVersion = mode;
+      syncRoot();
       try { localStorage.setItem(modeKey,mode); } catch {}
       sync();
       window.dispatchEvent(new Event('ivi-ui-version-change'));

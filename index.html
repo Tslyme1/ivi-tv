@@ -662,7 +662,7 @@
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
 <aside class="controls" aria-label="Управление прототипом">
-<div class="version-pick" id="version-pick" role="group" aria-label="Версия интерфейса" hidden><span class="version-pick-title">Версия интерфейса</span><button type="button" data-ui-pick="legacy" aria-pressed="true">Текущая</button><button type="button" data-ui-pick="nebula" aria-pressed="false">Рефакторинг</button></div>
+<div class="version-pick" id="version-pick" role="group" aria-label="Версия интерфейса" hidden><span class="version-pick-title">Версия интерфейса</span><button type="button" data-ui-pick="legacy" aria-pressed="true">Текущая</button><button type="button" data-ui-pick="nebula" aria-pressed="false">Рефакторинг</button><button type="button" data-ui-pick="profile-menu" aria-pressed="false">3 · Меню профиля</button></div>
 <div class="lab-actions"><div class="platform-switch" role="group" aria-label="Платформа"><button type="button" data-platform="tv" aria-pressed="true">ТВ</button><button type="button" data-platform="web" aria-pressed="false">Веб</button></div><div class="scenario-control">
 <button type="button" class="control-button scenario-trigger" id="scenario" aria-haspopup="listbox" aria-controls="scenario-options" aria-expanded="false"><span id="scenario-label">Авторизован</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <div class="scenario-options" id="scenario-options" role="listbox" aria-label="Сценарии" hidden>
@@ -718,9 +718,10 @@ const rail=()=>{
  const compact=!S.extended||S.mode==='profile'||S.mode==='loading';
  return '<nav class="rail '+(compact?'compact':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><img class="logo full" src="'+assets.logo+'" alt="Иви"><img class="logo compact-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMi4xNiAzMi4xNiIgd2lkdGg9IjMyLjE2IiBoZWlnaHQ9IjMyLjE2Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Il9hQlZBX193MXd5ZTcwIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjEuMSIgeTE9IjEuNiIgeDI9IjAiIHkyPSItMC4wNCI+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiNmMzA3NDUiIC8+PHN0b3Agb2Zmc2V0PSIwLjk4IiBzdG9wLWNvbG9yPSIjZmZiY2NlIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJfYUJWQV9fdzF3eWU3MSIgZ3JhZGllbnRVbml0cz0ib2JqZWN0Qm91bmRpbmdCb3giIHgxPSIwLjQ2IiB5MT0iMC41IiB4Mj0iMC4wOSIgeTI9IjAuNDQiPjxzdG9wIG9mZnNldD0iMC4xNSIgc3RvcC1jb2xvcj0iI2ZmZiIgLz48c3RvcCBvZmZzZXQ9IjAuNjIiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC42KSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMCkiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Il9hQlZBX193MXd5ZTcyIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMjkiIHkxPSIwLjk5IiB4Mj0iMC41NSIgeTI9IjAuMzgiPjxzdG9wIG9mZnNldD0iMC4xNSIgc3RvcC1jb2xvcj0iI2ZmZiIgLz48c3RvcCBvZmZzZXQ9IjAuNjIiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC42KSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMCkiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHBhdGggZD0iTTMxLjc4MSAxNy44ODJDMzAuMjk4IDMwLjgxMCAyNy4yMTAgMzMuMjYzIDE0LjI4MSAzMS43ODFDMS4zNTQgMzAuMjk3IC0xLjA5OSAyNy4yMDkgMC4zODMgMTQuMjgxQzEuODY2IDEuMzUzIDQuOTU1IC0xLjEwMCAxNy44ODMgMC4zODNDMzAuODExIDEuODY2IDMzLjI2NCA0Ljk1NCAzMS43ODEgMTcuODgyQzMxLjc4MSAxNy44ODIgMzEuNzgxIDE3Ljg4MiAzMS43ODEgMTcuODgyWiIgZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJ1cmwoI19hQlZBX193MXd5ZTcwKSIgLz4KICA8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDcuNTMgOC4zMDIpIiBkPSJNMTMuODYwIDAuMDAwQzEyLjU1NyAwLjAwMCAxMS41MTQgMC41MjEgMTAuNDcxIDIuMDU3QzEwLjQ3MSAyLjA1NyA2LjQxNSA4LjE2OSA2LjQxNSA4LjE2OUM2LjQxNSA4LjE2OSA2Ljc5MiAzLjQxOCA2Ljc5MiAzLjQxOEM2LjkwOCAxLjYyMiA1Ljc3OCAwLjAwMCAzLjc3OSAwLjAwMEMxLjkyNSAwLjAwMCAwLjc2NiAxLjI0NiAwLjY1MCAyLjgzOUMwLjY1MCAyLjgzOSAwLjAxMiAxMS41ODggMC4wMTIgMTEuNTg4Qy0wLjEzMiAxMy43NjEgMC45OTcgMTUuMDA3IDIuNzkzIDE1LjAwN0M0LjU4OSAxNS4wMDcgNS43MTkgMTMuNzAzIDYuNTYwIDEyLjUxNUM2LjU2MCAxMi41MTUgMTAuNDcwIDYuNTc2IDEwLjQ3MCA2LjU3NkMxMC40NzAgNi41NzYgMTAuMTIzIDExLjU4OCAxMC4xMjMgMTEuNTg4QzkuOTQ5IDEzLjYxNiAxMS4wNTAgMTUuMDA2IDEzLjA0OSAxNS4wMDZDMTQuOTAzIDE1LjAwNiAxNi4xMTkgMTMuOTA1IDE2LjIzNSAxMi4yNTRDMTYuMjM1IDEyLjI1NCAxNi44NzMgMy40MTggMTYuODczIDMuNDE4QzE3LjAxOCAxLjY4MCAxNi4xNzggMC4wMDAgMTMuODYwIDAuMDAwQzEzLjg2MCAwLjAwMCAxMy44NjAgMC4wMDAgMTMuODYwIDAuMDAwWiIgZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJ1cmwoI19hQlZBX193MXd5ZTcxKSIgLz4KICA8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDcuNTI0IDguMzA2KSIgZD0iTTYuNDE1IDguMTY5QzYuNDE1IDguMTY5IDYuNzkyIDMuNDE4IDYuNzkyIDMuNDE4QzYuOTA4IDEuNjIyIDUuNzc4IDAuMDAwIDMuNzc5IDAuMDAwQzEuOTI1IDAuMDAwIDAuNzY2IDEuMjQ2IDAuNjUwIDIuODM5QzAuNjUwIDIuODM5IDAuMDEyIDExLjU4OCAwLjAxMiAxMS41ODhDLTAuMTMyIDEzLjc2MSAwLjk5NyAxNS4wMDcgMi43OTMgMTUuMDA3QzQuNTg5IDE1LjAwNyA1LjcxOSAxMy43MDMgNi41NjAgMTIuNTE1QzYuNTYwIDEyLjUxNSA2LjQxNSA4LjE2OSA2LjQxNSA4LjE2OVoiIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0idXJsKCNfYUJWQV9fdzF3eWU3MikiIC8+CiAgPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMSA4LjE3MiA4LjMwMSkiIGQ9Ik02LjE1NSAzLjE3MkM2LjE1NSAxLjUxNSA1LjA4NCAwLjAwMCAzLjExMyAwLjAwMEMxLjE0MyAwLjAwMCAwLjAwMCAxLjQ3NyAwLjAwMCAzLjA3MUMwLjAwMCA0Ljc4MCAxLjI4MyA2LjExMyAzLjA3OSA2LjExM0M0Ljg3NSA2LjExMyA2LjE1NSA0Ljg4MSA2LjE1NSAzLjE3MkM2LjE1NSAzLjE3MiA2LjE1NSAzLjE3MiA2LjE1NSAzLjE3MloiIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0iI0ZGRkZGRiIgLz4KPC9zdmc+" alt=""><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,ic(id)+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?'Профили, сейчас смотрит '+escapeHtml(profile().name):'Войти')+'"')+'</nav>';
 };
+const contextualChooserBack=()=>replaceProfileNav()&&S.back.some(x=>x.mode==='profile');
 function chooser(){
  const ids=chooserIds();
- return '<section class="sheet" aria-label="Кто смотрит Иви"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
+ return '<section class="sheet" aria-label="Кто смотрит Иви">'+(contextualChooserBack()?backButton().replace('class="back"','class="back profile-chooser-back"'):'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
@@ -1000,14 +1001,16 @@ function profileItem([id,title,sub],action=button){
  if(id==='device-current')return '<div class="profile-item profile-static"><span><b>'+title+'</b><small>'+sub+'</small></span>'+ic('screen')+'</div>';
  return action(id,(id==='profile-account'?ic('settings'):(window.iviNebula?.leading(id)||''))+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+ic('right'),'profile-item'+(id==='profile-account'?' settings-item':''));
 }
-function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=false}){
+function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=false,replaceNav=false}){
  const sections=profileSections(viewer);
- return '<section class="profile-view'+(webMode?' profile-on-web':'')+(profile328?' profile-328':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
+ return '<section class="profile-view'+(webMode?' profile-on-web':'')+(profile328?' profile-328':'')+(replaceNav?' profile-nav-replace':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
+ (replaceNav?'<div class="profile-nav-title">'+action('profile-parent-back',ic('left'),'profile-nav-back','aria-label="Назад из профиля"')+'<strong>Профиль</strong></div>':'')+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
- '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,ic(icon)+title,'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
+ '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,ic(icon)+(replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
  '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
 const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
+const replaceProfileNav=()=>document.documentElement.dataset.profileNav==='replace';
 const profile328Groups={
  subscriptions:[['profile-plan','Подписка Иви','',''],['subscriptions-all','Другие подписки','','diamond','Российское, зарубежное, спорт']],
  devices:[['device-code','Вход по коду','','code'],['device-connect','Подключить телевизор','','screen'],['device-list','Мои устройства','подключено 1 шт.','screen']],
@@ -1027,7 +1030,7 @@ function profile328Content(viewer,key,title){
  const list=arr=>'<div class="profile-items" role="group" aria-label="'+title+'">'+arr.map(profile328Row).join('')+'</div>';
  return key==='help'?list(rows.slice(0,-1))+list(rows.slice(-1)):list(rows);
 }
-function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button,profile328:profile328Enabled()});}
+function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button,profile328:profile328Enabled(),replaceNav:replaceProfileNav()});}
 function profileInfo(){
  const [title,body]=profileInfoText[S.profileInfo];
  return '<section class="profile-view profile-info" aria-label="'+title+'">'+backButton()+'<h2>'+title+'</h2>'+(S.profileInfo==='profile-account'?accountInfo():'<p>'+body+'</p>')+(S.profileInfo==='profile-exit'?button('sign-out-demo','Выйти','pill settings-done'):'')+'</section>';
@@ -1049,6 +1052,10 @@ function initProfileScroll(node){
   if(pane!==activeProfilePane())return;
   S.profileScroll=pane.scrollTop;
   reflectProfileScrollEdges(pane);
+  const focused=pane.closest('.profile-328')?.querySelector('[data-focus]');
+  const focusGroup=focused?.closest('[data-profile-pane]');
+  if(focusGroup){changeProfileTab(focusGroup.dataset.profilePane);return;}
+  if(focused?.classList.contains('profile-tab'))return;
   const sections=[...pane.querySelectorAll('.profile-section')];
   const selected=sections.filter(s=>s.offsetTop<=pane.scrollTop+40).at(-1)??sections[0];
   if(selected&&pane===activeProfilePane())changeProfileTab(selected.dataset.profilePane);
@@ -1080,13 +1087,13 @@ function revealProfile(el){
 }
 function moveProfile(k){
  const left=k==='ArrowLeft',right=k==='ArrowRight',up=k==='ArrowUp',down=k==='ArrowDown';
- const tabs=['switch',...profileSections().map(x=>'p-tab-'+x[0])], items=[...activeProfilePane().querySelectorAll('[data-key]')];
+ const tabs=[...(replaceProfileNav()?['profile-parent-back']:[]),'switch',...profileSections().map(x=>'p-tab-'+x[0])], items=[...activeProfilePane().querySelectorAll('[data-key]')];
  if(nkeys.includes(S.focus)){if(right)putFocus('p-tab-'+S.profileTab);else if(up||down)moveList(nkeys,up?-1:1);return;}
  if(tabs.includes(S.focus)){
    if(right){
-    const region=S.focus==='switch'?'account':S.focus.slice(6),sec=getProfileSection(region),first=sec?.querySelector('[data-key]');
+    const region=S.focus==='profile-parent-back'?S.profileTab:S.focus==='switch'?'account':S.focus.slice(6),sec=getProfileSection(region),first=sec?.querySelector('[data-key]');
     const remembered=S.profileRight[region];if(remembered&&sec?.contains(get(remembered)))putFocus(remembered);else if(first)putFocus(first.dataset.key);else jumpProfile(region);
-   }else if(left)putFocus('identity');else if(up||down)moveList(tabs,up?-1:1);
+   }else if(left)putFocus(replaceProfileNav()?'profile-parent-back':'identity');else if(up||down)moveList(tabs,up?-1:1);
    return;
  }
  if(S.focus==='quick-share'&&right){putFocus('quick-family');return;}
@@ -1128,13 +1135,15 @@ function render(){
  const identity=r.querySelector('.identity');
  const keepProfile=S.mode!=='profile'&&S.back.some(x=>x.mode==='profile');
  const profileActive=S.mode==='profile'||keepProfile;
+ const contextNav=profileActive&&replaceProfileNav();
+ r.hidden=contextNav;r.inert=r.inert||contextNav;
  identity.classList.toggle('is-section',depth==='context'||profileActive);
  if(profileActive){identity.setAttribute('aria-current','page');r.querySelector('[data-key="nav-home"]').removeAttribute('aria-current');}
  else {identity.removeAttribute('aria-current');r.querySelector('[data-key="nav-home"]').setAttribute('aria-current','page');}
  
  tv.classList.toggle('is-chooser',S.mode==='chooser');
  if(depth==='context')identity.setAttribute('aria-expanded','true');else identity.removeAttribute('aria-expanded');
- const nextLayer=S.mode==='home'?'home':[S.mode,S.mode==='profile'&&profile328Enabled(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
+ const nextLayer=S.mode==='home'?'home':[S.mode,S.mode==='profile'&&profile328Enabled(),(S.mode==='profile'||keepProfile)&&replaceProfileNav(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
  if(nextLayer!==layerStamp){
    const old=contextSlot.querySelector('.is-current');
    const retained=contextSlot.querySelector('.profile-underlay');
@@ -1143,7 +1152,7 @@ function render(){
    }else if(old){
     old.className='context is-leaving';old.inert=true;old.setAttribute('aria-hidden','true');old.querySelectorAll('[id],[aria-current]').forEach(el=>{el.removeAttribute('id');el.removeAttribute('aria-current');});setTimeout(()=>old.remove(),190);
    }
-   if(S.mode==='profile'&&retained&&Boolean(retained.querySelector('.profile-328'))===profile328Enabled()){
+   if(S.mode==='profile'&&retained&&Boolean(retained.querySelector('.profile-328'))===profile328Enabled()&&Boolean(retained.querySelector('.profile-nav-replace'))===replaceProfileNav()){
     retained.className='context is-current';retained.inert=false;retained.removeAttribute('aria-hidden');
     changeProfileTab(S.profileTab);
    }else{
@@ -1163,15 +1172,34 @@ function render(){
  simulate.hidden=!(S.mode==='login'||S.mode==='add');simulate.textContent=S.mode==='add'?'Сымитировать добавление с телефона':'Сымитировать вход с телефона';
  syncAuth();if(S.focus) putFocus(S.focus);
 }
-window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='profile'){if(S.focus==='device-code'||S.focus==='device-list')S.focus='p-tab-devices';render();}});
-function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *)')}
+window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='profile'){if(!profile328Enabled()&&['device-code','device-list'].includes(S.focus))S.focus='p-tab-devices';
+ if((replaceProfileNav()&&nkeys.includes(S.focus))||(!replaceProfileNav()&&S.focus==='profile-parent-back'))S.focus='p-tab-'+S.profileTab;
+ render();
+ }else if(S.back.some(x=>x.mode==='profile')){
+  if(replaceProfileNav()&&nkeys.includes(S.focus))S.focus=S.drawerFocus||'back';
+  if(S.mode==='chooser'&&!replaceProfileNav()&&S.focus==='back')S.focus='person-'+S.profile;
+  render();
+ }});
+function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *, .rail[hidden] *)')}
 function putFocus(key){
- for(const old of tv.querySelectorAll('[data-focus]')){old.removeAttribute('data-focus');old.tabIndex=-1;}
  const el=get(key);if(!el)return;
+ for(const old of tv.querySelectorAll('[data-focus]')){old.removeAttribute('data-focus');old.tabIndex=-1;}
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
- if(S.mode==='profile'){const group=el.closest('.profile-section');if(group)S.profileRight[group.dataset.profilePane]=key;revealProfile(el);}
+ if(S.mode==='profile'){
+  const group=el.closest('.profile-section'), precise=!!el.closest('.profile-328');
+  if(group){
+   const section=group.dataset.profilePane;
+   S.profileRight[section]=key;
+   const changed=section!==S.profileTab;
+   if(precise&&changed){changeProfileTab(section);if(group.querySelector('[data-key]')===el){jumpProfile(section);return;}}
+  }else if(precise&&el.classList.contains('profile-tab')){
+   changeProfileTab(key.slice(6));
+   jumpProfile(key.slice(6));
+  }
+  revealProfile(el);
+ }
 }
 function revealFamily(el){
  const scroller=tv.querySelector('.is-current .family-scroll,.is-current .chooser,.is-current .gup-scroll');
@@ -1227,7 +1255,7 @@ function activate(key){
  if(S.mode==='loading'||!key)return;
  if(key==='identity'){if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);else openIdentity();return;}
  if(key.startsWith('nav-')){const name=key.slice(4);if(name==='home'){homeScreen();return;}if(name==='kid'){if(S.auth)activateProfile('ki');else openIdentity();return;}homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');return;}
- if(key==='back'){goBack();return;}
+ if(key==='back'||key==='profile-parent-back'){goBack();return;}
  if(key.startsWith('person-')){activateProfile(key.slice(7));return;}
  if(key==='share'||key==='share-profile'||key==='quick-share'||key==='gup-share'){screen('share','back');return;}
  if(key==='invite'){screen('share','invite-phone');return;}
@@ -1311,7 +1339,7 @@ function steer(k){
  if(S.mode==='gup-confirm'){if(up||down)moveList(['back','done-demo'],delta);return;}
  if(S.mode==='profile-info'&&S.profileInfo==='profile-exit'){if(up||down)moveList(['back','sign-out-demo'],delta);return;}
  if(S.mode==='subscriptions-all'){if(up||down)moveList(['back','profile-plan','plan-amediateka','plan-start'],delta);return;}
- const keys={chooser:[...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],family:familyKeys()}[S.mode];
+ const keys={chooser:[...(contextualChooserBack()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],family:familyKeys()}[S.mode];
  if(!keys)return;
  if(nkeys.includes(S.focus)){
    if(right)putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:keys[0]);
@@ -1319,7 +1347,7 @@ function steer(k){
    else if(up||down)moveList(nkeys,delta);
    return;
  }
- if(left){S.drawerFocus=S.focus;putFocus('identity');return;}
+ if(left){S.drawerFocus=S.focus;if(railSlot.firstElementChild.hidden){if(keys.includes('back'))putFocus('back');}else putFocus('identity');return;}
  if(up||down)moveList(keys,delta);
 }
 function start(choice){
