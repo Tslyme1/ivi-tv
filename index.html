@@ -1172,6 +1172,31 @@
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{min-height:18px;padding-block:1px;line-height:12px}
  .sub-detail-cover{flex-basis:clamp(90px,31%,150px)}
 }
+/* V2: a second-level page inside the profile, never a side overlay. */
+.profile-subpage .profile-page-head{display:grid;gap:12px;margin:0 0 20px;min-width:0}
+.profile-breadcrumb,.profile-page-title{display:flex;align-items:center;gap:9px;min-width:0}
+.profile-breadcrumb{font-size:13px;color:#a8a8a8;line-height:20px;flex-wrap:wrap}
+.profile-breadcrumb [aria-current=page]{color:#fff}
+.profile-crumb-root{border-radius:8px;padding:3px 6px;margin-inline-start:-6px;color:#a8a8a8;background:none;min-height:26px}
+.profile-crumb-root:is(:hover,[data-focus],:focus-visible){color:#fff;background:#2e2e2e}
+.profile-breadcrumb h2{margin:0;color:#fff;font-size:var(--profile-head-size,21px);line-height:var(--profile-head-line,26px);font-weight:700}
+.profile-subpage :is(.family-scroll,.chooser){max-height:none;overflow:visible;mask-image:none}
+.profile-subpage:is(.share,.family,.profile-pairing,.gift-pairing,.profile-chooser) .local-detail-body{width:min(100%,560px);margin:0;align-items:stretch}
+.profile-subpage .device-confirm-actions,.profile-subpage .local-form{max-width:440px}
+.profile-subpage .device-confirm-actions .local-button{margin-top:0;width:100%;justify-content:center}
+.profile-device-page{max-width:560px}
+.profile-subpage .profile-page-title .local-back{position:static;transform:none;inset:auto;margin:0;flex:none}
+.profile-subpage .profile-page-head{padding-bottom:14px;border-bottom:1px solid #292929}
+.profile-subpage .local-detail-body{container-type:inline-size}
+@container(min-width:421px){
+ .profile-subpage.share .local-detail-body .pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:repeat(2,auto);column-gap:24px;row-gap:12px;align-items:center;justify-items:stretch}
+ .profile-subpage.share .local-detail-body .pair>.qr{grid-column:2;grid-row:1/3;justify-self:end;width:min(215px,100%)}
+ .profile-subpage.share .local-detail-body .pair>:is(.share-family,.remote-action){grid-column:1;width:100%}
+ .profile-subpage.share .share-family{align-self:end}
+ .profile-subpage.share .remote-action{align-self:start}
+}
+.profile-subpage.share .share-family:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
+.profile-subpage :is(.remote-action,.device-confirm-actions .local-button):is([data-focus],:focus-visible){background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none}
 </style><link rel="stylesheet" href="./nebula-ui.css"><style>
 /* Keep equal gutters around the divider. */
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328{--profile-divider-gutter:24px}
@@ -1680,7 +1705,7 @@
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
 <aside class="controls" aria-label="Управление прототипом">
-<div class="version-pick" id="version-pick" role="group" aria-label="Версия интерфейса" hidden><span class="version-pick-title">Версия интерфейса</span><button type="button" data-ui-pick="legacy" aria-pressed="true">Текущая</button><button type="button" data-ui-pick="nebula" aria-pressed="false">Рефакторинг</button><button type="button" data-ui-pick="profile-menu" aria-pressed="false">3 · Меню профиля</button></div>
+<div class="version-pick" id="version-pick" role="group" aria-label="Версия интерфейса" hidden><span class="version-pick-title">Версия интерфейса</span><button type="button" data-ui-pick="legacy" aria-pressed="true">Текущая</button><button type="button" data-ui-pick="nebula" aria-pressed="false">V1 · Шторки</button><button type="button" data-ui-pick="profile-pages" aria-pressed="false">V2 · Страницы</button><button type="button" data-ui-pick="profile-menu" aria-pressed="false">3 · Меню профиля</button></div>
 <div class="lab-actions"><div class="platform-switch" role="group" aria-label="Платформа"><button type="button" data-platform="tv" aria-pressed="true">ТВ</button><button type="button" data-platform="web" aria-pressed="false">Веб</button></div><div class="scenario-control">
 <button type="button" class="control-button scenario-trigger" id="scenario" aria-haspopup="listbox" aria-controls="scenario-options" aria-expanded="false"><span id="scenario-label">Авторизован</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <div class="scenario-options" id="scenario-options" role="listbox" aria-label="Сценарии" hidden>
@@ -2610,6 +2635,7 @@ function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=fals
  '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title,action,webMode):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
 const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
+const profilePages=()=>document.documentElement.dataset.profilePages==='true';
 const replaceProfileNav=()=>document.documentElement.dataset.profileNav==='replace';
 const profile328Groups={
  subscriptions:[['profile-plan','Подписка Иви','',''],['subscriptions-all','Другие подписки','','diamond','Российское, зарубежное, спорт']],
@@ -2690,7 +2716,7 @@ const localDetailNames={
  'profile-account':'Мой аккаунт','promo-code':'Активация промокода','profile-balance':'Личный счёт','payment-methods':'Способы оплаты',
  'receipts':'Чеки','profile-settings':'Настройки','settings-alerts':'Уведомления','help-signin':'Служба поддержки','support-email':'Написать на почту','support-phone':'Позвонить Иви','support-tech':'Техническая информация','profile-about':'О сервисе',
  'quick-gift':'Подари год Иви','profile-exit':'Выйти из аккаунта?','saved':'Избранное','history':'История просмотров','purchases':'Покупки',
- 'invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
+ 'device-disconnect':'Отключить устройство','invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
 };
 const pinGlyph='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>';
 const localAliases={'quick-promo':'promo-code','quick-share':'share-profile','quick-family':'family-profile','family':'family-profile','devices':'device-list','methods':'payment-methods','settings':'profile-settings','connect':'device-code','promo':'promo-code','help':'help-signin'};
@@ -2777,6 +2803,9 @@ function toggleDeviceModal(isWeb,id){
  if(detail?.dataset.detail!=='device-list'||deviceDrawer(isWeb))return;
  const device=visibleDemoDevices(isWeb).find(d=>d.id===id);
  if(!device||id===currentDemoDevice(isWeb))return;
+ if(profilePages()){
+  (isWeb?W:S).inlineDevice=id;showLocalDetail(isWeb,'device-disconnect','inline-device-remove-'+id);return;
+ }
  const action=isWeb?webButton:button;
  const dialog=document.createElement('div'),root=detail.closest('.profile-view');
  root.querySelector('.device-drawer-leaving')?.remove();
@@ -2949,10 +2978,17 @@ function localDetailContent(page,isWeb,action){
  if(page==='device-code')return p(isWeb?'Введи код с экрана телевизора.':'Открой Иви на другом устройстве и введи код с этого экрана.')+(isWeb?form('Код с телевизора','Подключить','numeric'):qr()+'<b class="local-code">582 146</b><small>ivi.ru/code</small>');
  if(page==='account-pin')return p('ПИН-код защищает взрослые аккаунты от доступа из детского профиля.')+form('ПИН-код','Сохранить','numeric');
  if(page==='promo-code')return form('Введите промокод','Продолжить');
+ if(page==='device-disconnect'){
+  const device=visibleDemoDevices(isWeb).find(d=>d.id===state.inlineDevice);
+  if(!device)return '';
+  return '<div class="profile-device-page">'+p('Чтобы снова смотреть Иви на устройстве «'+escapeHtml(device.name)+'», нужно будет заново войти в аккаунт.')+
+   '<div class="device-confirm-art">'+deviceIllustration(device.kind,viewer)+'</div><div class="device-confirm-actions">'+
+   forward('inline-device-page-cancel','Отменить')+forward('inline-device-page-confirm','Отключить')+'</div></div>';
+ }
  if(page==='invite-local')return form('Номер телефона','Пригласить','tel');
  if(page==='manual-local')return form('Телефон или почта','Получить код');
  if(page==='child-local')return form('Имя детского профиля','Добавить');
- if(page==='quick-gift')return giftBody(true);
+ if(page==='quick-gift')return profilePages()&&!isWeb?giftBody(false).replace('data-key="gift-done"','data-key="inline-back"'):giftBody(true);
  if(page==='profile-balance')return group('',line('128 ₽','Демонстрационный баланс',ic('wallet')));
  if(page==='payment-methods')return group('',line('СберБанк ··· 4790','Основной способ оплаты',ic('card'))+(isWeb?row('inline-new-card','Новая карта','','add'):''));
  if(page==='new-card')return p('В прототипе нельзя привязать карту. Не вводи платёжные данные.');
@@ -2975,7 +3011,7 @@ function detailMount(isWeb){
 }
 function detailList(mount){return mount?.querySelector(':scope > .profile-pane');}
 function detailCard(isWeb){return detailMount(isWeb)?.querySelector(':scope > .local-detail:not(.local-detail-leaving)');}
-function detailScrollSurface(detail){return detail?.querySelector('.family-scroll,.chooser')||detail;}
+function detailScrollSurface(detail){return detail?.classList.contains('profile-subpage')?detail:detail?.querySelector('.family-scroll,.chooser')||detail;}
 function revealLocalDetailFocus(detail,el){
  const scroller=detailScrollSurface(detail);if(!scroller.contains(el))return;
  const r=el.getBoundingClientRect(),box=scroller.getBoundingClientRect(),scale=box.height/scroller.clientHeight||1;
@@ -3006,7 +3042,7 @@ function focusDetail(isWeb,key){
  const d=detailCard(isWeb);if(!d)return;
  const attr=isWeb?'data-web-action':'data-key';
  const selector='['+attr+']';
- const el=(key&&d.querySelector('['+attr+'="'+key+'"]'))||d.querySelector('.local-detail-body :is('+selector+(isWeb?', a[href], input':'')+'):not([disabled],[aria-disabled=true],[hidden],[inert] *)')||d.querySelector('.local-detail-head ['+attr+'="inline-back"]');
+ const el=(key&&d.querySelector('['+attr+'="'+key+'"]'))||d.querySelector('.local-detail-body :is('+selector+(isWeb?', a[href], input':'')+'):not([disabled],[aria-disabled=true],[hidden],[inert] *)')||d.querySelector('['+attr+'="inline-back"],['+attr+'="inline-profile-root"]');
  if(isWeb)(el||d).focus({preventScroll:true});
  else if(el)putFocus(el.dataset.key);
  else{
@@ -3015,7 +3051,7 @@ function focusDetail(isWeb,key){
  }
 }
 const childDrawerPages=new Set(['children-profile','child-profile-local','child-remove-local','child-local']);
-const isLocalDrawerPage=page=>childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page);
+const isLocalDrawerPage=page=>!profilePages()&&(childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page));
 function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const mount=detailMount(isWeb);if(!mount)return;
  const state=isWeb?W:S,list=detailList(mount),page=detailKey(key),previous=detailCard(isWeb);
@@ -3043,10 +3079,18 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
  node.setAttribute('aria-label',localDetailNames[page]);
  const action=isWeb?webButton:button;
- const drawerBack=page==='share-profile'||page==='family-profile'||page==='switch'||childDrawerPages.has(page)||(page==='account-pin'&&drawer);
+ const drawerBack=!profilePages()&&(page==='share-profile'||page==='family-profile'||page==='switch'||childDrawerPages.has(page)||(page==='account-pin'&&drawer));
  const back=drawerBack?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':profileBackControl(action,'inline-back');
  const close=drawer&&isWeb&&!drawerBack?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
- node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
+ const title=localDetailNames[page];
+ if(profilePages()){
+  node.className+=' profile-subpage';
+  const nested=Boolean(stack.at(-1)?.page);
+  node.innerHTML='<header class="profile-page-head"><nav class="profile-breadcrumb" aria-label="Хлебные крошки">'+
+   action('inline-profile-root','Мой профиль','profile-crumb-root')+'<span aria-hidden="true">›</span><h2 aria-current="page">'+title+'</h2></nav>'+
+   (nested?'<div class="profile-page-title">'+profileBackControl(action,'inline-back')+'</div>':'')+'</header>'+
+   '<div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
+ }else node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+title+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
  mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):drawerBack?'inline-back':undefined);
 }
 function closeLocalDetail(isWeb,restore=true){
@@ -3110,10 +3154,21 @@ function localDetailAction(key,isWeb,target){
   else if(notice==='yandex'||notice==='start')window.open(storefrontPlans[notice==='yandex'?5:2].catalog,'_blank','noopener,noreferrer');
   else d.querySelector('.notice-inbox-status').textContent='Воспроизведение не входит в прототип.';
  }else if(next.startsWith('device-remove-'))toggleDeviceModal(isWeb,next.slice(14));
+ else if(next==='device-page-cancel'&&profilePages()){state.inlineDevice='';closeLocalDetail(isWeb);}
+ else if(next==='device-page-confirm'&&profilePages()){
+  const id=state.inlineDevice,before=visibleDemoDevices(isWeb).filter(d=>d.id!==currentDemoDevice(isWeb)),index=before.findIndex(d=>d.id===id);
+  if(index>=0){(state.inlineHiddenDevices||=[]).push(id);refreshDemoDeviceCount(isWeb);}
+  state.inlineDevice='';closeLocalDetail(isWeb);
+  const following=before[index+1]||before[index-1],status=detailCard(isWeb)?.querySelector('.device-list-status');
+  if(status&&index>=0)status.textContent='Устройство «'+before[index].name+'» отключено в прототипе.';
+  focusDetail(isWeb,following?'inline-device-remove-'+following.id:'inline-profile-root');
+ }
  else if(next==='device-cancel'||next==='device-confirm')finishDeviceModal(isWeb,next==='device-confirm');
- else if(next==='back')closeLocalDetail(isWeb);
- else if(next==='switch'&&!isWeb)openIdentity();
- else if(next==='share-profile'&&!isWeb)screen('share','back');
+ else if(next==='profile-root'&&profilePages()){
+  const stack=state.inlineStack||[];stack.splice(1);closeLocalDetail(isWeb);
+ }else if(next==='back')closeLocalDetail(isWeb);
+ else if(next==='switch'&&!isWeb&&!profilePages())openIdentity();
+ else if(next==='share-profile'&&!isWeb&&!profilePages())screen('share','back');
  else if(next.startsWith('kid-info-')){
   state.inlineKid=next.slice(9);showLocalDetail(isWeb,'child-profile-local',key);
  }else if(next==='kid-remove-confirm'){
@@ -3300,7 +3355,7 @@ function moveProfile(k){
  const d=detailCard(false),focused=get(S.focus);
  const deviceLayer=deviceDrawer(false);if(deviceLayer){moveDeviceDrawer(deviceLayer,focused,k,false);return;}
  if(d){
-  if(left&&focused?.closest('.local-detail-head')&&!d.classList.contains('local-drawer')){putFocus('p-tab-'+S.profileTab);return;}
+  if(left&&focused?.closest('.local-detail-head,.profile-page-head')&&!d.classList.contains('local-drawer')){putFocus('p-tab-'+S.profileTab);return;}
   if(d.contains(focused)&&localDetailArrows(d,focused,k,node=>putFocus(node.dataset.key)))return;
  }
  const tabs=[...(replaceProfileNav()?['profile-parent-back']:[]),'switch',...profileSections().map(x=>'p-tab-'+x[0])], items=[...activeProfilePane().querySelectorAll('[data-key]')];
@@ -3542,6 +3597,11 @@ function activate(key){
  if(S.mode==='subscriptions-all'&&subscriptionPageAction(false,key,get(key)))return;
  if(S.mode==='subscriptions-all'&&(key==='sub-prev'||key==='sub-next')){shiftSubscription(false,key==='sub-prev'?-1:1,true);return;}
  if(S.mode==='profile'&&profile328Enabled()){
+  if(profilePages()&&['switch','quick-share','share-profile','quick-gift'].includes(key)){
+   const section=get(key)?.closest('[data-profile-pane]')?.dataset.profilePane;
+   if(section)changeProfileTab(section);
+   showLocalDetail(false,key==='quick-share'?'share-profile':key,key);return;
+  }
   if(key==='switch'){openIdentity();return;}
   if(key==='quick-share'||key==='share-profile'){screen('share','back');return;}
   if(key==='quick-gift'){screen('gift','gift-done');return;}
@@ -4109,7 +4169,7 @@ web.addEventListener('keydown',e=>{
  if(d&&profile?.contains(e.target)&&!e.target.matches('input')&&/^Arrow/.test(e.key)){
   const tab=e.target.closest('.profile-tab'), current=profile.querySelector('.profile-tab[aria-current="location"]');
   if(tab&&e.key==='ArrowRight'){e.preventDefault();if(tab===current)focusDetail(true);return;}
-  if(!tab&&e.key==='ArrowLeft'&&e.target.closest('.local-detail-head')&&!d.classList.contains('local-drawer')&&current){
+  if(!tab&&e.key==='ArrowLeft'&&e.target.closest('.local-detail-head,.profile-page-head')&&!d.classList.contains('local-drawer')&&current){
    e.preventDefault();current.focus({preventScroll:true});return;
   }
   if(!tab&&localDetailArrows(d,e.target,e.key,node=>node.focus({preventScroll:!!node.closest('.family-scroll')}))){e.preventDefault();return;}
