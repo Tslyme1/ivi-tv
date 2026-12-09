@@ -1173,7 +1173,7 @@
  .sub-detail-cover{flex-basis:clamp(90px,31%,150px)}
 }
 /* V2 keeps the internal page shell, but uses the vertical composition of V1 drawers. */
-[data-profile-pages=true] .profile-328 .profile-subpage{--page-content:620px;--page-gap:16px;container-type:size}
+[data-profile-pages=true] .profile-328 .profile-subpage{--page-content:620px;--page-gap:16px;--profile-qr-size:clamp(144px,calc(100cqh - 322px),215px);container-type:size}
 [data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head{display:flex;align-items:center;gap:12px;min-height:32px;margin:0 0 18px;padding:0;border:0}
 [data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head h2{margin:0;min-width:0;color:#fff;font-size:var(--profile-head-size,21px);line-height:var(--profile-head-line,26px);font-weight:var(--profile-head-weight,700);overflow-wrap:anywhere}
 [data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage .profile-page-head .local-back{
@@ -1194,7 +1194,13 @@
 .profile-subpage .local-description,.profile-subpage .device-list-sub,.profile-subpage .pairing-sub,.profile-subpage.profile-chooser .sub,.profile-subpage.share .sub{color:#b0aeb3;font-size:13px;line-height:18px;font-weight:400;text-align:start;margin:0}
 .profile-subpage.share .pair,.profile-subpage:is(.profile-pairing,.gift-pairing) .pairing-sheet{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;margin:0;width:100%;height:auto}
 .profile-subpage:is(.share,.profile-pairing,.gift-pairing) .pair>:is(.qr,.share-family,.remote-action){width:min(215px,100%);min-width:0}
-.profile-subpage .local-detail-body .pair>.qr{width:min(100%,clamp(144px,calc(100cqh - 322px),215px));height:auto;aspect-ratio:1}
+.profile-subpage .local-detail-body .pair>.qr{width:min(100%,var(--profile-qr-size));height:auto;aspect-ratio:1}
+[data-profile-pages=true] .profile-328 .profile-subpage .support-layout{padding-block-start:0;gap:12px}
+.profile-subpage[data-detail=help-signin] .support-qr-wrap{--profile-qr-size:clamp(144px,calc(100cqh - 322px - var(--profile-scroll-inset-bottom,0px)),215px)}
+.profile-subpage .support-qr-wrap{width:var(--profile-qr-size);max-width:100%}
+.profile-subpage .support-chat{gap:12px}
+.profile-subpage .support-qr-wrap>.qr{border-radius:24px}
+.profile-subpage .support-qr-wrap>.qr>svg.support-qr{width:100%;height:auto}
 .profile-subpage .pair .branded-qr{display:block;width:100%;height:auto}
 .profile-subpage .pair .remote-action{position:static;min-height:40px;height:auto;white-space:normal;text-align:center;margin:0}
 .profile-subpage .share-family:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
@@ -2906,15 +2912,16 @@ const supportQR=(tag,label)=>{
  const m=supportQRData[tag],n=m.length,mid=Math.floor(n/2),corners=[[4,4],[n-11,4],[4,n-11]];
  const present=(x,y)=>m[y]?.[x]==='1'&&!corners.some(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7)&&!(Math.abs(x-mid)<=2&&Math.abs(y-mid)<=2);
  let dots='';
+ const rounded=profilePages();
  for(let y=0;y<n;y++){
   for(let x=0;x<n;){
    if(!present(x,y)){x++;continue;}
    const start=x;
    while(present(x,y)){
-    if(present(x,y+1))dots+='<rect x="'+(x+.23)+'" y="'+(y+.55)+'" width=".54" height=".9"/>';
+    if(present(x,y+1))dots+=rounded?'<rect x="'+(x+.14)+'" y="'+(y+.42)+'" width=".72" height="1.16" rx=".28"/>':'<rect x="'+(x+.23)+'" y="'+(y+.55)+'" width=".54" height=".9"/>';
     x++;
    }
-   dots+='<rect x="'+start+'" y="'+y+'" width="'+(x-start)+'" height="1" rx=".26"/>';
+   dots+='<rect x="'+start+'" y="'+y+'" width="'+(x-start)+'" height="1" rx="'+(rounded?'.42':'.26')+'"/>';
   }
  }
  const finders=corners.map(([x,y])=>'<rect x="'+(x+.5)+'" y="'+(y+.5)+'" width="6" height="6" rx="1.25" fill="none" stroke="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" rx=".7"/>').join('');
