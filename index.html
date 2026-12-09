@@ -3144,17 +3144,33 @@ function sectionAtProfileScroll(pane,offset){
  if(pane.closest('.profile-328')&&end>3&&pane.scrollTop>=end-3)return sections.at(-1);
  return sections.filter(s=>s.offsetTop<=pane.scrollTop+offset).at(-1)??sections[0];
 }
+const tvProfileWheelPanes=new WeakSet();
 function initProfileScroll(node){
  const pane=node.querySelector('.profile-pane');
  if(!pane)return;
  pane.scrollTop=S.profileScroll;
  reflectProfileScrollEdges(pane);
+ if(pane.closest('.profile-328'))pane.addEventListener('wheel',e=>{
+  if(!e.deltaY||e.ctrlKey||pane!==activeProfilePane()||pane.parentElement.classList.contains('has-local-detail'))return;
+  tvProfileWheelPanes.add(pane);
+  const pending=profileScrollFrames.get(pane);
+  if(pending){cancelAnimationFrame(pending.frame);profileScrollFrames.delete(pane);}
+ },{passive:true});
  pane.addEventListener('scroll',()=>{
   if(pane!==activeProfilePane())return;
   S.profileScroll=pane.scrollTop;
   reflectProfileScrollEdges(pane);
   if(pane.parentElement.classList.contains('has-local-detail'))return;
   const focused=pane.closest('.profile-328')?.querySelector('[data-focus]');
+  if(tvProfileWheelPanes.has(pane)){
+   const section=sectionAtProfileScroll(pane,pane.scrollTop>2?pane.clientHeight/2:34);
+   const key=section?.dataset.profilePane;
+   if(key&&key!==S.profileTab){
+    changeProfileTab(key);
+    if(focused?.classList.contains('profile-tab')||pane.contains(focused))putFocus('p-tab-'+key,{preserveProfileScroll:true});
+   }
+   return;
+  }
   const focusGroup=focused?.closest('[data-profile-pane]');
   if(focusGroup){changeProfileTab(focusGroup.dataset.profilePane);return;}
   if(focused?.classList.contains('profile-tab'))return;
@@ -3379,8 +3395,9 @@ window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render(
   render();
  }});
 function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *, .rail[hidden] *)')}
-function putFocus(key){
+function putFocus(key,{preserveProfileScroll=false}={}){
  const el=get(key);if(!el)return;
+ if(S.mode==='profile'&&!preserveProfileScroll)tvProfileWheelPanes.delete(activeProfilePane());
  const previous=S.mode==='profile'&&tv.querySelector('.is-current [data-focus]');
  for(const old of tv.querySelectorAll('[data-focus]')){if(old!==el){old.removeAttribute('data-focus');old.tabIndex=-1;}}
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
@@ -3392,7 +3409,7 @@ function putFocus(key){
   revealLocalDetailFocus(detailCard(false),el);
   return;
  }
- if(S.mode==='profile'&&!S.suppressProfileReveal){
+ if(S.mode==='profile'&&!S.suppressProfileReveal&&!preserveProfileScroll){
   if(el.classList.contains('profile-tab')&&detailCard(false))return;
   const group=el.closest('.profile-section'), precise=!!el.closest('.profile-328');
   if(group){
