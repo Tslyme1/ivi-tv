@@ -1137,6 +1137,7 @@
 .local-drawer:is(.share,.family) .local-detail-head{flex-direction:column;align-items:flex-start;gap:0}
 .local-drawer:is(.share,.family) .local-detail-head .back{margin-bottom:12px}
 [data-ui-version=nebula] :is(.tv,.web-preview) :is(.family-scroll,.chooser) .person{column-gap:16px}
+.web-preview .family-scroll .person:focus > .next-icon{opacity:1}
 /* On web the global header reduces the height available to the sheet. */
 .web-preview .local-drawer.share{container-type:size;padding-block:18px 12px}
 .web-preview .local-drawer.share .local-detail-head .back{margin-bottom:8px}
@@ -1152,7 +1153,11 @@
  background:var(--ivi-action-focus)!important;color:#fff;outline:0;box-shadow:none!important;
 }
 [data-ui-version=nebula] .share .share-family:is([data-focus],:focus-visible) .family-copy small{color:#fff}
-.local-drawer.profile-chooser .local-detail-head{padding-bottom:0}
+.sheet.contextual-chooser{bottom:12px;display:flex;flex-direction:column;align-items:flex-start}
+.sheet.contextual-chooser .back{flex:none}
+.sheet.contextual-chooser .chooser{flex:1;min-height:0;max-height:none;width:100%}
+.local-drawer.profile-chooser .local-detail-head{padding-bottom:0;flex-direction:column;align-items:flex-start;gap:0}
+.local-drawer.profile-chooser .local-detail-head .back{margin-bottom:12px}
 .local-drawer.profile-chooser .chooser{max-height:350px;margin-top:12px;display:grid;gap:6px;padding-block:6px}
 .local-drawer.profile-chooser .person{width:100%;min-width:0;text-align:left;border-radius:16px}
 .local-drawer.profile-chooser .person:is([data-focus],:focus-visible){outline:0;background:#292929;box-shadow:inset 0 0 0 2px #fff}
@@ -1290,9 +1295,10 @@ const rail=()=>{
  const compact=!S.extended||S.mode==='profile'||S.mode==='loading';
  return '<nav class="rail '+(compact?'compact':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><img class="logo full" src="'+assets.logo+'" alt="Иви"><img class="logo compact-mark" src="'+compactIviMark+'" alt=""><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?'Профили, сейчас смотрит '+escapeHtml(profile().name):'Войти')+'"')+'</nav>';
 };
+const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
 function chooser(){
- const ids=chooserIds();
- return '<section class="sheet" aria-label="Кто смотрит Иви"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
+ const ids=chooserIds(),overProfile=chooserOverProfile();
+ return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
@@ -1314,7 +1320,7 @@ function member([id,aid,name,meta]){
 const childPlusGlyph='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 function familyBody({action=button,invite='invite',child='add-child',kids=childrenOf(),local=false,canAdd=canAddChild()}={}){
  const person=local?([id,aid,name,meta])=>action('inline-member-'+id,avatar(aid)+'<span><b class="pname">'+escapeHtml(name)+'</b><small class="pmeta">'+meta+'</small></span>','person family-member'):member;
- const add=(id,label,meta='')=>local?action(id,'<span class="avatar" aria-hidden="true">'+childPlusGlyph+'</span><span><b class="pname">'+label+'</b>'+(meta?'<small class="pmeta">'+meta+'</small>':'')+'</span>'+ic('right'),'person'):row(id,'add',label,meta);
+ const add=(id,label,meta='')=>local?action(id,'<span class="avatar" aria-hidden="true">'+childPlusGlyph+'</span><span><b class="pname">'+label+'</b>'+(meta?'<small class="pmeta">'+meta+'</small>':'')+'</span>'+ic('right','icon next-icon'),'person'):row(id,'add',label,meta);
  return '<div class="family-scroll">'+
  '<div class="family-head"><span>Участники подписки</span><span>4 из 5</span></div><div class="family-list">'+familyMembers.map(person).join('')+'</div>'+
  '<div class="family-action">'+add(invite,'Новый участник','Пригласить')+'</div>'+
@@ -1845,7 +1851,7 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
  node.setAttribute('aria-label',localDetailNames[page]);
  const action=isWeb?webButton:button;
- const drawerBack=page==='share-profile'||page==='family-profile'||childDrawerPages.has(page)||(page==='account-pin'&&drawer);
+ const drawerBack=page==='share-profile'||page==='family-profile'||page==='switch'||childDrawerPages.has(page)||(page==='account-pin'&&drawer);
  const back=drawerBack?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
  const close=drawer&&isWeb&&!drawerBack?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
@@ -2388,7 +2394,7 @@ function steer(k){
  if(S.mode==='gup-confirm'){if(up||down)moveList(['back','done-demo'],delta);return;}
  if(S.mode==='profile-info'&&S.profileInfo==='profile-exit'){if(up||down)moveList(['back','sign-out-demo'],delta);return;}
  if(S.mode==='subscriptions-all'){if(up||down)moveList(['back','profile-plan','plan-amediateka','plan-start'],delta);return;}
- const keys={chooser:[...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
+ const keys={chooser:[...(chooserOverProfile()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
  if(!keys)return;
  if(nkeys.includes(S.focus)){
    if(right)putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:keys[0]);
