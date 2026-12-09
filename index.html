@@ -52,7 +52,7 @@
 .family-list .person:last-child{min-height:56px}
 .pair{margin-top:22px}.sheet.login .pair{margin-top:44px}
 .remote-action,.sheet.login .remote-action{top:452px;background:#ffffff20}
-.share .pair{margin:16px 0 0;height:326px;display:grid;grid-template-rows:215px 1fr;justify-items:center;align-items:center}
+.share .pair{margin:16px auto 0;height:auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:10px}
 .share .share-family{appearance:none;display:inline-grid;justify-items:center;gap:4px;width:222px;margin:0;padding:10px 8px;border:0;border-radius:12px;outline:0;box-shadow:none;background:transparent}
 .share .share-family[data-focus]{background:#262626;box-shadow:inset 0 0 0 2px #fff}
 .share-family .stack{display:flex;align-items:center;padding:0 3px;isolation:isolate}
@@ -612,9 +612,6 @@
 .local-detail.local-drawer:is(.share,.family) .local-detail-head{padding-bottom:0}
 .local-detail.local-drawer:is(.share,.family) .local-detail-body{gap:0;flex:1}
 .local-drawer.share .sub{font-size:13px;line-height:16px;color:#b0aeb3;margin-top:8px}
-.local-drawer.share .pair{margin-block:16px 0;height:auto;grid-template-rows:215px auto;row-gap:12px}
-.local-drawer.share .remote-action{position:static;width:min(222px,100%);align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
-.local-drawer.share .share-family:is([data-focus],:focus-visible),.local-drawer.share .remote-action:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
 .local-detail.local-drawer.family,.local-detail.local-drawer.family.local-detail-leaving{overflow:hidden;background:linear-gradient(90deg,#000 0, #000 calc(100% - 25px),transparent 100%)}
 .local-detail.local-drawer.family{padding-bottom:20px}
 .local-detail.local-drawer.family .local-detail-head{flex:0 0 auto;padding-bottom:12px}
@@ -1137,9 +1134,33 @@
 .local-drawer .pairing-sheet{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;margin:9px 0 0;text-align:center}
 .pairing-sheet .qr{max-width:100%;height:auto;aspect-ratio:1;place-items:center;display:grid}
 .pairing-sheet .gift-qr{width:100%;height:auto;display:block}
-.local-drawer .pairing-sheet .remote-action{position:static;width:min(238px,100%);min-height:40px;padding:8px 12px;border-radius:12px;display:grid;place-items:center;background:#262626;color:#fff;text-decoration:none;text-align:center;font-size:14px;font-weight:700}
-.pairing-sheet .remote-action:is([data-focus],:focus-visible){background:#292929;outline:0;box-shadow:inset 0 0 0 2px #fff}
+.local-drawer .pairing-sheet .remote-action{position:static;width:min(215px,100%);min-height:40px;padding:8px 12px;border-radius:12px;display:grid;place-items:center;background:#262626;color:#fff;text-decoration:none;text-align:center;font-size:14px;font-weight:700}
 @media (hover:hover){.pairing-sheet a.remote-action:hover{background:#393939}}
+/* Keep QR, family entry and invite action on the same axis. Brand focus is
+   reserved for actions; profile avatars, posters and section rows are unchanged. */
+[data-ui-version=nebula] :is(.tv,.web-preview){--ivi-action-focus:#e30740}
+.share .pair,.local-drawer .pairing-sheet{width:100%;max-width:100%}
+.share .pair > :is(.qr,.share-family,.remote-action){
+ width:min(215px,100%);
+}
+.share .pair > .qr{height:auto;aspect-ratio:1}
+.share .pair > .remote-action{position:static;min-height:40px;height:auto;padding:8px 10px;margin:0}
+.local-drawer.share .local-detail-head{flex-direction:column;align-items:flex-start;gap:0}
+.local-drawer.share .local-detail-head .back{margin-bottom:12px}
+/* On web the global header reduces the height available to the sheet. */
+.web-preview .local-drawer.share{container-type:size;padding-block:18px 12px}
+.web-preview .local-drawer.share .local-detail-head .back{margin-bottom:8px}
+.web-preview .local-drawer.share .sub{margin-top:6px}
+.web-preview .local-drawer.share .pair{margin-top:12px;gap:8px}
+.web-preview .local-drawer.share .share-family{padding-block:7px}
+.web-preview .local-drawer.share .pair > :is(.qr,.share-family,.remote-action){
+ width:min(215px,100%,max(155px,calc(100cqh - 285px)));
+}
+.web-preview .local-drawer.share .remote-action{font-size:13px}
+[data-ui-version=nebula] :is(.sheet,.local-drawer) :is(.remote-action,.share-family,.back,.local-button):is([data-focus],:focus-visible):not([disabled],[aria-disabled=true]){
+ background:var(--ivi-action-focus)!important;color:#fff;outline:0;box-shadow:none!important;
+}
+[data-ui-version=nebula] .share .share-family:is([data-focus],:focus-visible) .family-copy small{color:#fff}
 .local-drawer.profile-chooser .local-detail-head{padding-bottom:0}
 .local-drawer.profile-chooser .chooser{max-height:350px;margin-top:12px;display:grid;gap:6px;padding-block:6px}
 .local-drawer.profile-chooser .person{width:100%;min-width:0;text-align:left;border-radius:16px}
@@ -1218,7 +1239,7 @@ function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
 }
 function sharingBody(action=button,familyID='family',inviteID='invite-phone'){
- return '<p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p><div class="pair">'+qr()+action(familyID,'<span class="stack" aria-hidden="true">'+familyMembers.map(([,aid])=>avatar(aid)).join('')+'</span><span class="family-copy"><b>Моя семья'+ic('right')+'</b><small>'+familyMembers.length+' участника</small></span>','share-family')+'</div>'+action(inviteID,'Пригласить по телефону'+ic('right'),'remote-action');
+ return '<p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p><div class="pair">'+qr()+action(familyID,'<span class="stack" aria-hidden="true">'+familyMembers.map(([,aid])=>avatar(aid)).join('')+'</span><span class="family-copy"><b>Моя семья'+ic('right')+'</b><small>'+familyMembers.length+' участника</small></span>','share-family')+action(inviteID,'Пригласить по телефону'+ic('right'),'remote-action')+'</div>';
 }
 function sharing(){
  return '<section class="sheet share" aria-label="Поделиться подпиской">'+backButton()+'<h2>Поделиться подпиской</h2>'+sharingBody()+'</section>';
@@ -1739,10 +1760,10 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
  node.setAttribute('aria-label',localDetailNames[page]);
  const action=isWeb?webButton:button;
- const back=drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
- const close=drawer&&isWeb?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
+ const back=page==='share-profile'?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
+ const close=drawer&&isWeb&&page!=='share-profile'?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
- mount.append(node);initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):undefined);
+ mount.append(node);initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):page==='share-profile'?'inline-back':undefined);
 }
 function closeLocalDetail(isWeb,restore=true){
  const d=detailCard(isWeb);if(!d)return false;
@@ -1795,6 +1816,7 @@ function localDetailAction(key,isWeb,target){
  const state=isWeb?W:S,next=key.slice(7);
  if(next==='back')closeLocalDetail(isWeb);
  else if(next==='switch'&&!isWeb)openIdentity();
+ else if(next==='share-profile'&&!isWeb)screen('share','back');
  else if(next==='primary-accounts'||next==='kid-accounts'){
   state.inlineChildTab=next==='kid-accounts';showLocalDetail(isWeb,'switch',null,{keep:true});focusDetail(isWeb,key);
  }else if(next==='sign-out'){
@@ -2041,7 +2063,7 @@ function render(){
    if(old&&keepProfile&&old.querySelector('.profile-layout')){
     old.className='context profile-underlay';old.inert=true;old.setAttribute('aria-hidden','true');
    }else if(old){
-    old.className='context is-leaving'+(outgoing?' profile-screen-exit':retained&&S.mode==='profile'&&previousMode==='chooser'?' chooser-over-profile':'');old.inert=true;old.setAttribute('aria-hidden','true');
+    old.className='context is-leaving'+(outgoing?' profile-screen-exit':retained&&S.mode==='profile'&&['chooser','share'].includes(previousMode)?' chooser-over-profile':'');old.inert=true;old.setAttribute('aria-hidden','true');
     old.querySelectorAll('[id],[aria-current]').forEach(el=>{el.removeAttribute('id');el.removeAttribute('aria-current');});
     if(outgoing)retireScreen(old);else setTimeout(()=>old.remove(),190);
    }
@@ -2160,6 +2182,7 @@ function activate(key){
  if(S.mode==='loading'||!key)return;
  if(S.mode==='profile'&&profile328Enabled()){
   if(key==='switch'){openIdentity();return;}
+  if(key==='quick-share'||key==='share-profile'){screen('share','back');return;}
   if(localDetailAction(key,false,get(key)))return;
   if(key==='profile-close-app'){putFocus(key);screen('app-closed','app-reopen');return;}
   if(key==='promo-code'||key==='quick-promo'){putFocus(key);screen('promo','key-0-0',{beforeRender:resetAuth});return;}
