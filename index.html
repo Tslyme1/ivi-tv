@@ -860,25 +860,26 @@
 /* Preserve air around the avatar focus ring in the TV switcher. */
 [data-ui-version=nebula] .tv .chooser .person{column-gap:12px}
 </style><link rel="stylesheet" href="./nebula-ui.css"><style>
-/* PD-3152 / 1294:5192: black tint + variable-strength backdrop treatment.
-   Mirror the tab-bar effect above; size it for the profile's scroll viewport. */
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader{--profile-fade-size:min(56px,14%)}
+/* Keep equal gutters around the divider and use only tint at the scroll edges. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328{--profile-divider-gutter:24px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-layout{column-gap:var(--profile-divider-gutter)}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-menu{padding-inline-end:var(--profile-divider-gutter)}
+[data-ui-version=nebula] .tv .profile-328:not(.profile-nav-replace) .profile-layout{grid-template-columns:234px minmax(0,1fr)}
+[data-ui-version=nebula] .tv .profile-328 .profile-tabs{grid-template-columns:minmax(0,1fr)}
+[data-ui-version=nebula] .tv .profile-328 .profile-tab{min-width:0}
+[data-ui-version=nebula][data-profile-nav=replace] .tv .profile-nav-replace .profile-tabs{width:100%}
+@container(max-width:720px){
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-menu{padding-inline-end:0;border-inline-end:0}
+ [data-ui-version=nebula] .web-preview .profile-328 .profile-menu::after{display:none}
+}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader{
+ --profile-fade-size:min(56px,14%);
+ --profile-scroll-tint:#000 0%,#000e 15%,#000a 38%,#0005 62%,#0001 84%,#0000 100%;
+}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before,
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{height:var(--profile-fade-size);z-index:2}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before{background:linear-gradient(to bottom,#000 0%,#000b 25%,#0005 62%,#0000 100%)}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{background:linear-gradient(to top,#000 0%,#000b 25%,#0005 62%,#0000 100%)}
-.profile-edge-blur{position:absolute;height:var(--profile-fade-size,0px);inset-inline:-6px;z-index:1;pointer-events:none;visibility:hidden;display:flex;flex-direction:column}
-.profile-edge-blur--top{top:0}
-.profile-edge-blur--bottom{bottom:0;flex-direction:column-reverse}
-.profile-reader[data-more-above]:not(.has-local-detail)>.profile-edge-blur--top,
-.profile-reader[data-more-below]:not(.has-local-detail)>.profile-edge-blur--bottom{visibility:visible}
-.profile-edge-blur>i{display:block;flex:1;backdrop-filter:blur(var(--profile-strip-blur));-webkit-backdrop-filter:blur(var(--profile-strip-blur))}
-.profile-edge-blur>i:nth-child(1){--profile-strip-blur:12px}
-.profile-edge-blur>i:nth-child(2){--profile-strip-blur:8px}
-.profile-edge-blur>i:nth-child(3){--profile-strip-blur:5px}
-.profile-edge-blur>i:nth-child(4){--profile-strip-blur:3px}
-.profile-edge-blur>i:nth-child(5){--profile-strip-blur:1.4px}
-.profile-edge-blur>i:nth-child(6){--profile-strip-blur:0.5px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before{background:linear-gradient(to bottom,var(--profile-scroll-tint))}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{background:linear-gradient(to top,var(--profile-scroll-tint))}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -1241,7 +1242,7 @@ function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=fals
  (replaceNav?'<div class="profile-nav-title">'+action('profile-parent-back',ic('left'),'profile-nav-back','aria-label="Назад из профиля"')+'<strong>Профиль</strong></div>':'')+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
  '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,(profile328&&key==='subscriptions'?subscriptionsGlyph():ic(icon))+(replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
- '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title,action,webMode):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div>'+(profile328?'<span class="profile-edge-blur profile-edge-blur--top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="profile-edge-blur profile-edge-blur--bottom" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>':'')+'</div></div></section>';
+ '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title,action,webMode):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
 const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
 const replaceProfileNav=()=>document.documentElement.dataset.profileNav==='replace';
