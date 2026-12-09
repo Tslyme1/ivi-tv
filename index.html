@@ -618,8 +618,23 @@
 .local-drawer.share .pair{margin-block:16px 0;height:auto;grid-template-rows:215px auto;row-gap:12px}
 .local-drawer.share .remote-action{position:static;width:min(222px,100%);align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
 .local-drawer.share .share-family:is([data-focus],:focus-visible),.local-drawer.share .remote-action:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
-.local-drawer.family .family-scroll{max-height:none;overflow:visible}
-.local-drawer.family .family-members{display:grid}
+.local-detail.local-drawer.family,.local-detail.local-drawer.family.local-detail-leaving{overflow:hidden;background:linear-gradient(90deg,#000 0, #000 calc(100% - 25px),transparent 100%)}
+.local-detail.local-drawer.family{padding-bottom:20px}
+.local-detail.local-drawer.family .local-detail-head{flex:0 0 auto;padding-bottom:12px}
+.local-detail.local-drawer.family .local-detail-body{min-height:0}
+.local-drawer.family .family-scroll{flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;margin:0 -12px;padding:4px 12px 16px;scroll-padding-block:10px 16px}
+.local-drawer.family .family-scroll.can-scroll-up{mask-image:linear-gradient(180deg,transparent 0,#000 9px,#000 100%)}
+.local-drawer.family .family-scroll.can-scroll-down{mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 13px),transparent 100%)}
+.local-drawer.family .family-scroll.can-scroll-up.can-scroll-down{mask-image:linear-gradient(180deg,transparent 0,#000 9px,#000 calc(100% - 13px),transparent 100%)}
+.local-drawer.family .family-head:first-child{margin-top:0}
+.local-drawer.family .family-list{display:grid;gap:8px}
+.local-drawer.family .person{min-width:0;width:100%;border-radius:14px}
+.local-drawer.family .person>span:nth-child(2){min-width:0;text-align:left}
+.local-drawer.family .family-action .person .pname{font-size:17px;line-height:20px;white-space:normal}
+.local-drawer.family .family-action .avatar>.icon{width:24px;height:24px;color:#fff}
+.local-drawer.family .family-action .person>.icon{width:16px;height:16px}
+.local-drawer.family .family-action .person:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
+.local-drawer.family .family-head,.local-drawer.family .family-action{margin-top:12px}
 .local-drawer.family .family-member{color:inherit;text-align:left}
 .local-drawer.family .family-member:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
 .local-drawer.family .family-action .person{width:100%;text-align:left}
@@ -936,7 +951,7 @@ function member([id,aid,name,meta]){
 }
 function familyBody({action=button,invite='invite',child='add-child',kids=childrenOf(),local=false,canAdd=canAddChild()}={}){
  const person=local?([id,aid,name,meta])=>action('inline-member-'+id,avatar(aid)+'<span><b class="pname">'+escapeHtml(name)+'</b><small class="pmeta">'+meta+'</small></span>','person family-member'):member;
- const add=(id,label,meta='')=>local?action(id,'<span class="avatar">'+ic('add')+'</span><span><b class="pname">'+label+'</b>'+(meta?'<small class="pmeta">'+meta+'</small>':'')+'</span>'+ic('right'),'person'):row(id,'add',label,meta);
+ const add=(id,label,meta='')=>local?action(id,'<span class="avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span><b class="pname">'+label+'</b>'+(meta?'<small class="pmeta">'+meta+'</small>':'')+'</span>'+ic('right'),'person'):row(id,'add',label,meta);
  return '<div class="family-scroll">'+
  '<div class="family-head"><span>Участники подписки</span><span>4 из 5</span></div><div class="family-list">'+familyMembers.map(person).join('')+'</div>'+
  '<div class="family-action">'+add(invite,'Новый участник','Пригласить')+'</div>'+
@@ -1317,6 +1332,20 @@ function detailMount(isWeb){
 }
 function detailList(mount){return mount?.querySelector(':scope > .profile-pane');}
 function detailCard(isWeb){return detailMount(isWeb)?.querySelector(':scope > .local-detail:not(.local-detail-leaving)');}
+function detailScrollSurface(detail){return detail?.querySelector('.family-scroll')||detail;}
+function revealLocalDetailFocus(detail,el){
+ const scroller=detailScrollSurface(detail);if(!scroller.contains(el))return;
+ const r=el.getBoundingClientRect(),box=scroller.getBoundingClientRect(),scale=box.height/scroller.clientHeight||1;
+ const top=(r.top-box.top)/scale,bottom=(r.bottom-box.top)/scale;
+ const delta=top<10?top-10:bottom>scroller.clientHeight-16?bottom-scroller.clientHeight+16:0;
+ if(Math.abs(delta)>1)scroller.scrollTo({top:scroller.scrollTop+delta,behavior:reducedMotion()?'instant':'smooth'});
+}
+function initLocalFamily(detail,isWeb){
+ const scroller=detail.querySelector('.family-scroll');if(!scroller)return;
+ const sync=()=>{scroller.classList.toggle('can-scroll-up',scroller.scrollTop>2);scroller.classList.toggle('can-scroll-down',scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop>2);};
+ scroller.addEventListener('scroll',sync,{passive:true});requestAnimationFrame(sync);
+ if(isWeb)scroller.addEventListener('focusin',e=>revealLocalDetailFocus(detail,e.target));
+}
 function retireLocalDetail(node,animate){
  if(!node)return;
  if(!animate||reducedMotion()){node.remove();return;}
@@ -1354,7 +1383,7 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  }
  const shell=mount.closest('.profile-view');
  const stack=state.inlineStack||(state.inlineStack=[]);
- if(!keep&&opener)stack.push(previous?{page:previous.dataset.detail,opener,scroll:previous.scrollTop}:{opener,scroll:list.scrollTop});
+ if(!keep&&opener)stack.push(previous?{page:previous.dataset.detail,opener,scroll:detailScrollSurface(previous).scrollTop}:{opener,scroll:list.scrollTop});
  previous?.remove();
  if(isWeb)cancelWebProfileGlide(list);
  else{const frame=profileScrollFrames.get(list);if(frame)cancelAnimationFrame(frame.frame);profileScrollFrames.delete(list);}
@@ -1371,7 +1400,7 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const back=drawer?'':action('inline-back',ic('left'),'local-back','aria-label="Назад"');
  const close=drawer&&isWeb?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
- mount.append(node);focusDetail(isWeb);
+ mount.append(node);initLocalFamily(node,isWeb);focusDetail(isWeb);
 }
 function closeLocalDetail(isWeb,restore=true){
  const d=detailCard(isWeb);if(!d)return false;
@@ -1383,7 +1412,7 @@ function closeLocalDetail(isWeb,restore=true){
  if(prev?.page&&returningToDrawer){
   // Keep the existing scrim for nested drawer navigation.
   retireLocalDetail(d,animate);showLocalDetail(isWeb,prev.page,null,{keep:true});
-  detailCard(isWeb).scrollTop=prev.scroll;focusDetail(isWeb,prev.opener);return true;
+  detailScrollSurface(detailCard(isWeb)).scrollTop=prev.scroll;focusDetail(isWeb,prev.opener);return true;
  }
  retireLocalDetail(d,animate);list.inert=false;mount.classList.remove('has-local-detail','has-local-drawer');
  retireLocalDetail(mount.querySelector('.local-drawer-scrim:not(.local-detail-leaving)'),animate&&exitingDrawer);
@@ -1396,7 +1425,7 @@ function closeLocalDetail(isWeb,restore=true){
  if(!restore){state.inlineStack=[];return true;}
  if(!prev)return true;
  if(prev.page){
-  showLocalDetail(isWeb,prev.page,null,{keep:true,returning:true});detailCard(isWeb).scrollTop=prev.scroll;focusDetail(isWeb,prev.opener);
+  showLocalDetail(isWeb,prev.page,null,{keep:true,returning:true});detailScrollSurface(detailCard(isWeb)).scrollTop=prev.scroll;focusDetail(isWeb,prev.opener);
  }else{
   list.scrollTop=prev.scroll;
   if(isWeb)web.querySelector('.profile-on-web [data-web-action="'+prev.opener+'"]')?.focus({preventScroll:true});
@@ -1685,9 +1714,7 @@ function putFocus(key){
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
  if(S.mode==='profile'&&detailCard(false)?.contains(el)){
-  const d=detailCard(false),r=el.getBoundingClientRect(),box=d.getBoundingClientRect(),scale=box.height/d.clientHeight||1;
-  const delta=r.top<box.top+8*scale?(r.top-box.top)/scale-12:r.bottom>box.bottom-12*scale?(r.bottom-box.bottom)/scale+16:0;
-  if(Math.abs(delta)>1)d.scrollTo({top:d.scrollTop+delta,behavior:reducedMotion()?'instant':'smooth'});
+  revealLocalDetailFocus(detailCard(false),el);
   return;
  }
  if(S.mode==='profile'&&!S.suppressProfileReveal){
@@ -2231,7 +2258,7 @@ web.addEventListener('keydown',e=>{
  if(d&&profile?.contains(e.target)&&!e.target.matches('input')&&/^Arrow/.test(e.key)){
   const tab=e.target.closest('.profile-tab');
   if(tab&&(e.key==='ArrowUp'||e.key==='ArrowDown'))closeLocalDetail(true,false);
-  else if(localDetailArrows(d,e.target,e.key,node=>node.focus())){e.preventDefault();return;}
+  else if(localDetailArrows(d,e.target,e.key,node=>node.focus({preventScroll:!!node.closest('.family-scroll')}))){e.preventDefault();return;}
  }
  if(profile&&e.key==='Tab')cancelWebProfileGlide(profile.querySelector('.profile-pane'));
 
