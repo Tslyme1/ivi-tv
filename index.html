@@ -990,6 +990,22 @@
 
 /* Use the same single focus ring on individual posters in both sections. */
 [data-ui-version=nebula] .tv .profile-328 .local-detail .local-poster[data-focus]{box-shadow:none}
+/* Center the in-panel return control between the divider and the title. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-back{
+ inset:auto;inset-inline-start:calc(var(--profile-back-lane) / -2);inset-block-start:13px;
+ margin:0;transform:translate(-50%,-50%);width:min(28px,calc(var(--profile-back-lane) - 4px));height:auto;
+ min-height:0;aspect-ratio:1;border-radius:50%;background:none;color:#a6a6a6;transition:background-color 160ms ease,color 160ms ease;
+}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-back:is([data-focus],:focus){
+ background:#292929;color:#fff;outline:none;box-shadow:inset 0 0 0 2px #fff;
+}
+@container(max-width:720px){
+ [data-ui-version=nebula] .web-preview .profile-328 .local-detail:not(.local-drawer) .local-back{
+  position:static;transform:none;width:26px;margin-inline-start:4px;
+ }
+}
+@media(prefers-reduced-motion:reduce){.profile-328 .local-detail .local-back{transition:none}}
+
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -1436,7 +1452,7 @@ const inlineRows={
 function localDetailContent(page,isWeb,action){
  const viewer=isWeb?W.user:S.profile,state=isWeb?W:S;
  const row=(id,label,meta='',icon='')=>profile328Row([id,label,meta,icon||'right'],action);
- const group=(title,rows)=>'<section class="local-detail-group">'+(title?'<h3>'+title+'</h3>':'')+'<div class="profile-items">'+rows+'</div></section>';
+ const group=(title,rows)=>rows?'<section class="local-detail-group">'+(title?'<h3>'+title+'</h3>':'')+'<div class="profile-items">'+rows+'</div></section>':'';
  const line=(label,meta='',art='',right='')=>'<div class="profile-item profile328-row local-static"><span class="profile328-row-icon">'+art+'</span><span class="profile328-row-copy"><b>'+label+'</b>'+(meta?'<small>'+meta+'</small>':'')+'</span>'+(right?'<small class="profile328-meta local-value">'+right+'</small>':'')+'</div>';
  const forward=(id,label)=>action(id,label,'local-button');
  const p=body=>'<p class="local-description">'+body+'</p>';
@@ -1459,7 +1475,7 @@ function localDetailContent(page,isWeb,action){
  if(page==='family-profile')return familyBody({action,invite:'inline-invite-local',child:'inline-child-local',kids,local:true,canAdd:kids.length<3});
  if(page==='children-profile')return group('',roster()+profile328Row(['inline-child-local','Детский аккаунт','','plus-child','Добавить'],action));
  if(page==='profile-account')return group('',line('Имя профиля','',ic('user'),escapeHtml(people[viewer].name))+line('ID аккаунта','',ic('info'),DEMO_UID)+line('Тип аккаунта','',ic(isChild(viewer)?'kid':'user'),isChild(viewer)?'Детский':'Основной')+line('Почта, телефон и безопасность','Настраиваются в приложении или на ivi.ru',pinGlyph))+group('',row('inline-switch','Сменить аккаунт','','user')+row('inline-profile-exit','Выйти','','exit'));
- if(page==='device-list')return (isWeb?group('',row('inline-device-code','Вход по коду','','code')+row('inline-device-connect','Подключить устройство','','screen')):'')+group('Активные устройства',line(isWeb?'Этот браузер':'Этот телевизор','Текущее устройство',ic('screen'))+line('iPhone','Мобильное приложение · демо',ic('screen')));
+ if(page==='device-list')return (isWeb?group('',row('inline-device-code','Вход по коду','','code')+row('inline-device-connect','Подключить устройство','','screen')):'')+group('',line(isWeb?'Этот браузер':'Этот телевизор','Текущее устройство',ic('screen'))+line('iPhone','Мобильное приложение · демо',ic('screen')));
  if(page==='device-connect')return p('Открой Иви на другом устройстве и войди в этот же аккаунт.')+(isWeb?forward('inline-device-code','Вход по коду'):qr());
  if(page==='device-code')return p(isWeb?'Введи код с экрана телевизора.':'Открой Иви на другом устройстве и введи код с этого экрана.')+(isWeb?form('Код с телевизора','Подключить','numeric'):qr()+'<b class="local-code">582 146</b><small>ivi.ru/code</small>');
  if(page==='account-pin')return p('ПИН-код защищает взрослые аккаунты от доступа из детского профиля.')+form('ПИН-код','Сохранить','numeric');
@@ -1476,7 +1492,7 @@ function localDetailContent(page,isWeb,action){
   group('Приложение',row('inline-settings-language','Язык интерфейса',state.inlineSettings?.locale||'Русский','settings')+sw('av1','Кодек AV1','Использовать для воспроизведения видео','play'));
  if(page==='settings-language')return group('', ['Русский','Как в системе'].map((name,i)=>action('inline-language-'+i,'<span class="profile328-row-icon">'+ic('settings')+'</span><span class="profile328-row-copy"><b>'+name+'</b></span>'+((state.inlineSettings?.locale||'Русский')===name?'<small class="profile328-meta">Выбран</small>':''),'profile-item profile328-row','aria-pressed="'+((state.inlineSettings?.locale||'Русский')===name)+'"')).join(''));
 
- if(page==='settings-alerts')return group('Новое',line('Новинки на Иви','Фильмы и сериалы',ic('bell'))+line('Подарок от Иви','Специальное предложение',ic('gift')))+(isWeb?group('',row('inline-profile-settings','Настроить уведомления','','settings')):'');
+ if(page==='settings-alerts')return group('',line('Новинки на Иви','Фильмы и сериалы',ic('bell'))+line('Подарок от Иви','Специальное предложение',ic('gift')))+(isWeb?group('',row('inline-profile-settings','Настроить уведомления','','settings')):'');
  if(page==='help-signin')return p('Помощь со входом, подписками и оплатой.')+(isWeb?'<a class="local-button" href="https://ask.ivi.ru/" target="_blank" rel="noopener noreferrer">Открыть справку Иви ↗</a>':group('',line('Справка Иви','ask.ivi.ru',ic('help'))));
  if(page==='profile-about')return p('Иви — онлайн-кинотеатр с фильмами, сериалами и шоу.');
  if(page==='profile-exit')return p('Ты выйдешь только из прототипа.')+forward('inline-sign-out','Выйти');
@@ -1526,7 +1542,7 @@ function focusDetail(isWeb,key){
  const d=detailCard(isWeb);if(!d)return;
  const attr=isWeb?'data-web-action':'data-key';
  const selector='['+attr+']';
- const el=(key&&d.querySelector('['+attr+'="'+key+'"]'))||d.querySelector('.local-detail-body :is('+selector+(isWeb?', a[href], input':'')+')');
+ const el=(key&&d.querySelector('['+attr+'="'+key+'"]'))||d.querySelector('.local-detail-body :is('+selector+(isWeb?', a[href], input':'')+'):not([disabled],[aria-disabled=true],[hidden],[inert] *)')||d.querySelector('.local-detail-head ['+attr+'="inline-back"]');
  if(isWeb)(el||d).focus({preventScroll:true});
  else if(el)putFocus(el.dataset.key);
  else{
