@@ -1167,9 +1167,16 @@
 .local-drawer.profile-chooser .person{width:100%;min-width:0;text-align:left;border-radius:16px}
 .local-drawer.profile-chooser .person:is([data-focus],:focus-visible){outline:0;background:#292929;box-shadow:inset 0 0 0 2px #fff}
 .local-drawer.profile-chooser .person .avatar{border-radius:50%}
-/* A sheet opened over Profile does not carry the Home navigation rail. */
-[data-ui-version=nebula] .tv .context[data-profile-sheet] > .sheet{left:85px}
-[data-ui-version=nebula][data-profile-nav=replace] .tv .context[data-profile-sheet] > .sheet{left:32px}
+/* Use the original TV rail's icon guide (12px item inset + 12px padding)
+   when a profile sheet replaces the rail. Match both sheet content columns. */
+[data-ui-version=nebula] .tv{--tv-rail-content-start:24px;--tv-profile-sheet-column:357px}
+[data-ui-version=nebula] .tv .context[data-profile-sheet] > .sheet{
+ left:var(--tv-rail-content-start);width:var(--tv-profile-sheet-column);
+}
+[data-ui-version=nebula] .tv .profile-view.profile-328 .local-detail.local-drawer{
+ padding-left:var(--tv-rail-content-start);
+ width:calc(var(--tv-rail-content-start) + var(--tv-profile-sheet-column) + 30px);
+}
 [data-ui-version=nebula] .tv[data-profile-sheet-open] .rail-mask{visibility:hidden}
 </style></head>
 <body><main class="shell">
@@ -1744,6 +1751,7 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const state=isWeb?W:S,list=detailList(mount),page=detailKey(key),previous=detailCard(isWeb);
  const drawer=isLocalDrawerPage(page)||(page==='child-local'&&mount.classList.contains('has-local-drawer'));
  const wasDrawer=mount.classList.contains('has-local-drawer');
+ if(drawer&&!isWeb)contextSlot.querySelectorAll(':scope > .context.is-leaving').forEach(node=>node.remove());
  mount.classList.remove('local-profile-return');
  if(drawer&&!wasDrawer){
   mount.querySelectorAll('.local-drawer.local-detail-leaving,.local-drawer-scrim.local-detail-leaving').forEach(el=>el.remove());
@@ -2073,13 +2081,16 @@ function render(){
     (previousMode==='profile'||S.mode==='profile')&&
     !(keepProfile&&depth==='context')&&!(retained&&previousDepth==='context');
    const outgoing=old&&profileMotion&&(previousMode==='profile'&&!keepProfile||S.mode==='profile'&&retained);
-   if(previousMode!==S.mode)contextSlot.querySelector('.profile-screen-exit')?.remove();
+   if(previousMode!==S.mode){
+    if(profile328Enabled())contextSlot.querySelectorAll(':scope > .context.is-leaving').forEach(node=>node.remove());
+    else contextSlot.querySelector('.profile-screen-exit')?.remove();
+   }
    if(old&&keepProfile&&old.querySelector('.profile-layout')){
     old.className='context profile-underlay';old.inert=true;old.setAttribute('aria-hidden','true');
    }else if(old){
     old.className='context is-leaving'+(outgoing?' profile-screen-exit':retained&&S.mode==='profile'&&['chooser','share'].includes(previousMode)?' chooser-over-profile':'');old.inert=true;old.setAttribute('aria-hidden','true');
     old.querySelectorAll('[id],[aria-current]').forEach(el=>{el.removeAttribute('id');el.removeAttribute('aria-current');});
-    if(outgoing)retireScreen(old);else setTimeout(()=>old.remove(),190);
+    if(outgoing)retireScreen(old);else if(reducedMotion())old.remove();else setTimeout(()=>old.remove(),190);
    }
    if(S.mode==='profile'&&retained&&Boolean(retained.querySelector('.profile-328'))===profile328Enabled()&&Boolean(retained.querySelector('.profile-nav-replace'))===replaceProfileNav()){
     retained.className='context is-current';retained.inert=false;retained.removeAttribute('aria-hidden');
