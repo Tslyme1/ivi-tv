@@ -1095,9 +1095,11 @@ function profilePosition(el,pane){
 }
 const profileScrollFrames=new WeakMap();
 function glideProfile(pane,top){
- cancelAnimationFrame(profileScrollFrames.get(pane));
- profileScrollFrames.delete(pane);
  const target=Math.min(Math.max(0,pane.scrollHeight-pane.clientHeight),Math.max(0,top));
+ const pending=profileScrollFrames.get(pane);
+ if(pending&&!reducedMotion()&&Math.abs(target-pending.target)<=1)return;
+ if(pending)cancelAnimationFrame(pending.frame);
+ profileScrollFrames.delete(pane);
  const from=pane.scrollTop, distance=target-from;
  if(reducedMotion()||Math.abs(distance)<=1){pane.scrollTop=target;return;}
  const start=performance.now(),duration=Math.min(410,240+Math.abs(distance)*.35);
@@ -1105,29 +1107,36 @@ function glideProfile(pane,top){
   if(pane!==activeProfilePane()){profileScrollFrames.delete(pane);return;}
   const t=Math.min(1,(now-start)/duration);
   pane.scrollTop=from+distance*(1-Math.pow(1-t,3));
-  if(t<1)profileScrollFrames.set(pane,requestAnimationFrame(step));
+  if(t<1)profileScrollFrames.set(pane,{target,frame:requestAnimationFrame(step)});
   else profileScrollFrames.delete(pane);
  }
- profileScrollFrames.set(pane,requestAnimationFrame(step));
+ profileScrollFrames.set(pane,{target,frame:requestAnimationFrame(step)});
 }
 function jumpProfile(key){
  const section=getProfileSection(key), pane=activeProfilePane();
  if(!section||!pane)return;
+ const item=profile328Enabled()&&profileEntryRow(key);
+ if(item){alignProfileRow(item,pane);return;}
  const top=profilePosition(section,pane).y;
  if(profile328Enabled())glideProfile(pane,top);
  else pane.scrollTo({top,behavior:reducedMotion()?'instant':'smooth'});
 }
+function profileEntryRow(key){
+ const section=getProfileSection(key),tab=get('p-tab-'+key);
+ const saved=tab?.dataset.returnRow, item=saved&&get(saved);
+ return item&&section?.contains(item)?item:section?.querySelector('[data-key]');
+}
+function alignProfileRow(el,pane){
+ const {y,h}=profilePosition(el.closest('.promo-year')||el,pane);
+ // Left-menu preview and focused rows use the same scroll anchor.
+ glideProfile(pane,y+(h-pane.clientHeight)/2);
+}
 function getProfileSection(key){return tv.querySelector('.is-current [data-profile-pane="'+key+'"]');}
 function revealProfile(el){
  const pane=activeProfilePane();if(!pane||!pane.contains(el))return;
+ if(el.closest('.profile-328')){alignProfileRow(el,pane);return;}
  const item=el.closest('.promo-year')||el;
  const {y,h}=profilePosition(item,pane),bottom=y+h,top=pane.scrollTop;
- if(el.closest('.profile-328')){
-  // Like the TV shelves, move the list under the focused item.
-  // Stop at the real content edges rather than adding an empty scroll tail.
-  glideProfile(pane,y+(h-pane.clientHeight)/2);
-  return;
- }
  const section=el.closest('.profile-section');
  const first=section?.querySelector('[data-key]')===el;
  if(first&&section.dataset.profilePane!==S.profileTab){jumpProfile(section.dataset.profilePane);return;}
@@ -1144,7 +1153,9 @@ function moveProfile(k){
  if(tabs.includes(S.focus)){
    if(right){
     const region=S.focus==='profile-parent-back'?S.profileTab:S.focus==='switch'?'account':S.focus.slice(6),sec=getProfileSection(region),first=sec?.querySelector('[data-key]');
-    const remembered=S.profileRight[region];if(remembered&&sec?.contains(get(remembered)))putFocus(remembered);else if(first)putFocus(first.dataset.key);else jumpProfile(region);
+    const entry=profile328Enabled()&&S.focus.startsWith('p-tab-')?profileEntryRow(region):null;
+    const remembered=S.profileRight[region];
+    if(entry)putFocus(entry.dataset.key);else if(remembered&&sec?.contains(get(remembered)))putFocus(remembered);else if(first)putFocus(first.dataset.key);else jumpProfile(region);
    }else if(left)putFocus(replaceProfileNav()?'profile-parent-back':'identity');else if(up||down)moveList(tabs,up?-1:1);
    return;
  }
@@ -1235,6 +1246,7 @@ window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render(
 function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *, .rail[hidden] *)')}
 function putFocus(key){
  const el=get(key);if(!el)return;
+ const previous=S.mode==='profile'&&tv.querySelector('.is-current [data-focus]');
  for(const old of tv.querySelectorAll('[data-focus]')){if(old!==el){old.removeAttribute('data-focus');old.tabIndex=-1;}}
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
@@ -1247,8 +1259,13 @@ function putFocus(key){
    const changed=section!==S.profileTab;
    if(precise&&changed)changeProfileTab(section);
   }else if(precise&&el.classList.contains('profile-tab')){
-   changeProfileTab(key.slice(6));
-   jumpProfile(key.slice(6));
+   const target=key.slice(6);
+   // Returning directly from the right keeps that row in view. Browsing
+   // another left-hand tab always previews its first row.
+   if(previous?.closest('[data-profile-pane]')?.dataset.profilePane===target)el.dataset.returnRow=previous.dataset.key;
+   else if(previous&&previous!==el)delete el.dataset.returnRow;
+   changeProfileTab(target);
+   jumpProfile(target);
   }
   revealProfile(el);
  }
