@@ -25,6 +25,8 @@
 .shade,.shade.open-rail{z-index:2;opacity:0;transition:opacity var(--move);background:linear-gradient(90deg,#000 0%,#000 38.24%,#0000 100%)}
 .shade.open-rail{background:linear-gradient(90deg,#000 0%,#000 18%,#000c 38%,#0005 67%,transparent 100%)}
 .shade.is-on{opacity:1}
+/* The global rail opens over the profile without moving either profile column. */
+.tv[data-mode=profile] .shade.open-rail{z-index:4}
 .herocopy{transition:opacity 200ms ease}.tv[data-depth=context] .herocopy{visibility:visible!important;opacity:0}
 .rail{width:166px}.logo{width:61px;height:36px;transition:clip-path var(--move);object-fit:contain;clip-path:inset(0)}
 .rail.compact .logo{width:61px;height:36px;object-fit:contain;clip-path:inset(0 47% 0 0)}
@@ -2814,6 +2816,16 @@ tv.innerHTML='<div data-home></div><div class="rail-mask"></div><div class="shad
 const homeSlot=tv.querySelector('[data-home]'),railSlot=tv.querySelector('[data-rail]'),contextSlot=tv.querySelector('[data-context]'),toastSlot=tv.querySelector('[data-toast]');
 const [railShade,sheetShade]=tv.querySelectorAll('.shade');
 let homeStamp,railStamp,layerStamp,lastHomeFocus='watch';
+function profileRailFocused(){
+ return profile328Enabled()&&S.mode==='profile'&&!replaceProfileNav()&&!tv.hasAttribute('data-profile-sheet-open')&&nkeys.includes(S.focus);
+}
+function syncTVRailPresentation(){
+ const rail=railSlot.firstElementChild;
+ if(!rail)return;
+ const depth=tv.dataset.depth,profileRailOpen=profileRailFocused();
+ rail.classList.toggle('compact',depth==='base'&&!profileRailOpen);
+ railShade.classList.toggle('is-on',!rail.hidden&&(depth==='rail'||profileRailOpen));
+}
 function syncTVRail(){
  const rail=railSlot.firstElementChild;
  if(!rail)return;
@@ -2828,6 +2840,7 @@ function syncTVRail(){
  rail.hidden=profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed'||standaloneSubscriptions;
  tv.toggleAttribute('data-sub-storefront',standaloneSubscriptions);
  rail.inert=rail.hidden||S.mode==='loading'||S.mode.startsWith('invite-')||AUTH_MODES.has(S.mode);
+ syncTVRailPresentation();
 }
 function retireScreen(node,after=()=>{}){
  const remove=()=>{node.remove();after();};
@@ -2839,7 +2852,7 @@ function render(){
  tv.dataset.mode=S.mode;
  const depth=S.mode.startsWith('invite-')?'base':S.mode==='home'?(S.area==='rail'?'rail':'base'):S.mode==='profile'||S.mode==='profile-info'||['subscriptions-all','gup','gup-pay','gup-confirm'].includes(S.mode)||S.mode==='loading'||AUTH_MODES.has(S.mode)?'base':'context';
  tv.dataset.depth=depth;
- railShade.classList.toggle('is-on',depth==='rail');sheetShade.classList.toggle('is-on',depth==='context');
+ sheetShade.classList.toggle('is-on',depth==='context');
  const homeKey=[S.profile,S.tab].join(':');
  if(homeKey!==homeStamp){homeSlot.innerHTML=home();homeStamp=homeKey;}
  const h=homeSlot.firstElementChild;
@@ -2848,7 +2861,6 @@ function render(){
  const railKey=[S.auth,S.profile,profile328Enabled()].join(':');
  if(railKey!==railStamp){railSlot.innerHTML=rail();railStamp=railKey;}
  const r=railSlot.firstElementChild;
- r.classList.toggle('compact',depth==='base');
  const identity=r.querySelector('.identity');
  const keepProfile=S.mode!=='profile'&&S.back.some(x=>x.mode==='profile');
  const profileActive=S.mode==='profile'||keepProfile;
@@ -2912,6 +2924,7 @@ function putFocus(key){
  const previous=S.mode==='profile'&&tv.querySelector('.is-current [data-focus]');
  for(const old of tv.querySelectorAll('[data-focus]')){if(old!==el){old.removeAttribute('data-focus');old.tabIndex=-1;}}
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
+ if(S.mode==='profile')syncTVRailPresentation();
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
  if(S.mode==='subscriptions-all'&&el.closest('.sub-showcase')){if(!el.closest('[data-sub-expanded]')){previewSubscription(false,el.closest('.sub-plan-row'));revealSubscriptionFocus(el);}else revealSubscriptionPage(el);}
@@ -2965,6 +2978,7 @@ function goBack(override){
  if(S.mode==='loading')return;
  if(S.mode==='subscriptions-all'&&closeSubscriptionPage(false))return;
  if(S.mode==='profile'){
+   if(profileRailFocused()){putFocus('p-tab-'+S.profileTab);return;}
    if(closeLocalDetail(false))return;
    const section=get(S.focus)?.closest('.profile-section');
    if(section){putFocus('p-tab-'+section.dataset.profilePane);return;}
