@@ -2287,33 +2287,45 @@ function subRelatedShelves(action){
 function subscriptionPageMarkup(isWeb){
  return '<h3 class="sub-page-placeholder" tabindex="-1" '+(isWeb?'data-web-action':'data-key')+'="sub-detail-placeholder">Здесь будет страница подписки</h3>';
 }
-function openSubscriptionPage(isWeb,row){
+function openSubscriptionPage(isWeb,row,{direct=false}={}){
  const root=subPageScope(isWeb);if(!root||root.hasAttribute('data-sub-expanded'))return;
  previewSubscription(isWeb,row);
- const before=reducedMotion()?null:readSubMorph(root,false);
+ const before=direct||reducedMotion()?null:readSubMorph(root,false);
  const area=root.querySelector('.sub-columns'),side=root.querySelector('.sub-plan-viewport'),list=side.querySelector('.sub-plan-list'),stage=subscriptionStage(isWeb);
  const frame=area.getBoundingClientRect(),scale=frame.width/area.clientWidth||1;
  const offset=(stage.getBoundingClientRect().left-frame.left)/scale;
  area.style.setProperty('--sub-first-row',area.clientHeight+'px');
  area.style.setProperty('--sub-stage-edge',stage.offsetHeight+'px');
  area.style.setProperty('--sub-hero-shift',offset+'px');
- const data={period:'month',pay:'card',panel:'',row,offset};subPageData.set(root,data);
+ const data={period:'month',pay:'card',panel:'',row,offset,direct};subPageData.set(root,data);
  cancelSubListHandoff(list);list.inert=true;side.querySelector('.sub-detail-controls')?.remove();
  const controls=document.createElement('div');controls.className='sub-detail-controls';controls.innerHTML=subManageMarkup(isWeb,data);side.append(controls);
  const body=document.createElement('div');body.className='sub-expanded-page';body.innerHTML=subscriptionPageMarkup(isWeb);area.append(body);
  stage.closest('.sub-content').insertAdjacentHTML('beforeend','<div class="sub-edge-more" aria-hidden="true">'+ic('down')+'</div>');
  root.setAttribute('data-sub-expanded','');reflectSubscription(isWeb,stage);
- animateSubMorph(root,before,true);animateSubHero(stage,offset,true);
+ if(!direct){animateSubMorph(root,before,true);animateSubHero(stage,offset,true);}
  if(typeof ResizeObserver==='function'){
   data.resize=new ResizeObserver(()=>{if(!area.isConnected){data.resize.disconnect();return;}if(area.clientHeight)area.style.setProperty('--sub-first-row',area.clientHeight+'px');
    data.offset=side.offsetWidth+Number.parseFloat(getComputedStyle(area).columnGap);area.style.setProperty('--sub-hero-shift',data.offset+'px');area.style.setProperty('--sub-stage-edge',stage.offsetHeight+'px');});
   data.resize.observe(area);
  }
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent=currentStorefrontPlan(isWeb).name;
- root.querySelector('.sub-showcase-head button').setAttribute('aria-label','Назад к списку подписок');
- animateSubColumn(list,{inward:false,fromRight:false});
- animateSubColumn(controls,{inward:true,fromRight:true});
+ root.querySelector('.sub-showcase-head button').setAttribute('aria-label',direct?'Назад в профиль':'Назад к списку подписок');
+ if(!direct){
+  animateSubColumn(list,{inward:false,fromRight:false});
+  animateSubColumn(controls,{inward:true,fromRight:true});
+ }
  subPageFocus(isWeb,controls.querySelector(subActionSelector),false);
+}
+function openIviFromProfile(isWeb,origin){
+ if(isWeb){
+  Object.assign(W,{page:'subs',subsFrom:'profile',subsPlan:0,subsSlide:0,profileReturn:origin,menu:'',dialog:'',inlineStack:[]});
+  renderWeb();
+ }else{
+  S.subsPlan=0;S.subsSlide=0;S.subsCard=0;screen('subscriptions-all','back');
+ }
+ const row=subPageScope(isWeb)?.querySelector('.sub-plan-row[data-sub-plan="0"]');
+ if(row)openSubscriptionPage(isWeb,row,{direct:true});
 }
 function switchSubscriptionDetail(isWeb,root,data,row,focus='',scroll=0){
  const attr=isWeb?'data-web-action':'data-key',area=root.querySelector('.sub-columns');
@@ -2327,7 +2339,7 @@ function switchSubscriptionDetail(isWeb,root,data,row,focus='',scroll=0){
  subPageFocus(isWeb,(focus&&[...body.querySelectorAll(subActionSelector)].find(x=>x.getAttribute(attr)===focus))||controls.querySelector(subActionSelector),false);
 }
 function closeSubscriptionPage(isWeb){
- const root=subPageScope(isWeb),data=root&&subPageData.get(root);if(!data)return false;
+ const root=subPageScope(isWeb),data=root&&subPageData.get(root);if(!data||data.direct)return false;
  const area=root.querySelector('.sub-columns'),side=root.querySelector('.sub-plan-viewport'),list=side.querySelector('.sub-plan-list'),controls=side.querySelector('.sub-detail-controls');
  if(data.origin){
   const origin=data.origin;delete data.origin;
@@ -3577,7 +3589,7 @@ function activate(key){
  if(key==='sub-hero'&&S.mode==='subscriptions-all'){window.open(subscriptionTitle(false).href,'_blank','noopener,noreferrer');return;}
  if(key==='subscriptions-all'){S.subsPlan=0;S.subsSlide=0;S.subsCard=0;screen('subscriptions-all','profile-plan');return;}
  if(key==='quick-year')return;
- if(key==='profile-plan'){S.gupPeriod='month';S.gupScroll=0;screen('gup','gup-month');return;}
+ if(key==='profile-plan'){if(profile328Enabled()&&S.mode==='profile'){openIviFromProfile(false,key);return;}S.gupPeriod='month';S.gupScroll=0;screen('gup','gup-month');return;}
  if(PERIODS.some(p=>'gup-'+p.id===key)){S.gupPeriod=key.slice(4);render();return;}
  if(['payment-methods','gup-payment','gup-methods'].includes(key)){screen('gup-pay',key==='payment-methods'?'back':S.gupPay==='phone'?'pay-phone':'pay-card');return;}
  if(key==='pay-card'||key==='pay-phone'){S.gupPay=key==='pay-phone'?'phone':'card';goBack();return;}
@@ -3967,6 +3979,7 @@ web.addEventListener('click',e=>{
    showLocalDetail(true,id,opener);return;
   }
  }
+ if(W.page==='profile'&&profile328Enabled()&&!W.dialog&&(id==='plan'||id==='profile-plan')){openIviFromProfile(true,id);return;}
  if(W.page==='subs'&&profile328Enabled()&&target?.matches('.sub-plan-row')){
   openSubscriptionPage(true,target);return;
  }
