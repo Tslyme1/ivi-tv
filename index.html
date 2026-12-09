@@ -981,6 +981,8 @@ const profileInfoText={
  'profile-account':['Мой аккаунт',''],
  'plan-amediateka':['Амедиатека','Сериалы и фильмы со всего мира. В демо эта подписка не подключена.'],
  'plan-start':['START','Сериалы, комедии и семейное кино. В демо эта подписка не подключена.'],
+ 'device-code':['Вход по коду','Открой Иви на другом устройстве и выбери «Вход по коду». В прототипе устройства не подключаются.'],
+ 'device-list':['Мои устройства','Этот телевизор · текущее устройство'],
  'device-connect':['Подключить устройство','Войди в тот же аккаунт на другом устройстве. На телевизоре можно отсканировать QR-код телефоном или войти с пульта.'],
  'settings-recommend':['Настройки рекомендаций','Открой профиль Иви на телефоне и выбери «Настройки рекомендаций». В ТВ-прототипе эта настройка не меняется.'],
  'settings-alerts':['Настройки уведомлений','Открой профиль в приложении Иви, чтобы управлять уведомлениями.'],
@@ -998,14 +1000,34 @@ function profileItem([id,title,sub],action=button){
  if(id==='device-current')return '<div class="profile-item profile-static"><span><b>'+title+'</b><small>'+sub+'</small></span>'+ic('screen')+'</div>';
  return action(id,(id==='profile-account'?ic('settings'):(window.iviNebula?.leading(id)||''))+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+ic('right'),'profile-item'+(id==='profile-account'?' settings-item':''));
 }
-function profileShell({viewer,tab,action,prefix='',webMode=false}){
+function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=false}){
  const sections=profileSections(viewer);
- return '<section class="profile-view'+(webMode?' profile-on-web':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
+ return '<section class="profile-view'+(webMode?' profile-on-web':'')+(profile328?' profile-328':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
  '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,ic(icon)+title,'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
- '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'?'Моя семья':title)+'</h2><div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div></section>').join('')+'</div></div></div></section>';
+ '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
-function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button});}
+const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
+const profile328Groups={
+ subscriptions:[['profile-plan','Подписка Иви','',''],['subscriptions-all','Другие подписки','','diamond','Российское, зарубежное, спорт']],
+ devices:[['device-code','Вход по коду','','code'],['device-connect','Подключить телевизор','','screen'],['device-list','Мои устройства','подключено 1 шт.','screen']],
+ family:[['share-profile','Поделиться подпиской','ещё 1 место','gift'],['children-profile','Детский аккаунт','','kid'],['family-profile','Управление семьёй','','group']],
+ personal:[['profile-account','Мой аккаунт','uid '+DEMO_UID,'user'],['settings-recommend','Настройка рекомендаций','','sparkles'],['settings-alerts','Настройка уведомлений','','bell']],
+ billing:[['promo-code','Активация промокода','','gift'],['profile-balance','Личный счёт','128 ₽','wallet'],['payment-methods','Способы оплаты','','card'],['receipts','Чеки','','invoice']],
+ help:[['profile-settings','Настройки','','settings'],['help-signin','Поддержка','','help'],['profile-about','О сервисе','','info'],['profile-exit','Выйти','','exit']]
+};
+function profile328Row([id,title,meta,icon,sub]){
+ if(id==='profile-plan')return subscriptionCard();
+ const chev='<svg class="profile328-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 2 4 6-4 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ return button(id,'<span class="profile328-row-icon">'+ic(icon)+'</span><span class="profile328-row-copy"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(meta?'<small class="profile328-meta">'+meta+'</small>':'')+(id==='profile-exit'?'':chev),'profile-item profile328-row');
+}
+function profile328Content(viewer,key,title){
+ if(key==='account')return renderShortcuts(viewer).replace('Ещё 1 место</small>','Ещё 1 место бесплатно</small>');
+ const rows=profile328Groups[key]||[];
+ const list=arr=>'<div class="profile-items" role="group" aria-label="'+title+'">'+arr.map(profile328Row).join('')+'</div>';
+ return key==='help'?list(rows.slice(0,-1))+list(rows.slice(-1)):list(rows);
+}
+function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button,profile328:profile328Enabled()});}
 function profileInfo(){
  const [title,body]=profileInfoText[S.profileInfo];
  return '<section class="profile-view profile-info" aria-label="'+title+'">'+backButton()+'<h2>'+title+'</h2>'+(S.profileInfo==='profile-account'?accountInfo():'<p>'+body+'</p>')+(S.profileInfo==='profile-exit'?button('sign-out-demo','Выйти','pill settings-done'):'')+'</section>';
@@ -1032,22 +1054,27 @@ function initProfileScroll(node){
   if(selected&&pane===activeProfilePane())changeProfileTab(selected.dataset.profilePane);
  },{passive:true});
 }
+function profilePosition(el,pane){
+ const viewport=pane.getBoundingClientRect(), item=el.getBoundingClientRect();
+ const scale=viewport.height/Math.max(1,pane.offsetHeight)||1;
+ return {y:pane.scrollTop+(item.top-viewport.top)/scale,h:item.height/scale};
+}
 function jumpProfile(key){
  const section=getProfileSection(key), pane=activeProfilePane();
  if(!section||!pane)return;
- pane.scrollTo({top:section.offsetTop,behavior:reducedMotion()?'instant':'smooth'});
+ pane.scrollTo({top:profilePosition(section,pane).y,behavior:reducedMotion()?'instant':'smooth'});
 }
 function getProfileSection(key){return tv.querySelector('.is-current [data-profile-pane="'+key+'"]');}
 function revealProfile(el){
  const pane=activeProfilePane();if(!pane||!pane.contains(el))return;
  const item=el.closest('.promo-year')||el;
- const y=item.offsetTop,bottom=y+item.offsetHeight,top=pane.scrollTop;
+ const {y,h}=profilePosition(item,pane),bottom=y+h,top=pane.scrollTop;
  const section=el.closest('.profile-section');
  const first=section?.querySelector('[data-key]')===el;
  if(first&&section.dataset.profilePane!==S.profileTab){jumpProfile(section.dataset.profilePane);return;}
  const inView=y>=top+8&&bottom<=top+pane.clientHeight-12;
  if(inView)return;
- const dest=(section&&section.querySelector('[data-key]')===el)?section.offsetTop:
+ const dest=(section&&section.querySelector('[data-key]')===el)?profilePosition(section,pane).y:
      y<top+8?y-8:bottom-pane.clientHeight+12;
  pane.scrollTo({top:Math.max(0,dest),behavior:reducedMotion()?'instant':'smooth'});
 }
@@ -1067,7 +1094,7 @@ function moveProfile(k){
  if(left){const sec=get(S.focus)?.closest('.profile-section');putFocus('p-tab-'+(sec?.dataset.profilePane??S.profileTab));return;}
  if(up||down){
   if(S.focus==='quick-year'&&down){putFocus('quick-share');return;}
-  if(['quick-share','quick-family'].includes(S.focus)){putFocus(up?'quick-year':'profile-plan');return;}
+  if(['quick-share','quick-family'].includes(S.focus)){const target=up?'quick-year':'profile-plan';if(get(target))putFocus(target);return;}
   if(S.focus==='profile-plan'&&up){putFocus(['quick-share','quick-family'].includes(S.profileRight.account)?S.profileRight.account:'quick-share');return;}
   moveList(items.map(el=>el.dataset.key),up?-1:1);
  }
@@ -1107,7 +1134,7 @@ function render(){
  
  tv.classList.toggle('is-chooser',S.mode==='chooser');
  if(depth==='context')identity.setAttribute('aria-expanded','true');else identity.removeAttribute('aria-expanded');
- const nextLayer=S.mode==='home'?'home':[S.mode,S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
+ const nextLayer=S.mode==='home'?'home':[S.mode,S.mode==='profile'&&profile328Enabled(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
  if(nextLayer!==layerStamp){
    const old=contextSlot.querySelector('.is-current');
    const retained=contextSlot.querySelector('.profile-underlay');
@@ -1116,7 +1143,7 @@ function render(){
    }else if(old){
     old.className='context is-leaving';old.inert=true;old.setAttribute('aria-hidden','true');old.querySelectorAll('[id],[aria-current]').forEach(el=>{el.removeAttribute('id');el.removeAttribute('aria-current');});setTimeout(()=>old.remove(),190);
    }
-   if(S.mode==='profile'&&retained){
+   if(S.mode==='profile'&&retained&&Boolean(retained.querySelector('.profile-328'))===profile328Enabled()){
     retained.className='context is-current';retained.inert=false;retained.removeAttribute('aria-hidden');
     changeProfileTab(S.profileTab);
    }else{
@@ -1136,6 +1163,7 @@ function render(){
  simulate.hidden=!(S.mode==='login'||S.mode==='add');simulate.textContent=S.mode==='add'?'Сымитировать добавление с телефона':'Сымитировать вход с телефона';
  syncAuth();if(S.focus) putFocus(S.focus);
 }
+window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='profile'){if(S.focus==='device-code'||S.focus==='device-list')S.focus='p-tab-devices';render();}});
 function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *)')}
 function putFocus(key){
  for(const old of tv.querySelectorAll('[data-focus]')){old.removeAttribute('data-focus');old.tabIndex=-1;}

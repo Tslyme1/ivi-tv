@@ -59,6 +59,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
       root.dataset.uiVersion = mode;
       try { localStorage.setItem(modeKey,mode); } catch {}
       sync();
+      window.dispatchEvent(new Event('ivi-ui-version-change'));
       const tv=document.querySelector('#tv');
       if(e.detail&&tv&&!tv.hidden)tv.querySelector('[data-focus]')?.focus({preventScroll:true});
     }));
