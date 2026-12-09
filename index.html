@@ -1126,7 +1126,8 @@
 .sub-manage-btn.sub-buy:is([data-focus],:focus-visible){background-color:#ff1655}
 .sub-manage-btn:focus-visible,.sub-detail-cover:focus-visible{scroll-margin-block:14px}
 .sub-expanded-page{grid-column:1/-1;min-width:0;min-height:var(--sub-first-row);display:grid;place-items:center;padding:24px;box-sizing:border-box}
-.sub-page-placeholder{margin:0;max-width:100%;outline:none!important;color:#646464;text-align:center;text-wrap:balance;font-size:clamp(20px,4cqw,42px);line-height:1.15;font-weight:750}
+.sub-page-placeholder{margin:0;max-width:100%;outline:none!important;box-shadow:none!important;color:#646464;text-align:center;text-wrap:balance;font-size:46px;line-height:1.15;font-weight:750}
+@container(max-width:600px){.web-preview .sub-page-placeholder{font-size:30px}}
 .sub-detail-benefits h3,.sub-detail-shelf h3,.sub-detail-settings h3{margin:0 0 11px;font-size:20px;line-height:24px;font-weight:650}
 .sub-detail-benefits .profile-items,.sub-detail-settings .profile-items{padding:4px 10px;border-radius:14px;background:#141414}
 .sub-detail-benefits p{margin:0;padding:10px 6px;font-size:13px;line-height:18px;color:#c4c4c4}
