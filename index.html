@@ -2430,10 +2430,10 @@ function steerSubscriptions(key){
  }
  if(S.focus==='back'){if(['ArrowDown','ArrowRight'].includes(key))putFocus(cards[S.subsPlan||0]);return;}
  if(S.focus==='sub-hero'){
-  if(key==='ArrowDown'&&subscriptionGroup(false).length>1){putFocus('sub-prev');return;}
+  const hasArrows=subscriptionGroup(false).length>1;
   if(key==='ArrowUp')putFocus('back');
-  if(key==='ArrowDown'||(key==='ArrowLeft'&&!S.subsSlide))putFocus(cards[S.subsPlan||0]);else if(key==='ArrowLeft')shiftSubscription(false,-1);
-  if(key==='ArrowRight')shiftSubscription(false,1);
+  else if((key==='ArrowRight'||key==='ArrowDown')&&hasArrows)putFocus('sub-prev');
+  else if(key==='ArrowLeft'||key==='ArrowDown')putFocus(cards[S.subsPlan||0]);
   return;
  }
  if(i<0){putFocus(cards[0]);return;}
@@ -3999,8 +3999,13 @@ web.addEventListener('keydown',e=>{
    const node=e.key==='ArrowUp'?root.querySelector('.sub-slide[data-sub-position=current]'):e.key==='ArrowRight'?root.querySelector('[data-web-action=sub-next]'):e.key==='ArrowLeft'?(id==='sub-next'?root.querySelector('[data-web-action=sub-prev]'):root.querySelector('.sub-plan-row[aria-current=true]')):null;
    node?.focus({preventScroll:true});return;
   }
-  if(hero&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shiftSubscription(true,e.key==='ArrowLeft'?-1:1);return;}
-  if(hero&&e.key==='ArrowDown'){e.preventDefault();(subscriptionGroup(true).length>1?web.querySelector('.sub-stage [data-web-action=sub-prev]'):web.querySelector('.sub-plan-row[data-sub-plan="'+(W.subsPlan||0)+'"]'))?.focus({preventScroll:true});return;}
+  if(hero&&['ArrowLeft','ArrowRight','ArrowDown'].includes(e.key)){
+   e.preventDefault();
+   const hasArrows=subscriptionGroup(true).length>1;
+   const node=hasArrows&&e.key!=='ArrowLeft'?web.querySelector('.sub-stage [data-web-action=sub-prev]'):
+    e.key!=='ArrowRight'?web.querySelector('.sub-plan-row[data-sub-plan="'+(W.subsPlan||0)+'"]'):null;
+   node?.focus({preventScroll:true});return;
+  }
   if(hero&&e.key==='ArrowUp'){e.preventDefault();web.querySelector('[data-web-action="sub-back"]').focus({preventScroll:true});return;}
   if(current&&e.key==='ArrowRight'){e.preventDefault();web.querySelector('.sub-slide[data-sub-position=current]').focus({preventScroll:true});return;}
   if(current&&['ArrowUp','ArrowDown'].includes(e.key)){
