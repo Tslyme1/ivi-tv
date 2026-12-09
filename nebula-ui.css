@@ -117,7 +117,14 @@
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab{white-space:nowrap;letter-spacing:0}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab[data-key=p-tab-help]{font-size:13px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-quick-grid .quick-share>svg{width:20px;height:20px;padding:0;background:none;margin-right:8px}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before{height:9px;background:linear-gradient(#000,transparent)}
+/* Scroll hints fade into the profile surface without a hard seam. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader{
+ --profile-edge-fade: #000 0%, #000f 7%, #000d 22%, #0009 42%, #0004 64%, #0001 83%, #0000 100%;
+}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before,
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{height:40px;max-height:14%}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before{background:linear-gradient(to bottom,var(--profile-edge-fade))}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{background:linear-gradient(to top,var(--profile-edge-fade))}
 
 /* Keep the row content aligned; only the ring grows toward the group edges. */
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-items>.profile-item{
