@@ -1172,30 +1172,43 @@
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{min-height:18px;padding-block:1px;line-height:12px}
  .sub-detail-cover{flex-basis:clamp(90px,31%,150px)}
 }
-/* V2: a second-level page inside the profile, never a side overlay. */
-.profile-subpage .profile-page-head{display:grid;gap:12px;margin:0 0 20px;min-width:0}
-.profile-breadcrumb,.profile-page-title{display:flex;align-items:center;gap:9px;min-width:0}
-.profile-breadcrumb{font-size:13px;color:#a8a8a8;line-height:20px;flex-wrap:wrap}
-.profile-breadcrumb [aria-current=page]{color:#fff}
-.profile-crumb-root{border-radius:8px;padding:3px 6px;margin-inline-start:-6px;color:#a8a8a8;background:none;min-height:26px}
-.profile-crumb-root:is(:hover,[data-focus],:focus-visible){color:#fff;background:#2e2e2e}
-.profile-breadcrumb h2{margin:0;color:#fff;font-size:var(--profile-head-size,21px);line-height:var(--profile-head-line,26px);font-weight:700}
+/* V2 internal pages retain the profile grid and use one common header. */
+[data-profile-pages=true] .profile-328 .profile-subpage{--page-content:620px;--page-gap:16px}
+[data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head{display:flex;align-items:center;gap:12px;min-height:32px;margin:0 0 18px;padding:0;border:0}
+[data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head h2{margin:0;min-width:0;color:#fff;font-size:var(--profile-head-size,21px);line-height:var(--profile-head-line,26px);font-weight:var(--profile-head-weight,700);overflow-wrap:anywhere}
+[data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head .local-back{position:static;inset:auto;transform:none;margin:0;width:30px;height:30px;flex:0 0 30px}
+[data-profile-pages=true] .profile-328 .profile-subpage .local-detail-body{width:min(100%,var(--page-content));min-width:0;margin:0;gap:var(--page-gap)}
+[data-profile-pages=true] .profile-328 .profile-subpage .local-detail-body>*{min-width:0}
+[data-profile-pages=true] .profile-328 .profile-subpage:is(.profile-media,[data-detail=settings-alerts],[data-detail=help-signin]){--page-content:100%}
 .profile-subpage :is(.family-scroll,.chooser){max-height:none;overflow:visible;mask-image:none}
-.profile-subpage:is(.share,.family,.profile-pairing,.gift-pairing,.profile-chooser) .local-detail-body{width:min(100%,560px);margin:0;align-items:stretch}
-.profile-subpage .device-confirm-actions,.profile-subpage .local-form{max-width:440px}
-.profile-subpage .device-confirm-actions .local-button{margin-top:0;width:100%;justify-content:center}
-.profile-device-page{max-width:560px}
-.profile-subpage .profile-page-title .local-back{position:static;transform:none;inset:auto;margin:0;flex:none}
-.profile-subpage .profile-page-head{padding-bottom:14px;border-bottom:1px solid #292929}
-.profile-subpage .local-detail-body{container-type:inline-size}
-@container(min-width:421px){
- .profile-subpage.share .local-detail-body .pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:repeat(2,auto);column-gap:24px;row-gap:12px;align-items:center;justify-items:stretch}
- .profile-subpage.share .local-detail-body .pair>.qr{grid-column:2;grid-row:1/3;justify-self:end;width:min(215px,100%)}
- .profile-subpage.share .local-detail-body .pair>:is(.share-family,.remote-action){grid-column:1;width:100%}
- .profile-subpage.share .share-family{align-self:end}
- .profile-subpage.share .remote-action{align-self:start}
-}
-.profile-subpage.share .share-family:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
+.profile-subpage :is(.local-detail-group,.family-list,.chooser,.device-list-layout){min-width:0}
+.profile-subpage .local-description,.profile-subpage .device-list-sub,.profile-subpage .pairing-sub,.profile-subpage.profile-chooser .sub,.profile-subpage.share .sub{max-width:48ch;color:#b0aeb3;font-size:14px;line-height:20px;font-weight:400;text-align:start;margin:0}
+.profile-subpage .profile-qr-layout,.profile-subpage .profile-device-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:16px 24px}
+.profile-subpage .profile-qr-copy,.profile-subpage .profile-device-copy{min-width:0;display:grid;align-content:start;gap:12px;text-align:start}
+.profile-subpage .profile-qr-layout>.qr{display:grid;place-items:center;justify-self:start;margin:0;width:min(180px,100%);height:auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(135deg,#ffffff42,#ffffff21 35%,#ffffff21 65%,#ffffff42)}
+.profile-subpage .profile-qr-layout>.qr>img,.profile-subpage .profile-qr-layout>.qr>svg{display:block;width:calc(100% - 24px);max-width:100%;height:auto;position:static;transform:none}
+.profile-subpage .profile-qr-copy :is(.share-family,.local-button,.remote-action){position:static;width:100%;margin:0;min-height:40px;height:auto;white-space:normal;text-align:center;padding:8px 12px;border-radius:12px}
+.profile-subpage .profile-qr-copy .share-family{background:#141414;justify-content:center;align-items:center}
+.profile-subpage .profile-qr-copy .share-family:is([data-focus],:focus-visible){background:#262626;box-shadow:inset 0 0 0 2px #fff;outline:none}
+.profile-subpage .profile-qr-copy :is(.digits,.code-help,.local-code,.kid-edit-copy){text-align:start;margin:0;line-height:1.35}
+.profile-subpage .profile-qr-copy :is(.digits,.local-code){font-size:26px;letter-spacing:2px}
+.profile-subpage .profile-qr-copy :is(.code-help,.kid-edit-copy){color:#a5a1b2}
+.profile-subpage .local-form{width:min(100%,400px)}
+.profile-subpage .local-form output:empty{display:none}
+.profile-subpage :is(.family-list,.chooser){display:grid;gap:4px;padding:6px;border-radius:16px;margin:8px 0 0;background:#141414}
+.profile-subpage :is(.family-list,.chooser) .person{min-width:0;min-height:48px;display:grid;grid-template-columns:40px minmax(0,1fr) 16px;column-gap:12px;padding:6px 10px;text-align:start}
+.profile-subpage :is(.family-list,.chooser) .person .avatar{width:40px;height:40px}
+.profile-subpage :is(.family-list,.chooser) .person :is(.pname,.pmeta){display:block;font-size:14px;line-height:18px}
+.profile-subpage :is(.family-list,.chooser) .person .pmeta{font-size:12px}
+.profile-subpage .family-scroll{margin:0;padding:0}
+.profile-subpage .family-head{margin:0;padding:0;border:0}
+.profile-subpage .family-head.children-head{margin-top:20px}
+.profile-subpage .family-action{margin-top:8px}
+.profile-subpage .family-action .person{width:100%;margin:0;background:#141414}
+.profile-subpage .kids-list-footer{display:flex}
+.profile-subpage .kids-list-footer .local-button{margin:0;max-width:100%}
+.profile-subpage .profile-device-page .device-confirm-art{order:1;min-height:144px;padding:0;display:grid;place-items:center}
+.profile-subpage .device-confirm-actions .local-button{margin:0;width:100%;justify-content:center}
 .profile-subpage :is(.remote-action,.device-confirm-actions .local-button):is([data-focus],:focus-visible){background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none}
 </style><link rel="stylesheet" href="./nebula-ui.css"><style>
 /* Keep equal gutters around the divider. */
@@ -2968,7 +2981,7 @@ function localDetailContent(page,isWeb,action){
    '<small class="kid-edit-copy">'+(isWeb?'<a href="'+kidEditURL+'" target="_blank" rel="noopener noreferrer">Открыть профиль Иви для редактирования</a>':'Для редактирования открой профиль Иви на телефоне')+'</small>'+
    (current?'':action('inline-child-remove-local',kidDeleteIcon+'<span>Удалить аккаунт</span>','local-button kid-remove'))+'</div>';
  }
- if(page==='child-remove-local'&&kid)return p('«'+escapeHtml(kid[2])+'» исчезнет только из этого прототипа.')+action('inline-kid-remove-confirm',kidDeleteIcon+'<span>Удалить аккаунт</span>','local-button kid-remove')+forward('inline-back','Отмена');
+ if(page==='child-remove-local'&&kid)return p('«'+escapeHtml(kid[2])+'» исчезнет только из этого прототипа.')+action('inline-kid-remove-confirm',kidDeleteIcon+'<span>Удалить аккаунт</span>', 'local-button kid-remove')+forward(profilePages()?'inline-page-cancel':'inline-back','Отмена');
  if(page==='profile-account')return group('',line('Имя профиля','',ic('user'),escapeHtml(people[viewer].name))+line('ID аккаунта','',ic('info'),DEMO_UID)+line('Тип аккаунта','',ic(isChild(viewer)?'kid':'user'),isChild(viewer)?'Детский':'Основной')+line('Почта, телефон и безопасность','Настраиваются в приложении или на ivi.ru',pinGlyph))+group('',row('inline-switch','Сменить аккаунт','','user')+row('inline-profile-exit','Выйти','','exit'));
  if(page==='device-list')return '<div class="device-list-layout"><p class="device-list-sub">Здесь устройства, на которых ты вошёл в Иви. Ненужные можно отключить.</p>'+
   '<div class="device-list-rows" role="group" aria-label="Подключённые устройства">'+demoDeviceRows(isWeb,action)+'</div></div>'+
@@ -2988,7 +3001,7 @@ function localDetailContent(page,isWeb,action){
  if(page==='invite-local')return form('Номер телефона','Пригласить','tel');
  if(page==='manual-local')return form('Телефон или почта','Получить код');
  if(page==='child-local')return form('Имя детского профиля','Добавить');
- if(page==='quick-gift')return profilePages()&&!isWeb?giftBody(false).replace('data-key="gift-done"','data-key="inline-back"'):giftBody(true);
+ if(page==='quick-gift')return profilePages()&&!isWeb?giftBody(false).replace('data-key="gift-done"','data-key="inline-page-done"'):giftBody(true);
  if(page==='profile-balance')return group('',line('128 ₽','Демонстрационный баланс',ic('wallet')));
  if(page==='payment-methods')return group('',line('СберБанк ··· 4790','Основной способ оплаты',ic('card'))+(isWeb?row('inline-new-card','Новая карта','','add'):''));
  if(page==='new-card')return p('В прототипе нельзя привязать карту. Не вводи платёжные данные.');
@@ -2998,6 +3011,7 @@ function localDetailContent(page,isWeb,action){
   group('Приложение',row('inline-settings-language','Язык интерфейса',state.inlineSettings?.locale||'Русский','settings')+sw('av1','Кодек AV1','Использовать для воспроизведения видео','play'));
  if(page==='settings-language')return group('', ['Русский','Как в системе'].map((name,i)=>action('inline-language-'+i,'<span class="profile328-row-icon">'+ic('settings')+'</span><span class="profile328-row-copy"><b>'+name+'</b></span>'+((state.inlineSettings?.locale||'Русский')===name?'<small class="profile328-meta">Выбран</small>':''),'profile-item profile328-row','aria-pressed="'+((state.inlineSettings?.locale||'Русский')===name)+'"')).join(''));
 
+ if(page==='settings-recommend'&&profilePages())return p('Настройками рекомендаций можно управлять в приложении Иви.');
  if(page==='settings-alerts')return notificationInbox(action);
  if(page==='help-signin'||page.startsWith('support-'))return supportMarkup(page,isWeb,action,group,line);
  if(page==='profile-about')return p('Иви — онлайн-кинотеатр с фильмами, сериалами и шоу.');
@@ -3052,6 +3066,26 @@ function focusDetail(isWeb,key){
 }
 const childDrawerPages=new Set(['children-profile','child-profile-local','child-remove-local','child-local']);
 const isLocalDrawerPage=page=>!profilePages()&&(childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page));
+function composeProfilePage(node,page){
+ const body=node.querySelector('.local-detail-body');
+ if(page==='device-disconnect'){
+  const layout=body.querySelector('.profile-device-page'), art=layout?.querySelector('.device-confirm-art');
+  if(art){const copy=document.createElement('div');copy.className='profile-device-copy';for(const el of [...layout.children])if(el!==art)copy.append(el);layout.prepend(copy);}
+  return;
+ }
+ if(!['share-profile','add-account','quick-gift','child-profile-local','device-code','device-connect'].includes(page))return;
+ const pair=body.querySelector(':scope > .pair');
+ const qr=pair?.querySelector(':scope > .qr')||body.querySelector(':scope > .qr');
+ if(!qr)return;
+ const layout=document.createElement('div'),copy=document.createElement('div');
+ layout.className='profile-qr-layout';copy.className='profile-qr-copy';
+ for(const item of [...body.children]){
+  if(item===qr||item.matches('.kid-profile-card'))continue;
+  if(item===pair){for(const inner of [...pair.children])if(inner!==qr)copy.append(inner);}
+  else copy.append(item);
+ }
+ layout.append(copy,qr);pair?.remove();body.append(layout);
+}
 function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const mount=detailMount(isWeb);if(!mount)return;
  const state=isWeb?W:S,list=detailList(mount),page=detailKey(key),previous=detailCard(isWeb);
@@ -3085,11 +3119,9 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const title=localDetailNames[page];
  if(profilePages()){
   node.className+=' profile-subpage';
-  const nested=Boolean(stack.at(-1)?.page);
-  node.innerHTML='<header class="profile-page-head"><nav class="profile-breadcrumb" aria-label="Хлебные крошки">'+
-   action('inline-profile-root','Мой профиль','profile-crumb-root')+'<span aria-hidden="true">›</span><h2 aria-current="page">'+title+'</h2></nav>'+
-   (nested?'<div class="profile-page-title">'+profileBackControl(action,'inline-back')+'</div>':'')+'</header>'+
+  node.innerHTML='<header class="profile-page-head">'+back+'<h2>'+title+'</h2></header>'+
    '<div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
+  composeProfilePage(node,page);
  }else node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+title+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
  mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):drawerBack?'inline-back':undefined);
 }
@@ -3161,12 +3193,10 @@ function localDetailAction(key,isWeb,target){
   state.inlineDevice='';closeLocalDetail(isWeb);
   const following=before[index+1]||before[index-1],status=detailCard(isWeb)?.querySelector('.device-list-status');
   if(status&&index>=0)status.textContent='Устройство «'+before[index].name+'» отключено в прототипе.';
-  focusDetail(isWeb,following?'inline-device-remove-'+following.id:'inline-profile-root');
+  focusDetail(isWeb,following?'inline-device-remove-'+following.id:'inline-back');
  }
  else if(next==='device-cancel'||next==='device-confirm')finishDeviceModal(isWeb,next==='device-confirm');
- else if(next==='profile-root'&&profilePages()){
-  const stack=state.inlineStack||[];stack.splice(1);closeLocalDetail(isWeb);
- }else if(next==='back')closeLocalDetail(isWeb);
+ else if(next==='back'||(profilePages()&&['page-cancel','page-done'].includes(next)))closeLocalDetail(isWeb);
  else if(next==='switch'&&!isWeb&&!profilePages())openIdentity();
  else if(next==='share-profile'&&!isWeb&&!profilePages())screen('share','back');
  else if(next.startsWith('kid-info-')){
