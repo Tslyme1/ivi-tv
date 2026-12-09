@@ -1109,11 +1109,12 @@
 .sub-showcase[data-sub-expanded] .sub-columns{grid-template-rows:var(--sub-first-row) auto;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 .sub-showcase[data-sub-expanded] .sub-showcase-head :is(h1,h2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sub-showcase[data-sub-expanded] .sub-plan-list{visibility:hidden}
+.sub-plan-list[data-sub-wait-for-hero]{opacity:0!important;pointer-events:none}
 .sub-detail-controls{position:absolute;inset:0 auto 25px 0;width:min(100%,250px);padding:8px 8px 8px 20px;display:flex;flex-direction:column;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 .sub-manage-top{display:grid;gap:8px;align-content:start;flex:none;margin-block:auto;width:100%}
 .sub-manage-summary{display:grid;gap:4px;padding-block:2px 6px}
 .sub-manage-summary strong{font-size:20px;line-height:24px}
-.sub-manage-summary small{font-size:12px;line-height:16px;color:#aaa}
+.sub-manage-summary small{color:#aaa}
 .sub-manage-summary em{font-style:normal;color:#66dd89}
 .sub-period-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .sub-period-row .sub-manage-btn{min-width:0;min-height:47px;text-align:center;padding:6px 3px}
@@ -1164,9 +1165,7 @@
  .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{inset-block-end:22px;padding-block:3px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top{gap:3px;margin-bottom:1px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-summary strong{font-size:13px;line-height:15px}
- .web-preview .sub-showcase[data-sub-expanded] .sub-manage-summary small{line-height:11px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-period-row .sub-manage-btn{min-height:24px;padding-block:1px;line-height:11px}
- .web-preview .sub-showcase[data-sub-expanded] .sub-period-row .sub-manage-btn small{line-height:10px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-buy{min-height:27px;padding-block:1px;line-height:12px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{min-height:18px;padding-block:1px;line-height:12px}
  .sub-detail-cover{flex-basis:clamp(90px,31%,150px)}
@@ -1594,7 +1593,7 @@
 .sub-rate-top{display:flex;align-items:baseline;gap:3px;white-space:nowrap;line-height:18px}
 .sub-rate-top b{font-size:15px;line-height:18px}
 .sub-rate-top em{font-size:10px;font-weight:500;line-height:13px;font-style:normal;color:#d0d0d0}
-.sub-period-row .sub-manage-btn small{font-size:11px;line-height:13px;font-weight:400}
+.sub-showcase :is(.sub-manage-summary,.sub-period-row .sub-manage-btn)>small{font-size:11px;line-height:13px;font-weight:400}
 .sub-rate-badge{align-self:end;color:#ffc347;font-size:10px;line-height:13px;font-weight:700}
 .sub-detail-benefits .profile-items{padding:5px 12px}
 .sub-benefit-item{display:flex;align-items:center;gap:11px;padding:10px 5px}
@@ -1624,7 +1623,7 @@
  .web-preview .sub-period-row .sub-manage-btn{min-height:29px;padding:2px;gap:1px;text-align:left;justify-items:start}
  .web-preview .sub-rate-top,.web-preview .sub-rate-top b{font-size:10px;line-height:12px}
  .web-preview .sub-rate-top em,.web-preview .sub-rate-badge{display:none}
- .web-preview .sub-period-row .sub-manage-btn small{font-size:8px;line-height:9px}
+ .web-preview .sub-showcase :is(.sub-manage-summary,.sub-period-row .sub-manage-btn)>small{font-size:8px;line-height:9px}
  .sub-related-shelf>div{grid-template-columns:repeat(3,minmax(90px,1fr));overflow:auto;scrollbar-width:none}
 }
 /* Match the subscription-sharing sheet for every drawer. Mirror only its direction. */
@@ -2191,7 +2190,7 @@ function animateSubHero(stage,offset,opening){
  make(carousel,opening?offset:-offset,0);
 
 }
-function animateSubColumn(node,{inward,fromRight},done=()=>{}){
+function animateSubColumn(node,{inward,fromRight,duration=inward?480:390,delay=inward?65:0},done=()=>{}){
  if(!node){done();return;}
  const old=node.getAnimations().filter(a=>a.id==='sub-column');
  const live=old.length?{opacity:getComputedStyle(node).opacity,transform:getComputedStyle(node).transform,visibility:'visible'}:null;
@@ -2200,8 +2199,32 @@ function animateSubColumn(node,{inward,fromRight},done=()=>{}){
  const off={opacity:0,transform:'translateX('+(fromRight?20:-20)+'px)',visibility:'visible'};
  const visible={opacity:1,transform:'translateX(0)',visibility:'visible'};
  const start=live||(inward?off:visible),end=inward?visible:off;
- const a=node.animate([start,end],{duration:inward?480:390,delay:inward?65:0,easing:gupEase,fill:'both'});
+ const a=node.animate([start,end],{duration,delay,easing:gupEase,fill:'both'});
  a.id='sub-column';a.finished.then(()=>{a.cancel();done();},()=>{});
+}
+const subListHandoffs=new WeakMap();
+function cancelSubListHandoff(list){
+ const pending=subListHandoffs.get(list);
+ if(pending)cancelAnimationFrame(pending.frame);
+ subListHandoffs.delete(list);list.removeAttribute('data-sub-wait-for-hero');
+}
+function revealSubListAfterHero(root,list,stage){
+ cancelSubListHandoff(list);
+ if(reducedMotion())return;
+ // Wait for the actual painted edge, not a fixed delay. The hero changes
+ // width at different rates on TV and web and the list must not be covered.
+ list.getAnimations().filter(a=>a.id==='sub-column').forEach(a=>a.cancel());
+ list.setAttribute('data-sub-wait-for-hero','');
+ const pending={frame:0};subListHandoffs.set(list,pending);
+ const check=()=>{
+  if(subListHandoffs.get(list)!==pending)return;
+  if(!root.isConnected||root.hasAttribute('data-sub-expanded')){cancelSubListHandoff(list);return;}
+  const clearance=stage.getBoundingClientRect().left-list.parentElement.getBoundingClientRect().right;
+  if(clearance<4){pending.frame=requestAnimationFrame(check);return;}
+  animateSubColumn(list,{inward:true,fromRight:false,duration:265,delay:0});
+  cancelSubListHandoff(list);
+ };
+ check();
 }
 function subManageMarkup(isWeb,data){
  const action=isWeb?webButton:button,plan=currentStorefrontPlan(isWeb),idx=(isWeb?W:S).subsPlan||0;
@@ -2255,7 +2278,7 @@ function openSubscriptionPage(isWeb,row){
  area.style.setProperty('--sub-stage-edge',stage.offsetHeight+'px');
  area.style.setProperty('--sub-hero-shift',offset+'px');
  const data={period:'month',pay:'card',panel:'',row,offset};subPageData.set(root,data);
- list.inert=true;side.querySelector('.sub-detail-controls')?.remove();
+ cancelSubListHandoff(list);list.inert=true;side.querySelector('.sub-detail-controls')?.remove();
  const controls=document.createElement('div');controls.className='sub-detail-controls';controls.innerHTML=subManageMarkup(isWeb,data);side.append(controls);
  const body=document.createElement('div');body.className='sub-expanded-page';body.innerHTML=subscriptionPageMarkup(isWeb);area.append(body);
  stage.closest('.sub-content').insertAdjacentHTML('beforeend','<div class="sub-edge-more" aria-hidden="true">'+ic('down')+'</div>');
@@ -2330,7 +2353,7 @@ function closeSubscriptionPage(isWeb){
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent='Все подписки';
  root.querySelector('.sub-showcase-head button').setAttribute('aria-label','Назад');
  controls?.remove();
- animateSubColumn(list,{inward:true,fromRight:false});
+ revealSubListAfterHero(root,list,stage);
  subPageFocus(isWeb,data.row);return true;
 }
 function revealSubscriptionPage(el){
