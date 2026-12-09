@@ -1034,7 +1034,45 @@
 .sub-showcase[data-sub-expanded] .sub-plan-viewport{grid-area:1/1/2/2;z-index:3;pointer-events:none}
 .sub-plan-viewport:has(.sub-detail-controls){z-index:3}
 .sub-showcase[data-sub-expanded] .sub-detail-controls{pointer-events:auto}
-.sub-showcase[data-sub-expanded] .sub-slide-copy{margin-inline-start:var(--sub-hero-shift,0px)}
+/* Expanded GUP: compact entry to the title, explicit carousel controls and a bare scroll cue. */
+.sub-showcase[data-sub-expanded] .sub-content{position:relative}
+.sub-showcase[data-sub-expanded] .sub-indicators{visibility:hidden}
+.sub-showcase[data-sub-expanded] .sub-stage>.sub-step{display:none}
+.sub-showcase[data-sub-expanded] .sub-manage-top{margin-top:auto;margin-bottom:8px}
+.sub-showcase[data-sub-expanded] .sub-slide{pointer-events:none}
+.sub-showcase[data-sub-expanded] .sub-slide-copy{
+ position:absolute;top:17px;right:60px;width:auto;max-width:min(36%,235px);padding:0;margin:0!important;
+ justify-items:end;gap:4px;text-align:right;
+}
+.sub-showcase[data-sub-expanded] .sub-slide-copy strong{max-width:100%;font-size:clamp(15px,2.4cqw,26px)}
+.sub-showcase[data-sub-expanded] .sub-title-art{max-width:100%;max-height:53px;object-position:right center}
+.sub-showcase[data-sub-expanded] .sub-slide-meta,.sub-showcase[data-sub-expanded] .sub-slide-cta{display:none}
+.sub-title-link{display:none}
+.sub-showcase[data-sub-expanded] .sub-title-link{
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;justify-self:end;padding:4px 8px;min-height:23px;border-radius:7px;
+ font-size:11px;line-height:14px;font-weight:600;color:#eee;background:#181818d9;pointer-events:auto;
+}
+.sub-title-link .icon{width:11px;height:11px}
+.sub-showcase[data-sub-expanded] .sub-slide:is([data-focus],:focus-visible) .sub-title-link,.sub-title-link:hover{background:#353535;box-shadow:inset 0 0 0 1.5px #fff}
+.sub-expanded-pages{position:absolute;z-index:3;right:16px;bottom:15px;display:flex;gap:6px}
+.sub-stage[data-single=true] .sub-expanded-pages{display:none}
+.sub-arrow-page{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:9px;color:#ddd;background:#242424dd}
+.sub-arrow-page .icon{width:15px;height:15px}
+.sub-arrow-page:is([data-focus],:focus-visible),.sub-arrow-page:hover{color:#fff;background:#3a3a3a;box-shadow:inset 0 0 0 2px #fff;outline:none}
+.sub-edge-more{
+ position:absolute;z-index:3;bottom:-2px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:0;
+ padding:1px 9px;border-radius:7px;background:none;color:#a6a6a6;font-size:11px;line-height:13px;font-weight:500;white-space:nowrap;
+}
+.sub-edge-more .icon{width:13px;height:13px}
+.sub-edge-more:is([data-focus],:focus-visible),.sub-edge-more:hover{color:#fff;background:none;box-shadow:inset 0 0 0 1px #fff;outline:none}
+@container(max-width:600px){
+ .web-preview .sub-showcase[data-sub-expanded] .sub-slide-copy{top:9px;right:40px;max-width:33%}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-title-art{max-height:28px}
+ .web-preview .sub-title-link{padding:2px 6px;min-height:19px;font-size:10px}
+ .sub-expanded-pages{right:10px;bottom:8px;gap:4px}
+ .sub-arrow-page{width:25px;height:25px;border-radius:6px}
+ .sub-arrow-page .icon{width:12px;height:12px}
+}
 .sub-showcase[data-sub-expanded] .sub-slide::before{background:linear-gradient(90deg,#090909fa 0%,#090909e8 26%,#0909099e 49%,transparent 86%),linear-gradient(0deg,#090909c0,transparent 58%)}
 .sub-showcase[data-sub-expanded] .sub-columns{grid-template-rows:var(--sub-first-row) auto;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 .sub-showcase[data-sub-expanded] .sub-showcase-head :is(h1,h2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -1055,8 +1093,6 @@
 .sub-manage-btn:is([data-focus],:focus-visible),.sub-detail-cover:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff;background-color:#303030}
 .sub-manage-btn.sub-buy:is([data-focus],:focus-visible){background-color:#ff1655}
 .sub-manage-btn:focus-visible,.sub-detail-cover:focus-visible{scroll-margin-block:14px}
-.sub-more-cta{margin-top:5px}
-.sub-more-cta .icon{width:12px;height:12px}
 .sub-expanded-page{grid-column:1/-1;padding:0 3px 22px;display:grid;gap:24px;min-width:0}
 .sub-detail-benefits h3,.sub-detail-shelf h3,.sub-detail-settings h3{margin:0 0 11px;font-size:20px;line-height:24px;font-weight:650}
 .sub-detail-benefits .profile-items,.sub-detail-settings .profile-items{padding:4px 10px;border-radius:14px;background:#141414}
@@ -1092,6 +1128,15 @@
  .web-preview .sub-manage-summary small{font-size:10px;line-height:13px}
  .web-preview .sub-manage-top{gap:4px}
  .web-preview .sub-manage-top>.sub-manage-btn{min-height:27px;font-size:10px;padding-block:4px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{inset-block-end:22px;padding-block:3px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top{gap:3px;margin-bottom:1px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-summary strong{font-size:13px;line-height:15px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-summary small{line-height:11px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-period-row .sub-manage-btn{min-height:24px;padding-block:1px;line-height:11px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-period-row .sub-manage-btn small{line-height:10px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-buy{min-height:27px;padding-block:1px;line-height:12px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-buy small{line-height:11px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{min-height:18px;padding-block:1px;line-height:12px}
  .sub-detail-cover{flex-basis:clamp(90px,31%,150px)}
 }
 </style><link rel="stylesheet" href="./nebula-ui.css"><style>
@@ -1835,7 +1880,7 @@ function subscriptionSlides(isWeb){
   const art=t.channel?'<span class="sub-channel-art">'+storefrontLogo(plan)+'</span>':'<img class="sub-slide-art" alt="" src="'+t.hero+'">';
   const titleLogo=subscriptionTitleArt[t.slug];
   const title=titleLogo?'<strong class="sub-slide-title-logo"><img class="sub-title-art" src="'+titleLogo+'" alt=""><span class="sr">'+t.title+'</span></strong>':'<strong>'+t.title+'</strong>';
-  const content=art+'<span class="sub-slide-mark">'+storefrontLogo(plan)+'</span><span class="sub-slide-copy">'+title+'<span class="sub-slide-meta">'+t.meta+'</span><span class="sub-slide-cta"><b>'+cta+'</b><small>по подписке '+plan.name.replace(/^Подписка /,'')+'</small></span></span>';
+  const content=art+'<span class="sub-slide-mark">'+storefrontLogo(plan)+'</span><span class="sub-slide-copy">'+title+'<span class="sub-slide-meta">'+t.meta+'</span><span class="sub-slide-cta"><b>'+cta+'</b><small>по подписке '+plan.name.replace(/^Подписка /,'')+'</small></span><span class="sub-title-link" aria-hidden="true">Открыть '+ic('right')+'</span></span>';
   return isWeb?'<a class="'+cl+'" href="'+t.href+'" target="_blank" rel="noopener noreferrer" '+attrs+'>'+content+'</a>':
    button(i===active?'sub-hero':'sub-side-'+i,content,cl,attrs);
  }).join('');
@@ -1866,6 +1911,12 @@ function subscriptionStage(isWeb){
 function reflectSubscription(isWeb,root){
  const active=(isWeb?W:S).subsSlide||0, group=subscriptionGroup(isWeb);
  root.dataset.single=String(group.length===1);
+ const expanded=root.closest('.sub-showcase').hasAttribute('data-sub-expanded');
+ root.querySelectorAll('.sub-slides>.sub-slide').forEach((el,i)=>{
+  const t=group[i];if(!t)return;
+  el.setAttribute('aria-label',expanded?(t.channel?'О канале: ':'Открыть тайтл: ')+t.title:
+   (t.channel?'О канале: ':'Смотреть: ')+t.title+', по подписке '+currentStorefrontPlan(isWeb).name);
+ });
  root.parentElement.querySelector('.sub-indicators').innerHTML=storefrontIndicators(isWeb);
  root.parentElement.querySelector('.sub-announcement').textContent=currentStorefrontPlan(isWeb).name+': '+group[active].title+' · '+(active+1)+' из '+group.length;
 }
@@ -1905,7 +1956,7 @@ function swapSubscriptionPreview(root,isWeb){
   if(ghost.parentNode===root)ghost.remove();
  },()=>{});
 }
-function shiftSubscription(isWeb,delta){
+function shiftSubscription(isWeb,delta,keepControl=false){
  const state=isWeb?W:S,root=subscriptionStage(isWeb);
  if(!root)return;
  const slides=[...root.querySelectorAll('.sub-slides > .sub-slide')];
@@ -1923,7 +1974,7 @@ function shiftSubscription(isWeb,delta){
   if(i===active)slide.removeAttribute('aria-hidden');else slide.setAttribute('aria-hidden','true');
  }
  reflectSubscription(isWeb,root);
- if(!isWeb)putFocus('sub-hero');else if(carryFocus)slides[active].focus({preventScroll:true});
+ if(!isWeb&&!keepControl)putFocus('sub-hero');else if(isWeb&&carryFocus)slides[active].focus({preventScroll:true});
 }
 const subPageScope=isWeb=>subscriptionStage(isWeb)?.closest('.sub-showcase');
 const subPageData=new WeakMap();
@@ -1979,8 +2030,7 @@ function subManageMarkup(isWeb,data){
   (main?'<em>Активна</em> · Продлится '+DEMO_SUB.renewal:rate||plan.description)+'</small></div>'+
   (main?'<div class="sub-period-row" role="group" aria-label="Период подписки">'+periods+'</div>':'')+
   btn('checkout',primary+(main?'<small>'+payment+'</small>':''),'sub-buy')+
-  (main?btn('payment','Другой способ оплаты','sub-secondary'):'')+inline+
-  btn('more','Что входит в подписку '+ic('down'),'sub-more-cta sub-secondary')+'</div>';
+  (main?btn('payment','Другой способ оплаты','sub-secondary'):'')+inline+'</div>';
 }
 function subscriptionPageMarkup(isWeb,data){
  const action=isWeb?webButton:button,plan=currentStorefrontPlan(isWeb),titles=subscriptionGroup(isWeb);
@@ -2012,7 +2062,12 @@ function openSubscriptionPage(isWeb,row){
  list.inert=true;side.querySelector('.sub-detail-controls')?.remove();
  const controls=document.createElement('div');controls.className='sub-detail-controls';controls.innerHTML=subManageMarkup(isWeb,data);side.append(controls);
  const body=document.createElement('div');body.className='sub-expanded-page';body.innerHTML=subscriptionPageMarkup(isWeb,data);area.append(body);
- root.setAttribute('data-sub-expanded','');
+ const action=isWeb?webButton:button;
+ stage.insertAdjacentHTML('beforeend','<div class="sub-expanded-pages" role="group" aria-label="Переключение тайтлов">'+
+  action('sub-detail-prev',ic('left'),'sub-arrow-page','aria-label="Предыдущий тайтл"')+
+  action('sub-detail-next',ic('right'),'sub-arrow-page','aria-label="Следующий тайтл"')+'</div>');
+ stage.closest('.sub-content').insertAdjacentHTML('beforeend',action('sub-detail-more','<span>Что входит в подписку</span>'+ic('down'),'sub-edge-more'));
+ root.setAttribute('data-sub-expanded','');reflectSubscription(isWeb,stage);
  animateSubHero(stage,offset,true);
  if(typeof ResizeObserver==='function'){
   data.resize=new ResizeObserver(()=>{if(!area.isConnected){data.resize.disconnect();return;}if(area.clientHeight)area.style.setProperty('--sub-first-row',area.clientHeight+'px');
@@ -2030,7 +2085,10 @@ function closeSubscriptionPage(isWeb){
  const area=root.querySelector('.sub-columns'),side=root.querySelector('.sub-plan-viewport'),list=side.querySelector('.sub-plan-list'),controls=side.querySelector('.sub-detail-controls');
  const samePosition=area.scrollTop<4;
  area.scrollTop=0;data.resize?.disconnect();root.removeAttribute('data-sub-expanded');subPageData.delete(root);
- if(samePosition)animateSubHero(subscriptionStage(isWeb),data.offset,false);
+ const stage=subscriptionStage(isWeb);
+ stage.querySelector('.sub-expanded-pages')?.remove();root.querySelector('.sub-edge-more')?.remove();
+ reflectSubscription(isWeb,stage);
+ if(samePosition)animateSubHero(stage,data.offset,false);
  area.querySelector('.sub-expanded-page')?.remove();list.inert=false;
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent='Все подписки';
  root.querySelector('.sub-showcase-head button').setAttribute('aria-label','Назад');
@@ -2046,6 +2104,9 @@ function revealSubscriptionPage(el){
   const pos=profilePosition(el,control);
   if(pos.y<control.scrollTop+3)control.scrollTop=pos.y-3;
   else if(pos.y+pos.h>control.scrollTop+control.clientHeight-3)control.scrollTop=pos.y+pos.h-control.clientHeight+3;
+ }
+ if(el.closest('.sub-content')){
+  glideProfile(area,0,()=>area.isConnected&&area.closest('[data-sub-expanded]')!==null);return;
  }
  const {y,h}=profilePosition(el,area);let target=area.scrollTop;
  if(y<target+9)target=y-9;else if(y+h>target+area.clientHeight-11)target=y+h-area.clientHeight+11;
@@ -2067,16 +2128,20 @@ function spatialNearest(items,from,key){
 }
 function moveSubscriptionPage(isWeb,key){
  const root=subPageScope(isWeb);if(!root?.hasAttribute('data-sub-expanded'))return false;
- const controls=[...root.querySelector('.sub-detail-controls').querySelectorAll(subActionSelector)],items=[...controls,...root.querySelector('.sub-expanded-page').querySelectorAll(subActionSelector)];
+ const controls=[...root.querySelector('.sub-detail-controls').querySelectorAll(subActionSelector)],body=[...root.querySelector('.sub-expanded-page').querySelectorAll(subActionSelector)];
  const from=isWeb?document.activeElement:get(S.focus),head=root.querySelector('.sub-showcase-head button'),hero=root.querySelector('.sub-slide[data-sub-position=current]');
+ const arrows=[...root.querySelectorAll('.sub-stage:not([data-single=true]) .sub-arrow-page')],cue=root.querySelector('.sub-edge-more');
+ const up=key==='ArrowUp',down=key==='ArrowDown',left=key==='ArrowLeft',right=key==='ArrowRight';
  let next=null;
- if(from===head)next=key==='ArrowDown'?controls[0]:key==='ArrowRight'?hero:null;
- else if(from===hero){
-  if(key==='ArrowLeft')next=controls[0];else if(key==='ArrowUp')next=head;else if(key==='ArrowDown')next=items[controls.length];else if(key==='ArrowRight')shiftSubscription(isWeb,1);
- }else{
-  next=spatialNearest(items,from,key)||(key==='ArrowUp'?head:null);
-  if(!next&&key==='ArrowRight'&&controls.includes(from))next=hero;
- }
+ if(from===head)next=down?controls[0]:right?hero:null;
+ else if(from===hero)next=left?controls[0]:up?head:(down||right)?(arrows[0]||cue):null;
+ else if(arrows.includes(from)){
+  const i=arrows.indexOf(from);
+  next=up?hero:down?cue:left?(arrows[i-1]||controls.at(-1)):right?arrows[i+1]:null;
+ }else if(from===cue)next=up?(arrows[0]||controls.at(-1)):down?body[0]:null;
+ else if(controls.includes(from)){
+  next=spatialNearest(controls,from,key)||(up?head:down?cue:right?(arrows[0]||hero):null);
+ }else next=spatialNearest(body,from,key)||(up?cue:null);
  subPageFocus(isWeb,next);return true;
 }
 function subscriptionPageAction(isWeb,key,target){
@@ -2089,6 +2154,7 @@ function subscriptionPageAction(isWeb,key,target){
   else if(t&&target){target.closest('.sub-detail-shelf').querySelector('.sub-shelf-status').textContent='«'+t.title+'» · просмотр не входит в прототип.';}
   return true;
  }
+ if(id==='prev'||id==='next'){shiftSubscription(isWeb,id==='prev'?-1:1,true);return true;}
  if(id==='more'){subPageFocus(isWeb,root.querySelector('.sub-detail-cover'));return true;}
  if(id.startsWith('period-'))data.period=id.slice(7);
  else if(id.startsWith('pay-')){data.pay=id.slice(4);data.panel='';key='sub-detail-payment';}
