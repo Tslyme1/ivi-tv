@@ -52,9 +52,15 @@
 [data-ui-version=nebula] .tv .rail .identity[data-focus]{box-shadow:inset 0 0 0 2px var(--nb-focus)}
 [data-ui-version=nebula] .tv .gup-period[data-focus]{outline:2px solid var(--nb-focus);outline-offset:1px}
 [data-ui-version=nebula] .tv .profile-tab[data-focus]{background:var(--nb-surface-focus);color:#fff}
-[data-ui-version=nebula] .web-preview .web-account-menu{background:var(--nb-surface);border-radius:var(--nb-tile)}
+[data-ui-version=nebula]{--ivi-profile-surface:#191919;--ivi-profile-hover:#292929}
+[data-ui-version=nebula] .web-preview .web-account-menu{
+ --nb-surface:var(--ivi-profile-surface);
+ --nb-surface-focus:var(--ivi-profile-hover);
+ background:var(--nb-surface);border-radius:var(--nb-tile)
+}
 [data-ui-version=nebula] .web-preview .web-account-menu :is(.account-summary,.account-switch,.account-links button){border-radius:var(--nb-cell)}
-[data-ui-version=nebula] .web-preview .web-account-menu :is(.account-summary,.account-switch,.account-links button):is(:hover,:focus-visible){background:var(--nb-surface-focus)}
+[data-ui-version=nebula] .web-preview .web-account-menu :is(.account-summary,.account-links button):is(:hover,:focus-visible){background:var(--nb-surface-focus)}
+[data-ui-version=nebula] .web-preview .web-account-menu .account-switch:is(:hover,:focus-visible){background:#343434}
 [data-ui-version=nebula] .web-preview .web-quick{background:var(--nb-surface);border-radius:var(--nb-tile)}
 [data-ui-version=nebula] .web-preview .web-quick:is(:hover,:focus-visible){background:var(--nb-surface-focus)}
 [data-ui-version=nebula] .web-preview :is(.web-chip,.web-primary){border-radius:var(--nb-pill)}
@@ -71,7 +77,7 @@
 @media(prefers-reduced-motion:reduce){.version-pick button{transition:none}}
 
 /* Figma 328:74446 — shared TV and Web profile styling. */
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328{--profile-card-fill:#191919;--profile-card-active:#292929;--profile328-group:#141414;--profile328-divider:#242424;color:#fff}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328{--profile-card-fill:var(--ivi-profile-surface);--profile-card-active:var(--ivi-profile-hover);--profile328-group:#141414;--profile328-divider:#242424;color:#fff}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-menu{position:relative;border-color:#232323}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab{min-height:43px;padding:0 12px;gap:12px;border-radius:22px;font-size:14px;line-height:18px;color:#a3a3a3}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab>.icon{width:18px;height:18px;color:#e3e3e3}
@@ -107,7 +113,7 @@
 :is(.tv,.web-preview) .profile-328 .profile328-chevron,:is(.tv,.web-preview) .profile-328 .sub-plan>.icon{width:14px;height:14px;color:#a3a3a3;flex:none}
 :is(.tv,.web-preview) .profile-328 .sub-plan-mark{width:32px;height:32px}
 :is(.tv,.web-preview) .profile-328 .sub-plan-content{display:grid;gap:2px}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328:has(.profile-layout){--profile-card-fill:#191919;--profile-card-active:#292929}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328:has(.profile-layout){--profile-card-fill:var(--ivi-profile-surface);--profile-card-active:var(--ivi-profile-hover)}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab{white-space:nowrap;letter-spacing:0}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab[data-key=p-tab-help]{font-size:13px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-quick-grid .quick-share>svg{width:20px;height:20px;padding:0;background:none;margin-right:8px}
