@@ -1290,20 +1290,22 @@
  width:calc(var(--tv-rail-content-start) + var(--tv-profile-sheet-column) + 30px);
 }
 [data-ui-version=nebula] .tv[data-profile-sheet-open] .rail-mask{visibility:hidden}
-[data-ui-version=nebula] .tv[data-profile-sheet-open][data-depth=context] .shade:not(.open-rail){
- background:linear-gradient(270deg,#000 0%,#000 38%,#000e 55%,#0008 72%,#0003 100%);
+/* Match the subscription-sharing sheet for every drawer. Mirror only its direction. */
+:root[data-ui-version=nebula]{--ivi-drawer-scrim-stops:#000 0%,#000 38%,#000e 55%,#0008 72%,#0003 100%}
+:root[data-ui-version=nebula] .tv .shade:not(.open-rail){
+ background:linear-gradient(90deg,var(--ivi-drawer-scrim-stops));
+}
+:root[data-ui-version=nebula] .tv .shade.is-right:not(.open-rail),
+:root[data-ui-version=nebula] .profile-328 .local-drawer-scrim{
+ background:linear-gradient(270deg,var(--ivi-drawer-scrim-stops));
 }
 [data-ui-version=nebula] .tv .context.is-leaving[data-profile-sheet] > .sheet{animation-name:profile-sheet-out}
 [data-ui-version=nebula] .profile-328 .local-detail.local-drawer{
- inset-inline:auto 0;background:linear-gradient(270deg,#000 0%,#000 calc(100% - 25px),transparent 100%);
+ inset-inline:auto 0;background:transparent;
  animation-name:profile-sheet-in;
 }
 [data-ui-version=nebula] .profile-328 .local-detail.local-drawer.local-detail-leaving{
- background:linear-gradient(270deg,#000 0%,#000 calc(100% - 25px),transparent 100%);
  animation-name:profile-sheet-out;
-}
-[data-ui-version=nebula] .profile-328 .local-drawer-scrim{
- background:linear-gradient(270deg,#000 0%,#000e 29%,#0007 65%,#0002 100%);
 }
 @keyframes profile-sheet-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @keyframes profile-sheet-out{to{opacity:0;transform:translateX(14px)}}
@@ -2481,6 +2483,8 @@ function syncTVRail(){
  const profileSheet=profile328Enabled()&&(overProfile&&tv.dataset.depth==='context'||
   S.mode==='profile'&&Boolean(contextSlot.querySelector('.is-current .has-local-drawer')));
  tv.toggleAttribute('data-profile-sheet-open',profileSheet);
+ // Retain the current angle during fade-out so the shadow never flips sides.
+ if(tv.dataset.depth==='context')sheetShade.classList.toggle('is-right',overProfile);
  const standaloneSubscriptions=profile328Enabled()&&S.mode==='subscriptions-all';
  rail.hidden=profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed'||standaloneSubscriptions;
  tv.toggleAttribute('data-sub-storefront',standaloneSubscriptions);
