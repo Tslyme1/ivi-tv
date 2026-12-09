@@ -1023,14 +1023,18 @@
 .support-uid b{color:#fff;font-size:14px;letter-spacing:.025em;white-space:nowrap}
 .support-columns{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);align-items:start;gap:14px}
 .support-chat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;min-width:0}
-.support-qr{display:block;width:clamp(72px,12cqw,136px);height:auto;flex:none;border-radius:12px;background:white}
+.support-qr{display:block;width:clamp(105px,13cqw,150px);height:auto;flex:none;border-radius:19px;background:linear-gradient(145deg,#343434,#181818 70%,#2b2b2b);box-shadow:inset 0 1px 0 #ffffff28}
 .support-chat-copy{display:grid;justify-items:start;gap:6px;min-width:0}
 .support-chat-copy a,.support-chat-copy button,.support-address{color:white;background:transparent;text-decoration:none;text-align:left;overflow-wrap:anywhere;padding:0;border-radius:5px;font-size:clamp(16px,2.4cqw,28px);line-height:1.15;font-weight:700}
 .support-chat-copy :is(a,button):is([data-focus],:focus-visible),.support-address:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:none}
-.support-links{display:grid;gap:7px;min-width:0}
+.support-links{display:grid;gap:0;min-width:0;padding:4px 8px;border-radius:13px;background:#151515;max-width:460px}
 .support-auth{display:grid;gap:2px;padding:0 2px 3px;font-size:12px;line-height:15px}
 .support-auth small{color:#aaa;font-size:11px}
-.local-detail .support-link{width:100%;margin:0;min-height:37px;justify-content:flex-start;display:flex;align-items:center;gap:8px;text-align:left;text-decoration:none}
+.local-detail .support-link{width:100%;margin:0;min-height:37px;justify-content:flex-start;display:flex;align-items:center;gap:8px;text-align:left;text-decoration:none;background:none;outline:none}
+.local-detail .support-link+.support-link{border-top:1px solid #272727}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail .support-link:is([data-focus],:focus-visible){background:#262626;box-shadow:inset 0 0 0 2px #fff;outline:none;outline-offset:0}
+.support-id-inline{font-size:11px;line-height:14px;color:#a6a6a6}
+.support-id-inline b{color:#ddd}
 .support-link .icon{width:16px;height:16px;flex:none}
 .support-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
 .support-tools span{display:block;margin:6px 0 0;color:#aaa;font-size:11px;line-height:14px}
@@ -1254,7 +1258,7 @@
  padding-block-start:var(--profile-head-align);font-size:var(--profile-head-size);line-height:var(--profile-head-line);margin-bottom:12.5px;
 }
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer){
- inset-inline-start:calc(-1 * var(--profile-back-lane));padding:var(--profile-head-align) 0 24px var(--profile-back-lane);max-width:none;
+ inset-inline-start:calc(-1 * var(--profile-back-lane));inset-block-start:calc(-1 * var(--profile-scroll-inset-top));padding:calc(var(--profile-head-align) + var(--profile-scroll-inset-top)) 0 24px var(--profile-back-lane);max-width:none;
 }
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-detail-head{
  position:relative;display:flex;align-items:flex-start;min-height:0;padding:0 0 18px;gap:8px;
@@ -1524,6 +1528,37 @@
  width:calc(2 * var(--tv-rail-content-start) + var(--tv-profile-sheet-column));
 }
 [data-ui-version=nebula] .tv[data-profile-sheet-open] .rail-mask{visibility:hidden}
+/* Same carousel controls before and after the shared-element transition. */
+.sub-showcase{position:relative}
+.tv .sub-showcase{padding-inline-end:0}
+.tv .sub-showcase .sub-stage,.tv .sub-showcase .sub-slide{border-start-end-radius:0;border-end-end-radius:0}
+.sub-showcase .sub-indicators{visibility:hidden}
+.sub-showcase[data-sub-expanded] .sub-slide-mark{display:none}
+.sub-showcase[data-sub-expanded] .sub-slide-copy{
+ top:16px;right:17px;max-width:min(40%,250px);display:flex;align-items:center;gap:8px;
+ padding:7px 9px;border-radius:12px;background:#0d0d0dcc;text-align:right;pointer-events:auto;
+}
+.sub-showcase[data-sub-expanded] .sub-title-art{max-height:47px}
+.sub-showcase[data-sub-expanded] .sub-title-link{padding:0;min-height:22px;min-width:22px;background:none;color:#c5c5c5;border-radius:50%}
+.sub-showcase[data-sub-expanded] .sub-slide:is([data-focus],:focus-visible) .sub-slide-copy{box-shadow:inset 0 0 0 2px #fff}
+.sub-showcase[data-sub-expanded] .sub-slide:is([data-focus],:focus-visible) .sub-title-link,.sub-showcase[data-sub-expanded] .sub-title-link:hover{background:#ffffff18;box-shadow:none}
+.sub-showcase[data-sub-expanded] .sub-detail-controls{width:min(310px,calc(100% + 22px));padding-inline:20px 11px}
+.sub-manage-summary>.sub-plan-logo{width:36px;height:36px;margin-bottom:3px}
+.sub-manage-summary>.sub-plan-logo .icon{width:21px;height:21px}
+.sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{width:100%}
+.sub-showcase .sub-edge-more{color:#797979;pointer-events:none;background:none;line-height:12px;font-size:10px}
+.sub-showcase .sub-edge-more .icon{width:11px;height:11px}
+.sub-cta-flight{position:absolute;z-index:6;display:grid;place-items:center;overflow:hidden;padding:0;pointer-events:none;background:#ea003d;color:white}
+.sub-morph-copy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1px;text-align:center;padding:3px 6px;font-size:13px;font-weight:650;line-height:16px}
+.sub-morph-copy small{color:#ffffffae;font-size:11px;line-height:13px;font-weight:400}
+[data-sub-morph-hidden]{opacity:0!important}
+@container(max-width:600px){
+ .web-preview .sub-showcase[data-sub-expanded] .sub-slide-copy{right:9px;top:7px;gap:4px;padding:4px 6px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-title-art{max-height:29px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{width:100%;padding-inline:7px 3px}
+ .sub-manage-summary>.sub-plan-logo{width:22px;height:22px;margin-bottom:1px}
+ .sub-manage-summary>.sub-plan-logo .icon{width:13px;height:13px}
+}
 /* Match the subscription-sharing sheet for every drawer. Mirror only its direction. */
 :root[data-ui-version=nebula]{--ivi-drawer-scrim-stops:#000 0%,#000 38%,#000e 55%,#0008 72%,#0003 100%}
 :root[data-ui-version=nebula] .tv .shade:not(.open-rail){
@@ -1905,7 +1940,7 @@ function subscriptionSlides(isWeb){
   const art=t.channel?'<span class="sub-channel-art">'+storefrontLogo(plan)+'</span>':'<img class="sub-slide-art" alt="" src="'+t.hero+'">';
   const titleLogo=subscriptionTitleArt[t.slug];
   const title=titleLogo?'<strong class="sub-slide-title-logo"><img class="sub-title-art" src="'+titleLogo+'" alt=""><span class="sr">'+t.title+'</span></strong>':'<strong>'+t.title+'</strong>';
-  const content=art+'<span class="sub-slide-mark">'+storefrontLogo(plan)+'</span><span class="sub-slide-copy">'+title+'<span class="sub-slide-meta">'+t.meta+'</span><span class="sub-slide-cta"><b>'+cta+'</b><small>по подписке '+plan.name.replace(/^Подписка /,'')+'</small></span><span class="sub-title-link" aria-hidden="true">Открыть '+ic('right')+'</span></span>';
+  const content=art+'<span class="sub-slide-mark">'+storefrontLogo(plan)+'</span><span class="sub-slide-copy">'+title+'<span class="sub-slide-meta">'+t.meta+'</span><span class="sub-slide-cta"><b>'+cta+'</b><small>по подписке '+plan.name.replace(/^Подписка /,'')+'</small></span><span class="sub-title-link" aria-hidden="true">'+ic('right')+'</span></span>';
   return isWeb?'<a class="'+cl+'" href="'+t.href+'" target="_blank" rel="noopener noreferrer" '+attrs+'>'+content+'</a>':
    button(i===active?'sub-hero':'sub-side-'+i,content,cl,attrs);
  }).join('');
@@ -1922,7 +1957,9 @@ function subscriptionShowcase(isWeb){
  });
  const listed=storefrontPlans.slice(1).map((p,i)=>row(p,i+1)).join('');
  const back=profileBackControl(action,isWeb?'sub-back':'back');
- const controls=isWeb?webButton('sub-prev',ic('left'),'sub-step sub-prev','aria-label="Предыдущий тайтл"')+webButton('sub-next',ic('right'),'sub-step sub-next','aria-label="Следующий тайтл"'):'';
+ const controls='<div class="sub-expanded-pages" role="group" aria-label="Переключение тайтлов">'+
+  action('sub-prev',ic('left'),'sub-arrow-page','aria-label="Предыдущий тайтл"')+
+  action('sub-next',ic('right'),'sub-arrow-page','aria-label="Следующий тайтл"')+'</div>';
  return '<div class="sub-showcase"><header class="sub-showcase-head">'+back+'<h'+(isWeb?1:2)+'>Все подписки</h'+(isWeb?1:2)+'></header>'+
   '<div class="sub-columns"><div class="sub-plan-viewport" data-more><nav class="sub-plan-list" aria-label="Список подписок" aria-describedby="sub-demo-rates-'+(isWeb?'web':'tv')+'"><span id="sub-demo-rates-'+(isWeb?'web':'tv')+'" class="sr">Тарифы в прототипе приведены для примера.</span><section class="sub-plan-group"><h3>Активные</h3><div class="profile-items">'+row(storefrontPlans[0],0)+'</div></section>'+
   '<section class="sub-plan-group"><h3>Доступные</h3><div class="profile-items">'+listed+'</div></section></nav></div>'+
@@ -2013,17 +2050,52 @@ const paperGUPShelves=[
  ['Новое в подписке',[['Далёкий город 2','новые серии'],['Партизаны','скоро'],['Розы и грехи','новый сезон']]],
  ['Хиты кинопроката',[['Вот это драма!',''],['Наследник',''],['Левша','']]]
 ].map(([heading,items],s)=>[heading,items.map(([title,badge],i)=>({title,badge,hero:paperGUPPosters[s*3+i]}))]);
+function readSubMorph(scope,expanded){
+ const hero=scope.querySelector('.sub-slide[data-sub-position=current]');
+ const cta=expanded?scope.querySelector('.sub-manage-top>.sub-buy'):hero?.querySelector('.sub-slide-cta');
+ const logo=hero?.querySelector('.sub-slide-copy strong');
+ const rect=el=>el?.getBoundingClientRect();
+ const main=cta?.querySelector('b')?.textContent||
+  ([...(cta?.childNodes||[])].find(n=>n.nodeType===3)?.textContent||'').trim();
+ return {cta:rect(cta),logo:rect(logo),main,sub:cta?.querySelector('small')?.textContent||''};
+}
+function animateSubMorph(scope,from,expanded){
+ if(reducedMotion()||!from)return;
+ scope.querySelectorAll('.sub-cta-flight').forEach(n=>n.remove());
+ scope.querySelectorAll('[data-sub-morph-hidden]').forEach(n=>n.removeAttribute('data-sub-morph-hidden'));
+ const hero=scope.querySelector('.sub-slide[data-sub-position=current]'),target=expanded?scope.querySelector('.sub-manage-top>.sub-buy'):hero?.querySelector('.sub-slide-cta');
+ const logo=hero?.querySelector('.sub-slide-copy strong'),next=readSubMorph(scope,expanded);
+ if(!from.cta?.width||!next.cta?.width)return;
+ const frame=scope.getBoundingClientRect(),rx=frame.width/scope.offsetWidth||1,ry=frame.height/scope.offsetHeight||1;
+ const point=b=>({left:(b.left-frame.left)/rx+'px',top:(b.top-frame.top)/ry+'px',width:b.width/rx+'px',height:b.height/ry+'px'});
+ const flight=document.createElement('span');flight.className='sub-cta-flight';flight.setAttribute('aria-hidden','true');
+ const copy=data=>{
+  const span=document.createElement('span');span.className='sub-morph-copy';
+  const strong=document.createElement('b');strong.textContent=data.main;span.append(strong);
+  if(data.sub){const small=document.createElement('small');small.textContent=data.sub;span.append(small);}
+  flight.append(span);return span;
+ };
+ const before=copy(from),after=copy(next);scope.append(flight);target.setAttribute('data-sub-morph-hidden','');
+ const finish=()=>{flight.remove();target.removeAttribute('data-sub-morph-hidden');};
+ const duration=420,easing='cubic-bezier(.22,.72,.24,1)';
+ flight.animate([{...point(from.cta),borderRadius:'16px'},{...point(next.cta),borderRadius:getComputedStyle(target).borderRadius}],{duration,easing,fill:'both'}).finished.then(finish,finish);
+ before.animate([{opacity:1,offset:0},{opacity:0,offset:.36},{opacity:0,offset:1}],{duration,fill:'both'});
+ after.animate([{opacity:0,offset:0},{opacity:0,offset:.44},{opacity:1,offset:.84},{opacity:1,offset:1}],{duration,fill:'both'});
+ if(logo&&from.logo?.width&&next.logo?.width){
+  const first=from.logo,last=next.logo;
+  logo.animate([{transformOrigin:'top left',transform:'translate('+((first.left-last.left)/rx)+'px,'+((first.top-last.top)/ry)+'px) scale('+(first.width/last.width)+','+(first.height/last.height)+')'},{transformOrigin:'top left',transform:'none'}],{duration,easing});
+ }
+}
 function animateSubHero(stage,offset,opening){
  if(reducedMotion()||!offset)return;
  const carousel=stage.parentElement;
- const slides=[...stage.querySelectorAll('.sub-slide-copy')];
- for(const el of [carousel,...slides])el.getAnimations().filter(a=>a.id==='sub-hero-width').forEach(a=>a.cancel());
+ carousel.getAnimations().filter(a=>a.id==='sub-hero-width').forEach(a=>a.cancel());
  const make=(el,from,to)=>{
   const motion=el.animate([{marginLeft:from+'px'},{marginLeft:to+'px'}],{duration:420,easing:'cubic-bezier(.22,.72,.24,1)'});
   motion.id='sub-hero-width';
  };
  make(carousel,opening?offset:-offset,0);
- for(const el of slides)make(el,opening?0:offset,opening?offset:0);
+
 }
 function animateSubColumn(node,{inward,fromRight},done=()=>{}){
  if(!node){done();return;}
@@ -2051,7 +2123,7 @@ function subManageMarkup(isWeb,data){
  };
  const inline=data.panel?'<div class="sub-inline-panel" aria-live="polite">'+panels[data.panel]+'</div>':'';
  const primary=main?'Продлить за '+period.price+' '+period.for:rate?'Подключить за '+rate:'Условия подключения';
- return '<div class="sub-manage-top"><div class="sub-manage-summary"><strong>'+plan.name+'</strong><small>'+
+ return '<div class="sub-manage-top"><div class="sub-manage-summary">'+storefrontLogo(plan)+'<strong>'+plan.name+'</strong><small>'+
   (main?'<em>Активна</em> · Продлится '+DEMO_SUB.renewal:rate||plan.description)+'</small></div>'+
   (main?'<div class="sub-period-row" role="group" aria-label="Период подписки">'+periods+'</div>':'')+
   btn('checkout',primary+(main?'<small>'+payment+'</small>':''),'sub-buy')+
@@ -2078,6 +2150,7 @@ function subscriptionPageMarkup(isWeb,data){
 function openSubscriptionPage(isWeb,row){
  const root=subPageScope(isWeb);if(!root||root.hasAttribute('data-sub-expanded'))return;
  previewSubscription(isWeb,row);
+ const before=reducedMotion()?null:readSubMorph(root,false);
  const area=root.querySelector('.sub-columns'),side=root.querySelector('.sub-plan-viewport'),list=side.querySelector('.sub-plan-list'),stage=subscriptionStage(isWeb);
  const frame=area.getBoundingClientRect(),scale=frame.width/area.clientWidth||1;
  const offset=(stage.getBoundingClientRect().left-frame.left)/scale;
@@ -2087,13 +2160,9 @@ function openSubscriptionPage(isWeb,row){
  list.inert=true;side.querySelector('.sub-detail-controls')?.remove();
  const controls=document.createElement('div');controls.className='sub-detail-controls';controls.innerHTML=subManageMarkup(isWeb,data);side.append(controls);
  const body=document.createElement('div');body.className='sub-expanded-page';body.innerHTML=subscriptionPageMarkup(isWeb,data);area.append(body);
- const action=isWeb?webButton:button;
- stage.insertAdjacentHTML('beforeend','<div class="sub-expanded-pages" role="group" aria-label="Переключение тайтлов">'+
-  action('sub-detail-prev',ic('left'),'sub-arrow-page','aria-label="Предыдущий тайтл"')+
-  action('sub-detail-next',ic('right'),'sub-arrow-page','aria-label="Следующий тайтл"')+'</div>');
- stage.closest('.sub-content').insertAdjacentHTML('beforeend',action('sub-detail-more','<span>Что входит в подписку</span>'+ic('down'),'sub-edge-more'));
+ stage.closest('.sub-content').insertAdjacentHTML('beforeend','<div class="sub-edge-more" aria-hidden="true"><span>Что входит в подписку</span>'+ic('down')+'</div>');
  root.setAttribute('data-sub-expanded','');reflectSubscription(isWeb,stage);
- animateSubHero(stage,offset,true);
+ animateSubMorph(root,before,true);animateSubHero(stage,offset,true);
  if(typeof ResizeObserver==='function'){
   data.resize=new ResizeObserver(()=>{if(!area.isConnected){data.resize.disconnect();return;}if(area.clientHeight)area.style.setProperty('--sub-first-row',area.clientHeight+'px');
    data.offset=side.offsetWidth+Number.parseFloat(getComputedStyle(area).columnGap);area.style.setProperty('--sub-hero-shift',data.offset+'px');});
@@ -2109,11 +2178,12 @@ function closeSubscriptionPage(isWeb){
  const root=subPageScope(isWeb),data=root&&subPageData.get(root);if(!data)return false;
  const area=root.querySelector('.sub-columns'),side=root.querySelector('.sub-plan-viewport'),list=side.querySelector('.sub-plan-list'),controls=side.querySelector('.sub-detail-controls');
  const samePosition=area.scrollTop<4;
+ const before=samePosition&&!reducedMotion()?readSubMorph(root,true):null;
  area.scrollTop=0;data.resize?.disconnect();root.removeAttribute('data-sub-expanded');subPageData.delete(root);
  const stage=subscriptionStage(isWeb);
- stage.querySelector('.sub-expanded-pages')?.remove();root.querySelector('.sub-edge-more')?.remove();
+ root.querySelector('.sub-edge-more')?.remove();
  reflectSubscription(isWeb,stage);
- if(samePosition)animateSubHero(stage,data.offset,false);
+ if(samePosition){animateSubMorph(root,before,false);animateSubHero(stage,data.offset,false);}
  area.querySelector('.sub-expanded-page')?.remove();list.inert=false;
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent='Все подписки';
  root.querySelector('.sub-showcase-head button').setAttribute('aria-label','Назад');
@@ -2155,18 +2225,17 @@ function moveSubscriptionPage(isWeb,key){
  const root=subPageScope(isWeb);if(!root?.hasAttribute('data-sub-expanded'))return false;
  const controls=[...root.querySelector('.sub-detail-controls').querySelectorAll(subActionSelector)],body=[...root.querySelector('.sub-expanded-page').querySelectorAll(subActionSelector)];
  const from=isWeb?document.activeElement:get(S.focus),head=root.querySelector('.sub-showcase-head button'),hero=root.querySelector('.sub-slide[data-sub-position=current]');
- const arrows=[...root.querySelectorAll('.sub-stage:not([data-single=true]) .sub-arrow-page')],cue=root.querySelector('.sub-edge-more');
+ const arrows=[...root.querySelectorAll('.sub-stage:not([data-single=true]) .sub-arrow-page')];
  const up=key==='ArrowUp',down=key==='ArrowDown',left=key==='ArrowLeft',right=key==='ArrowRight';
  let next=null;
  if(from===head)next=down?controls[0]:right?hero:null;
- else if(from===hero)next=left?controls[0]:up?head:(down||right)?(arrows[0]||cue):null;
+ else if(from===hero)next=left?controls[0]:up?head:(down||right)?(arrows[0]||body[0]):null;
  else if(arrows.includes(from)){
   const i=arrows.indexOf(from);
-  next=up?hero:down?cue:left?(arrows[i-1]||controls.at(-1)):right?arrows[i+1]:null;
- }else if(from===cue)next=up?(arrows[0]||controls.at(-1)):down?body[0]:null;
- else if(controls.includes(from)){
-  next=spatialNearest(controls,from,key)||(up?head:down?cue:right?(arrows[0]||hero):null);
- }else next=spatialNearest(body,from,key)||(up?cue:null);
+  next=up?hero:down?body[0]:left?(arrows[i-1]||controls.at(-1)):right?arrows[i+1]:null;
+ }else if(controls.includes(from)){
+  next=spatialNearest(controls,from,key)||(up?head:down?body[0]:right?(arrows[0]||hero):null);
+ }else next=spatialNearest(body,from,key)||(up?controls.at(-1):null);
  subPageFocus(isWeb,next);return true;
 }
 function subscriptionPageAction(isWeb,key,target){
@@ -2179,8 +2248,6 @@ function subscriptionPageAction(isWeb,key,target){
   else if(t&&target){target.closest('.sub-detail-shelf').querySelector('.sub-shelf-status').textContent='«'+t.title+'» · просмотр не входит в прототип.';}
   return true;
  }
- if(id==='prev'||id==='next'){shiftSubscription(isWeb,id==='prev'?-1:1,true);return true;}
- if(id==='more'){subPageFocus(isWeb,root.querySelector('.sub-detail-cover'));return true;}
  if(id.startsWith('period-'))data.period=id.slice(7);
  else if(id.startsWith('pay-')){data.pay=id.slice(4);data.panel='';key='sub-detail-payment';}
  else if(id==='dismiss'){key='sub-detail-'+(data.source||data.panel);data.panel='';}
@@ -2203,8 +2270,15 @@ function revealSubscriptionFocus(el){
 function steerSubscriptions(key){
  if(moveSubscriptionPage(false,key))return;
  const cards=storefrontPlans.map(x=>x.tv),i=cards.indexOf(S.focus);
+ if(S.focus==='sub-prev'||S.focus==='sub-next'){
+  if(key==='ArrowUp')putFocus('sub-hero');
+  else if(key==='ArrowLeft')putFocus(S.focus==='sub-next'?'sub-prev':cards[S.subsPlan||0]);
+  else if(key==='ArrowRight')putFocus('sub-next');
+  return;
+ }
  if(S.focus==='back'){if(['ArrowDown','ArrowRight'].includes(key))putFocus(cards[S.subsPlan||0]);return;}
  if(S.focus==='sub-hero'){
+  if(key==='ArrowDown'&&subscriptionGroup(false).length>1){putFocus('sub-prev');return;}
   if(key==='ArrowUp')putFocus('back');
   if(key==='ArrowDown'||(key==='ArrowLeft'&&!S.subsSlide))putFocus(cards[S.subsPlan||0]);else if(key==='ArrowLeft')shiftSubscription(false,-1);
   if(key==='ArrowRight')shiftSubscription(false,1);
@@ -2566,8 +2640,15 @@ function notificationInbox(action){
 const iviSupport={
  chatURL:'https://ivi.ru/chat',faqURL:'https://ask.ivi.ru/',email:'support@ivi.ru',phone:'+7 383 207-96-71',tel:'tel:+73832079671'
 };
-const supportQRData={"chat": {"size": 33, "path": "M4 4h7v1h-7zM12 4h1v1h-1zM16 4h5v1h-5zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h4v1h-4zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h3v1h-3zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM17 7h2v1h-2zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h1v1h-1zM19 8h2v1h-2zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h4v1h-4zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h5v1h-5zM21 12h5v1h-5zM28 12h1v1h-1zM6 13h3v1h-3zM12 13h1v1h-1zM15 13h1v1h-1zM18 13h4v1h-4zM24 13h2v1h-2zM27 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM16 14h4v1h-4zM23 14h1v1h-1zM25 14h2v1h-2zM4 15h2v1h-2zM9 15h1v1h-1zM14 15h1v1h-1zM16 15h2v1h-2zM21 15h2v1h-2zM24 15h1v1h-1zM26 15h2v1h-2zM4 16h1v1h-1zM6 16h2v1h-2zM10 16h4v1h-4zM16 16h2v1h-2zM19 16h1v1h-1zM21 16h3v1h-3zM25 16h4v1h-4zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM17 17h3v1h-3zM24 17h1v1h-1zM27 17h1v1h-1zM6 18h2v1h-2zM9 18h4v1h-4zM19 18h1v1h-1zM21 18h6v1h-6zM6 19h1v1h-1zM8 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM18 19h2v1h-2zM23 19h2v1h-2zM26 19h2v1h-2zM4 20h4v1h-4zM9 20h2v1h-2zM12 20h2v1h-2zM15 20h1v1h-1zM17 20h2v1h-2zM20 20h7v1h-7zM12 21h2v1h-2zM16 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM4 22h7v1h-7zM12 22h2v1h-2zM15 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM24 23h3v1h-3zM28 23h1v1h-1zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h3v1h-3zM16 24h2v1h-2zM20 24h7v1h-7zM28 24h1v1h-1zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h2v1h-2zM17 25h2v1h-2zM20 25h1v1h-1zM22 25h2v1h-2zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM14 26h1v1h-1zM19 26h4v1h-4zM25 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM22 27h6v1h-6zM4 28h7v1h-7zM12 28h1v1h-1zM15 28h1v1h-1zM17 28h3v1h-3zM26 28h3v1h-3z", "target": "https://ivi.ru/chat"}, "mail": {"size": 33, "path": "M4 4h7v1h-7zM14 4h2v1h-2zM17 4h1v1h-1zM20 4h1v1h-1zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h4v1h-4zM19 7h2v1h-2zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM17 9h4v1h-4zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h2v1h-2zM15 11h2v1h-2zM19 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h2v1h-2zM17 12h2v1h-2zM22 12h5v1h-5zM4 13h2v1h-2zM7 13h1v1h-1zM11 13h2v1h-2zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h2v1h-2zM23 13h1v1h-1zM25 13h2v1h-2zM4 14h2v1h-2zM7 14h1v1h-1zM10 14h6v1h-6zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h2v1h-2zM27 14h2v1h-2zM4 15h2v1h-2zM7 15h3v1h-3zM11 15h3v1h-3zM15 15h2v1h-2zM19 15h1v1h-1zM22 15h2v1h-2zM27 15h2v1h-2zM5 16h1v1h-1zM9 16h2v1h-2zM15 16h5v1h-5zM21 16h6v1h-6zM28 16h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM11 17h1v1h-1zM13 17h2v1h-2zM18 17h4v1h-4zM23 17h1v1h-1zM26 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h4v1h-4zM15 18h2v1h-2zM18 18h2v1h-2zM22 18h4v1h-4zM27 18h2v1h-2zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h3v1h-3zM22 19h1v1h-1zM27 19h2v1h-2zM4 20h1v1h-1zM6 20h2v1h-2zM10 20h1v1h-1zM15 20h1v1h-1zM19 20h6v1h-6zM26 20h2v1h-2zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM4 22h7v1h-7zM13 22h1v1h-1zM17 22h2v1h-2zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h2v1h-2zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h3v1h-3zM16 24h1v1h-1zM18 24h11v1h-11zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM12 25h3v1h-3zM19 25h6v1h-6zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h3v1h-3zM19 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h2v1h-2zM18 27h1v1h-1zM20 27h2v1h-2zM24 27h2v1h-2zM28 27h1v1h-1zM4 28h7v1h-7zM12 28h1v1h-1zM14 28h2v1h-2zM21 28h1v1h-1zM24 28h1v1h-1zM26 28h3v1h-3z", "target": "mailto:support@ivi.ru"}};
-const supportQR=(tag,label)=>{const q=supportQRData[tag];return '<svg class="support-qr" role="img" aria-label="'+label+'" viewBox="0 0 '+q.size+' '+q.size+'" shape-rendering="crispEdges"><rect width="'+q.size+'" height="'+q.size+'" fill="#fff"/><path fill="#181722" d="'+q.path+'"/></svg>';};
+const supportQRData={"chat":["0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000111111100010010101000011111110000","0000100000100111100011000010000010000","0000101110100101000000110010111010000","0000101110100110010001100010111010000","0000101110101101110000010010111010000","0000100000100011010011110010000010000","0000111111101010101010101011111110000","0000000000001110010000010000000000000","0000001100111101001100110110100000000","0000110111011010011101101011110010000","0000100010110110110100111010011100000","0000001100001111011110101000010010000","0000111101100100101001011101001110000","0000111001001010111100010011011110000","0000101100110000011100111111110110000","0000111000010011010000000100110110000","0000010000110111001010010001110000000","0000001101001001011011110011001000000","0000101100111011110000101010111000000","0000000001001100110000001111111110000","0000010010111101010110111111111010000","0000000000001000110001101000110010000","0000111111101001101000111010101100000","0000100000100100010111001000100000000","0000101110100011001101001111111010000","0000101110101101101111110000101100000","0000101110101111001000001001001010000","0000100000100101011111000010110100000","0000111111100010111010010011000100000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000"],"mail":["0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000111111101101000010000011111110000","0000100000101111100010101010000010000","0000101110101110111110100010111010000","0000101110100111000001001010111010000","0000101110100010010101111010111010000","0000100000101111011011000010000010000","0000111111101010101010101011111110000","0000000000001011000011100000000000000","0000001110101110001010000111001110000","0000011110010000101010101110110110000","0000011101110010110000010011100000000","0000101110011101110111111010010000000","0000000100111110011110011100000010000","0000101110011111000111011011100010000","0000011101110011000100101010110000000","0000111101010111111010101111110110000","0000111000111110110011000000001100000","0000101110010101111010000011100110000","0000101101101111011011001110000000000","0000101101001101000001001111110000000","0000101010111111001000101111101000000","0000000000001001010011011000101010000","0000111111100101001001011010110000000","0000100000100010101111011000110010000","0000101110101010110101001111101010000","0000101110101101101010111001001000000","0000101110101110111111100011110100000","0000100000100001010100011100110100000","0000111111100011010010110111011000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000","0000000000000000000000000000000000000"]};
+const supportQR=(tag,label)=>{
+ const m=supportQRData[tag],n=m.length,mid=Math.floor(n/2),corners=[[4,4],[n-11,4],[4,n-11]];
+ const dot=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="1" height="1" rx=".15"/>';
+ const dots=m.map((row,y)=>[...row].map((c,x)=>c==='1'&&!corners.some(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7)&&!(Math.abs(x-mid)<=2&&Math.abs(y-mid)<=2)?dot(x,y):'').join('')).join('');
+ const finders=corners.map(([x,y])=>'<rect x="'+(x+.5)+'" y="'+(y+.5)+'" width="6" height="6" rx="1.25" fill="none" stroke="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" rx=".7"/>').join('');
+ const mark=brandedQR('','').match(/<svg x="13\.5"[\s\S]+?<\/svg>/)?.[0].replace('x="13.5" y="13.5" width="6" height="6"','x="'+(mid-2)+'" y="'+(mid-2)+'" width="5" height="5"')||'';
+ return '<svg class="support-qr" role="img" aria-label="'+label+'" viewBox="0 0 '+n+' '+n+'"><g fill="#fff">'+dots+finders+'</g>'+mark+'</svg>';
+};
 function supportMarkup(page,isWeb,action){
  const {chatURL,faqURL,email,phone,tel}=iviSupport;
  const row=(id,label,icon)=>action('inline-support-'+id,(icon?ic(icon):'')+'<span>'+label+'</span>','local-button support-link');
@@ -2580,17 +2661,14 @@ function supportMarkup(page,isWeb,action){
  if(page==='support-phone')return '<div class="support-layout support-single"><div class="support-phone">'+(isWeb?href('dial',phone,tel,'support-address'):'<b class="support-address">'+phone+'</b>')+
   paragraph('Голосовой бот')+'</div></div>';
  if(page==='support-tech')return '<div class="support-layout support-single"><div class="support-uid"><span>Платформа</span><b>'+(isWeb?'Веб':'Smart TV')+'</b></div>'+
-  '<div class="support-uid"><span>Среда</span><b>Демонстрационный прототип</b></div><div class="support-uid"><span>User ID</span><b>'+DEMO_UID+'</b></div></div>';
- return '<div class="support-layout">'+paragraph('Иви всегда готов помочь. Операторы онлайн 24/7.')+
-  '<div class="support-uid"><span>Чтобы мы быстрее помогли, назови сотруднику Иви свой User ID</span><b>'+DEMO_UID+'</b></div>'+
-  '<div class="support-columns"><div class="support-chat">'+supportQR('chat','QR-код для чата с поддержкой Иви')+
-   '<div class="support-chat-copy">'+paragraph('Открой сайт на другом устройстве:')+
+  '<div class="support-uid"><span>Среда</span><b>Демонстрационный прототип</b></div><div class="support-uid"><span>User ID</span><b>'+DEMO_UID+'</b></div><div class="support-links">'+row('cache','Очистить кэш')+'</div><output role="status"></output></div>';
+ return '<div class="support-layout"><div class="support-chat">'+supportQR('chat','QR-код для чата с поддержкой Иви')+
+   '<div class="support-chat-copy">'+paragraph('Чат поддержки 24/7')+
    (isWeb?href('chat','ivi.ru/chat',chatURL,'support-address',true):action('inline-support-chat','ivi.ru/chat','support-address','aria-label="Открыть чат Иви"'))+
-   paragraph('Или отсканируй QR-код камерой телефона')+'</div></div>'+
-   '<div class="support-links"><div class="support-auth"><b>Способы авторизации</b><small>Номер скрыт в прототипе</small></div>'+row('email','Написать на почту')+row('phone','Позвонить Иви')+
-    (isWeb?href('faq',ic('help')+'<span>Ответы на вопросы · ask.ivi.ru</span>',faqURL,'local-button support-link',true):row('faq','Ответы на вопросы · ask.ivi.ru','help'))+'</div></div>'+
-   '<div class="support-tools"><div>'+row('cache','Очистить кэш')+'<span>Может помочь, если видео не воспроизводится.</span></div>'+
-   '<div>'+row('tech','Техническая информация','settings')+'</div></div><output role="status"></output></div>';
+   paragraph('Наведи камеру телефона на QR-код')+'<span class="support-id-inline">User ID для поддержки: <b>'+DEMO_UID+'</b></span></div></div>'+
+   '<div class="support-links">'+row('email','Написать на почту')+row('phone','Позвонить Иви')+
+    (isWeb?href('faq','Ответы на вопросы',faqURL,'local-button support-link',true):row('faq','Ответы на вопросы'))+
+    row('tech','Техническая информация')+'</div></div>';
 }
 
 function localDetailContent(page,isWeb,action){
@@ -2673,8 +2751,8 @@ function revealLocalDetailFocus(detail,el){
  const scroller=detailScrollSurface(detail);if(!scroller.contains(el))return;
  const r=el.getBoundingClientRect(),box=scroller.getBoundingClientRect(),scale=box.height/scroller.clientHeight||1;
  const top=(r.top-box.top)/scale,bottom=(r.bottom-box.top)/scale;
- const delta=top<10?top-10:bottom>scroller.clientHeight-16?bottom-scroller.clientHeight+16:0;
- if(Math.abs(delta)>1)scroller.scrollTo({top:scroller.scrollTop+delta,behavior:reducedMotion()?'instant':'smooth'});
+ const delta=top<15?top-15:bottom>scroller.clientHeight-16?bottom-scroller.clientHeight+16:0;
+ if(Math.abs(delta)>1)glideProfile(scroller,scroller.scrollTop+delta,()=>scroller.isConnected&&!detail.classList.contains('local-detail-leaving'));
 }
 function initLocalFamily(detail,isWeb){
  const scroller=detail.querySelector('.family-scroll');if(!scroller)return;
@@ -3216,6 +3294,7 @@ function simulateSwitch(id){
 function activate(key){
  if(S.mode==='loading'||!key)return;
  if(S.mode==='subscriptions-all'&&subscriptionPageAction(false,key,get(key)))return;
+ if(S.mode==='subscriptions-all'&&(key==='sub-prev'||key==='sub-next')){shiftSubscription(false,key==='sub-prev'?-1:1,true);return;}
  if(S.mode==='profile'&&profile328Enabled()){
   if(key==='switch'){openIdentity();return;}
   if(key==='quick-share'||key==='share-profile'){screen('share','back');return;}
@@ -3621,6 +3700,7 @@ function setWebMenu(open){
  if(!open&&pop)pop.remove();
 }
 web.addEventListener('focusin',e=>{
+ const panel=e.target.closest('.local-detail:not(.local-drawer)');if(panel&&e.target.matches(':focus-visible'))revealLocalDetailFocus(panel,e.target);
  if(W.page==='subs'&&profile328Enabled()){const row=e.target.closest('.sub-plan-row');previewSubscription(true,row);if(row?.matches(':focus-visible'))revealSubscriptionFocus(row);}
 });
 web.addEventListener('pointerover',e=>{
@@ -3738,9 +3818,15 @@ web.addEventListener('keydown',e=>{
  if(W.page==='subs'&&profile328Enabled()&&e.target.closest('.sub-showcase')){
   if(e.key==='Escape'){e.preventDefault();web.querySelector('[data-web-action="sub-back"]')?.click();return;}
   if(e.key.startsWith('Arrow')&&moveSubscriptionPage(true,e.key)){e.preventDefault();return;}
-  const current=e.target.closest('.sub-plan-row'),hero=e.target.closest('.sub-stage');
+  const current=e.target.closest('.sub-plan-row'),hero=e.target.closest('.sub-slide');
+  const arrow=e.target.closest('.sub-arrow-page');
+  if(arrow&&e.key.startsWith('Arrow')){
+   e.preventDefault();const root=arrow.closest('.sub-showcase'),id=arrow.dataset.webAction;
+   const node=e.key==='ArrowUp'?root.querySelector('.sub-slide[data-sub-position=current]'):e.key==='ArrowRight'?root.querySelector('[data-web-action=sub-next]'):e.key==='ArrowLeft'?(id==='sub-next'?root.querySelector('[data-web-action=sub-prev]'):root.querySelector('.sub-plan-row[aria-current=true]')):null;
+   node?.focus({preventScroll:true});return;
+  }
   if(hero&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shiftSubscription(true,e.key==='ArrowLeft'?-1:1);return;}
-  if(hero&&e.key==='ArrowDown'){e.preventDefault();web.querySelector('.sub-plan-row[data-sub-plan="'+(W.subsPlan||0)+'"]').focus({preventScroll:true});return;}
+  if(hero&&e.key==='ArrowDown'){e.preventDefault();(subscriptionGroup(true).length>1?web.querySelector('.sub-stage [data-web-action=sub-prev]'):web.querySelector('.sub-plan-row[data-sub-plan="'+(W.subsPlan||0)+'"]'))?.focus({preventScroll:true});return;}
   if(hero&&e.key==='ArrowUp'){e.preventDefault();web.querySelector('[data-web-action="sub-back"]').focus({preventScroll:true});return;}
   if(current&&e.key==='ArrowRight'){e.preventDefault();web.querySelector('.sub-slide[data-sub-position=current]').focus({preventScroll:true});return;}
   if(current&&['ArrowUp','ArrowDown'].includes(e.key)){
