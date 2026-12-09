@@ -1134,8 +1134,9 @@
 }
 .share .pair > .qr{height:auto;aspect-ratio:1}
 .share .pair > .remote-action{position:static;min-height:40px;height:auto;padding:8px 10px;margin:0;font-size:14px;white-space:nowrap}
-.local-drawer.share .local-detail-head{flex-direction:column;align-items:flex-start;gap:0}
-.local-drawer.share .local-detail-head .back{margin-bottom:12px}
+.local-drawer:is(.share,.family) .local-detail-head{flex-direction:column;align-items:flex-start;gap:0}
+.local-drawer:is(.share,.family) .local-detail-head .back{margin-bottom:12px}
+[data-ui-version=nebula] :is(.tv,.web-preview) :is(.family-scroll,.chooser) .person{column-gap:16px}
 /* On web the global header reduces the height available to the sheet. */
 .web-preview .local-drawer.share{container-type:size;padding-block:18px 12px}
 .web-preview .local-drawer.share .local-detail-head .back{margin-bottom:8px}
@@ -1770,10 +1771,11 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
  node.setAttribute('aria-label',localDetailNames[page]);
  const action=isWeb?webButton:button;
- const back=page==='share-profile'?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
- const close=drawer&&isWeb&&page!=='share-profile'?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
+ const drawerBack=page==='share-profile'||page==='family-profile';
+ const back=drawerBack?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
+ const close=drawer&&isWeb&&!drawerBack?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
- mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):page==='share-profile'?'inline-back':undefined);
+ mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):drawerBack?'inline-back':undefined);
 }
 function closeLocalDetail(isWeb,restore=true){
  const d=detailCard(isWeb);if(!d)return false;
