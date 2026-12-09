@@ -1565,7 +1565,6 @@
 @container(max-width:600px){
  .web-preview .sub-showcase :is(.sub-slide-cta,.sub-manage-top>.sub-buy,.sub-morph-copy)>:is(b,small){font-size:10px;line-height:13px}
 }
-.sub-controls-leaving .sub-buy{visibility:hidden!important}
 @container(max-width:600px){
  .web-preview .sub-showcase[data-sub-expanded] .sub-slide-copy{right:9px;top:7px;gap:4px;padding:4px 6px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-title-art{max-height:29px}
@@ -2021,7 +2020,7 @@ const storefrontSlideLock=new WeakMap();
 function subscriptionShowcase(isWeb){
  const action=isWeb?webButton:button;
  const selected=(isWeb?W:S).subsPlan||0;
- const row=(plan,i)=>profile328Row([isWeb?plan.web:plan.tv,plan.name,'','',i===0?'Продлится '+DEMO_SUB.renewal+' на месяц за '+DEMO_SUB.price:plan.description],action,{
+ const row=(plan,i)=>profile328Row([isWeb?plan.web:plan.tv,plan.name,'','',i===0?'Продлится '+DEMO_SUB.renewal+' на месяц за '+DEMO_SUB.price.replace(/\s(?=₽)/gu,'\u00a0'):plan.description],action,{
   art:storefrontLogo(plan),extraClass:'sub-plan-row',price:i===0?'':storefrontDemoFees[i],chevron:true,status:i===0?'активна':'',attrs:'data-sub-plan="'+i+'"'+(i===selected?' aria-current="true"':'')
  });
  const listed=storefrontPlans.slice(1).map((p,i)=>row(p,i+1)).join('');
@@ -2303,6 +2302,19 @@ function closeSubscriptionPage(isWeb){
   }
   requestAnimationFrame(finish);return true;
  }
+ // Fade the detail controls while their expanded geometry is still intact.
+ // Only the primary CTA remains on screen for the shared-element handoff.
+ if(!reducedMotion()&&controls&&!data.departed&&!controls.getAnimations().some(a=>a.id==='sub-column')){
+  data.closing=true;
+  const departing=controls.querySelectorAll('.sub-manage-top > :not(.sub-buy)');
+  const films=[...departing].map(node=>node.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-8px)'}],
+    {duration:150,easing:'ease-in',fill:'forwards'}));
+  Promise.allSettled(films.map(a=>a.finished)).then(()=>{
+   if(!root.isConnected||subPageData.get(root)!==data)return;
+   data.closing=false;data.departed=true;closeSubscriptionPage(isWeb);
+  });
+  return true;
+ }
  const before=reducedMotion()?null:readSubMorph(root,true);
  area.scrollTop=0;data.resize?.disconnect();root.removeAttribute('data-sub-expanded');subPageData.delete(root);
  const stage=subscriptionStage(isWeb);
@@ -2310,10 +2322,14 @@ function closeSubscriptionPage(isWeb){
  reflectSubscription(isWeb,stage);
  area.querySelector('.sub-expanded-page')?.remove();list.inert=false;
  animateSubMorph(root,before,false);animateSubHero(stage,data.offset,false);
+ if(!reducedMotion()){
+  const hero=stage.querySelector('.sub-slide[data-sub-position=current]');
+  for(const node of hero.querySelectorAll('.sub-slide-meta,.sub-slide-mark'))node.animate(
+   [{opacity:0},{opacity:1}],{delay:160,duration:350,easing:'ease-out',fill:'backwards'});
+ }
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent='Все подписки';
  root.querySelector('.sub-showcase-head button').setAttribute('aria-label','Назад');
- if(controls){controls.inert=true;controls.classList.add('sub-controls-leaving');}
- animateSubColumn(controls,{inward:false,fromRight:true},()=>controls?.remove());
+ controls?.remove();
  animateSubColumn(list,{inward:true,fromRight:false});
  subPageFocus(isWeb,data.row);return true;
 }
@@ -2351,6 +2367,7 @@ function spatialNearest(items,from,key){
 }
 function moveSubscriptionPage(isWeb,key){
  const root=subPageScope(isWeb);if(!root?.hasAttribute('data-sub-expanded'))return false;
+ if(subPageData.get(root)?.closing)return true;
  const controls=[...root.querySelector('.sub-detail-controls').querySelectorAll(subActionSelector)],body=[...root.querySelector('.sub-expanded-page').querySelectorAll(subActionSelector)];
  const from=isWeb?document.activeElement:get(S.focus),head=root.querySelector('.sub-showcase-head button'),hero=root.querySelector('.sub-slide[data-sub-position=current]');
  const arrows=[...root.querySelectorAll('.sub-stage:not([data-single=true]) .sub-arrow-page')];
