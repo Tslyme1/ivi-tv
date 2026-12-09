@@ -1167,6 +1167,10 @@
 .local-drawer.profile-chooser .person{width:100%;min-width:0;text-align:left;border-radius:16px}
 .local-drawer.profile-chooser .person:is([data-focus],:focus-visible){outline:0;background:#292929;box-shadow:inset 0 0 0 2px #fff}
 .local-drawer.profile-chooser .person .avatar{border-radius:50%}
+/* A sheet opened over Profile does not carry the Home navigation rail. */
+[data-ui-version=nebula] .tv .context[data-profile-sheet] > .sheet{left:85px}
+[data-ui-version=nebula][data-profile-nav=replace] .tv .context[data-profile-sheet] > .sheet{left:32px}
+[data-ui-version=nebula] .tv[data-profile-sheet-open] .rail-mask{visibility:hidden}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -1764,7 +1768,7 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const back=page==='share-profile'?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
  const close=drawer&&isWeb&&page!=='share-profile'?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
- mount.append(node);initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):page==='share-profile'?'inline-back':undefined);
+ mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):page==='share-profile'?'inline-back':undefined);
 }
 function closeLocalDetail(isWeb,restore=true){
  const d=detailCard(isWeb);if(!d)return false;
@@ -1782,6 +1786,7 @@ function closeLocalDetail(isWeb,restore=true){
  retireLocalDetail(mount.querySelector('.local-drawer-scrim:not(.local-detail-leaving)'),animate&&exitingDrawer);
  mount.closest('.profile-view').querySelector('.profile-menu').inert=false;
  if(isWeb){const head=web.querySelector('.web-head');if(head)head.inert=false;}
+ else syncTVRail();
  if(restore&&!prev?.page&&!exitingDrawer&&!reducedMotion()){
   mount.classList.add('local-profile-return');
   setTimeout(()=>mount.classList.remove('local-profile-return'),270);
@@ -2020,6 +2025,17 @@ tv.innerHTML='<div data-home></div><div class="rail-mask"></div><div class="shad
 const homeSlot=tv.querySelector('[data-home]'),railSlot=tv.querySelector('[data-rail]'),contextSlot=tv.querySelector('[data-context]'),toastSlot=tv.querySelector('[data-toast]');
 const [railShade,sheetShade]=tv.querySelectorAll('.shade');
 let homeStamp,railStamp,layerStamp,lastHomeFocus='watch';
+function syncTVRail(){
+ const rail=railSlot.firstElementChild;
+ if(!rail)return;
+ const overProfile=S.back.some(x=>x.mode==='profile');
+ const profileActive=S.mode==='profile'||overProfile;
+ const profileSheet=profile328Enabled()&&(overProfile&&tv.dataset.depth==='context'||
+  S.mode==='profile'&&Boolean(contextSlot.querySelector('.is-current .has-local-drawer')));
+ tv.toggleAttribute('data-profile-sheet-open',profileSheet);
+ rail.hidden=profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed';
+ rail.inert=rail.hidden||S.mode==='loading'||S.mode.startsWith('invite-')||AUTH_MODES.has(S.mode);
+}
 function retireScreen(node,after=()=>{}){
  const remove=()=>{node.remove();after();};
  const motion=node.getAnimations().find(animation=>animation.animationName==='profile-screen-out');
@@ -2040,12 +2056,9 @@ function render(){
  if(railKey!==railStamp){railSlot.innerHTML=rail();railStamp=railKey;}
  const r=railSlot.firstElementChild;
  r.classList.toggle('compact',depth==='base');
- r.inert=S.mode==='loading'||S.mode.startsWith('invite-')||AUTH_MODES.has(S.mode);
  const identity=r.querySelector('.identity');
  const keepProfile=S.mode!=='profile'&&S.back.some(x=>x.mode==='profile');
  const profileActive=S.mode==='profile'||keepProfile;
- const contextNav=profileActive&&replaceProfileNav()&&depth!=='context';
- r.hidden=contextNav||S.mode==='app-closed';r.inert=r.inert||r.hidden;
  identity.classList.toggle('is-section',depth==='context'||profileActive);
  if(profileActive){identity.setAttribute('aria-current','page');r.querySelector('[data-key="nav-home"]').removeAttribute('aria-current');}
  else {identity.removeAttribute('aria-current');r.querySelector('[data-key="nav-home"]').setAttribute('aria-current','page');}
@@ -2076,6 +2089,7 @@ function render(){
     if(S.mode!=='home'){
      const node=document.createElement('div');node.className='context is-current';
      if(profileMotion&&!outgoing&&(S.mode==='profile'||keepProfile))node.classList.add('profile-screen-enter');
+     node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled());
      node.innerHTML=layers[S.mode]?.()??'';contextSlot.append(node);initProfileScroll(node);
      const g=node.querySelector('.gup-scroll');
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
@@ -2087,7 +2101,7 @@ function render(){
 
  if(S.toast)toastSlot.innerHTML='<p class="toast">'+S.toast+'</p>';
  simulate.hidden=!(S.mode==='login'||S.mode==='add');simulate.textContent=S.mode==='add'?'Сымитировать добавление с телефона':'Сымитировать вход с телефона';
- syncAuth();if(S.focus) putFocus(S.focus);
+ syncTVRail();syncAuth();if(S.focus) putFocus(S.focus);
 }
 window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render();return;}if(S.mode==='profile'){if(S.focus?.startsWith('inline-')){closeLocalDetail(false,false);S.focus='p-tab-'+S.profileTab;}if(!profile328Enabled()&&['device-code','device-list'].includes(S.focus))S.focus='p-tab-devices';
  if((replaceProfileNav()&&nkeys.includes(S.focus))||(!replaceProfileNav()&&S.focus==='profile-parent-back'))S.focus='p-tab-'+S.profileTab;
