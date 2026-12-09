@@ -235,6 +235,8 @@
 .profile-section{padding:0 0 26px;margin:0;min-width:0}
 .profile-section+.profile-section{border-top:1px solid #ffffff14;padding-top:24px}
 .profile-section:last-child{min-height:100%}
+/* The refactored profile ends at the last action, not an empty viewport. */
+.profile-328 .profile-section:last-child{min-height:0}
 .profile-section h2{margin-bottom:20px}
 .profile-section .profile-item{min-height:64px}
 .profile-static{cursor:default}
@@ -1043,6 +1045,12 @@ function changeProfileTab(key){
   if(el.id==='profile-tab-'+key)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current');
  }
 }
+function sectionAtProfileScroll(pane,offset){
+ const sections=[...pane.querySelectorAll('.profile-section')];
+ const end=pane.scrollHeight-pane.clientHeight;
+ if(pane.closest('.profile-328')&&end>3&&pane.scrollTop>=end-3)return sections.at(-1);
+ return sections.filter(s=>s.offsetTop<=pane.scrollTop+offset).at(-1)??sections[0];
+}
 function initProfileScroll(node){
  const pane=node.querySelector('.profile-pane');
  if(!pane)return;
@@ -1056,8 +1064,7 @@ function initProfileScroll(node){
   const focusGroup=focused?.closest('[data-profile-pane]');
   if(focusGroup){changeProfileTab(focusGroup.dataset.profilePane);return;}
   if(focused?.classList.contains('profile-tab'))return;
-  const sections=[...pane.querySelectorAll('.profile-section')];
-  const selected=sections.filter(s=>s.offsetTop<=pane.scrollTop+40).at(-1)??sections[0];
+  const selected=sectionAtProfileScroll(pane,40);
   if(selected&&pane===activeProfilePane())changeProfileTab(selected.dataset.profilePane);
  },{passive:true});
 }
@@ -1469,8 +1476,7 @@ function initWebProfile(){
  pane.scrollTop=W.profileScroll||0;reflectProfileScrollEdges(pane);
  pane.addEventListener('scroll',()=>{
   W.profileScroll=pane.scrollTop;reflectProfileScrollEdges(pane);
-  const sections=[...pane.querySelectorAll('.profile-section')];
-  const selected=sections.filter(s=>s.offsetTop<=pane.scrollTop+34).at(-1)??sections[0];
+  const selected=sectionAtProfileScroll(pane,34);
   if(selected)updateWebProfileSection(selected.dataset.profilePane);
  },{passive:true});
 }
