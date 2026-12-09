@@ -545,6 +545,28 @@
 .local-drawer h2{font-size:24px}
 .local-account-actions .profile-item::after{inset:1px!important}
 
+[data-ui-version=nebula] .tv .rail .identity:not([data-focus]):not([aria-current=page]){background:transparent}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail-group>.profile-items,
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-account-card{background:var(--profile328-group,#141414);border-radius:16px}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail-group>.profile-items{padding:4px 12px;gap:0}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail-group>.profile-items>.local-static{min-height:58px;height:auto;padding:8px 1px}
+.local-static>.profile328-row-icon .avatar{width:26px;height:26px}
+.local-detail-group .profile328-row-copy b,.local-detail-group .profile328-row-copy small{overflow-wrap:anywhere}
+.local-detail-group>h3{margin:0 12px 8px;color:#a3a3a3;font-size:15px;line-height:20px}
+.local-detail .local-account-card>div{border-color:var(--profile328-divider,#242424)}
+.local-detail .local-account-card>div:last-child{border-bottom:0}
+.local-detail.local-detail-leaving{pointer-events:none;z-index:4;background:#000;animation:local-detail-out 215ms cubic-bezier(.4,0,.7,1) both}
+@keyframes local-detail-out{to{opacity:0;transform:translateX(10px)}}
+.profile-view:has(.has-local-drawer-exit){position:relative}
+.tv .profile-view:has(.has-local-drawer-exit){position:absolute;inset:0}
+.profile-reader.has-local-drawer-exit:not(.has-local-detail){position:static}
+.profile-reader.has-local-drawer-exit:not(.has-local-drawer).has-local-detail>.local-drawer.local-detail-leaving{display:none}
+.local-detail.local-drawer.local-detail-leaving{z-index:7;background:linear-gradient(90deg,#000 70%,#000d 91%,#0000);animation:local-drawer-out 245ms cubic-bezier(.4,0,.65,1) both}
+@keyframes local-drawer-out{to{opacity:0;transform:translateX(-22px)}}
+.local-drawer-scrim.local-detail-leaving{pointer-events:none;animation:local-scrim-out 245ms ease both}
+@keyframes local-scrim-out{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.local-detail.local-detail-leaving,.local-detail.local-drawer.local-detail-leaving,.local-drawer-scrim.local-detail-leaving{animation:none}}
+
 .profile-reader{position:relative;min-width:0;min-height:0}
 .profile-reader>.profile-pane{height:100%}
 .profile-on-web .profile-pane{scrollbar-width:none;scroll-padding-block:24px 36px}
@@ -1161,7 +1183,7 @@ function localDetailContent(page,isWeb,action){
  const viewer=isWeb?W.user:S.profile,state=isWeb?W:S;
  const row=(id,label,meta='',icon='')=>profile328Row([id,label,meta,icon||'right'],action);
  const group=(title,rows)=>'<section class="local-detail-group">'+(title?'<h3>'+title+'</h3>':'')+'<div class="profile-items">'+rows+'</div></section>';
- const line=(label,meta='',art='')=>'<div class="profile-item local-static">'+art+'<span><b>'+label+'</b>'+(meta?'<small>'+meta+'</small>':'')+'</span></div>';
+ const line=(label,meta='',art='')=>'<div class="profile-item profile328-row local-static">'+(art?'<span class="profile328-row-icon">'+art+'</span>':'')+'<span class="profile328-row-copy"><b>'+label+'</b>'+(meta?'<small>'+meta+'</small>':'')+'</span></div>';
  const forward=(id,label)=>action(id,label,'local-button');
  const p=body=>'<p class="local-description">'+body+'</p>';
  const form=(label,cta,kind='text')=>'<form class="local-form" data-inline-form="'+page+'"><label>'+label+'<input autocomplete="off" maxlength="'+(kind==='tel'?18:32)+'" inputmode="'+(kind==='tel'?'tel':kind==='numeric'?'numeric':'text')+'" placeholder="'+(kind==='tel'?'+7 (___) ___-__-__':kind==='numeric'?'000 000':label)+'" required></label>'+
@@ -1213,7 +1235,20 @@ function detailMount(isWeb){
  return root?.querySelector('.profile-reader');
 }
 function detailList(mount){return mount?.querySelector(':scope > .profile-pane');}
-function detailCard(isWeb){return detailMount(isWeb)?.querySelector(':scope > .local-detail');}
+function detailCard(isWeb){return detailMount(isWeb)?.querySelector(':scope > .local-detail:not(.local-detail-leaving)');}
+function retireLocalDetail(node,animate){
+ if(!node)return;
+ if(!animate||reducedMotion()){node.remove();return;}
+ node.inert=true;node.setAttribute('aria-hidden','true');
+ for(const el of [node,...node.querySelectorAll('[data-key],[data-web-action],[data-focus],[id]')])
+  for(const name of ['data-key','data-web-action','data-focus','id'])el.removeAttribute(name);
+ node.classList.add('local-detail-leaving');
+ const mount=node.parentElement;
+ if(node.classList.contains('local-drawer'))mount.classList.add('has-local-drawer-exit');
+ const finish=()=>{node.remove();if(!mount.querySelector('.local-drawer.local-detail-leaving'))mount.classList.remove('has-local-drawer-exit');};
+ node.addEventListener('animationend',e=>{if(e.target===node)finish();},{once:true});
+ setTimeout(finish,290);
+}
 function focusDetail(isWeb,key){
  const d=detailCard(isWeb);if(!d)return;
  const attr=isWeb?'data-web-action':'data-key';
@@ -1240,7 +1275,7 @@ function showLocalDetail(isWeb,key,opener,{keep=false}={}){
  list.inert=true;mount.classList.add('has-local-detail');mount.classList.toggle('has-local-drawer',drawer);
  shell.querySelector('.profile-menu').inert=drawer;
  if(wasDrawer&&!drawer)mount.querySelector('.local-drawer-scrim')?.remove();
- if(drawer&&!wasDrawer){const scrim=document.createElement('div');scrim.className='local-drawer-scrim';scrim.setAttribute('aria-hidden','true');scrim.addEventListener('click',()=>closeLocalDetail(isWeb));mount.append(scrim);}
+ if(drawer&&!wasDrawer){mount.querySelector('.local-drawer-scrim.local-detail-leaving')?.remove();const scrim=document.createElement('div');scrim.className='local-drawer-scrim';scrim.setAttribute('aria-hidden','true');scrim.addEventListener('click',()=>closeLocalDetail(isWeb));mount.append(scrim);}
  const node=document.createElement('section');node.className='local-detail'+(drawer?' local-drawer':'')+(Object.hasOwn(inlineRows,page)?' profile-media':'');node.dataset.detail=page;
  node.tabIndex=-1;
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
@@ -1254,8 +1289,18 @@ function showLocalDetail(isWeb,key,opener,{keep=false}={}){
 function closeLocalDetail(isWeb,restore=true){
  const d=detailCard(isWeb);if(!d)return false;
  const state=isWeb?W:S,mount=d.parentElement,list=detailList(mount),prev=restore?state.inlineStack?.pop():null;
- d.remove();list.inert=false;mount.classList.remove('has-local-detail','has-local-drawer');
- mount.querySelector('.local-drawer-scrim')?.remove();mount.closest('.profile-view').querySelector('.profile-menu').inert=false;
+ mount.querySelectorAll('.local-detail.local-detail-leaving').forEach(old=>old.remove());
+ const exitingDrawer=d.classList.contains('local-drawer');
+ const returningToDrawer=prev?.page&&['share-profile','family-profile','invite-local'].includes(prev.page);
+ const animate=!exitingDrawer||(restore&&(!prev?.page||returningToDrawer));
+ if(prev?.page&&returningToDrawer){
+  // Keep the existing scrim for nested drawer navigation.
+  retireLocalDetail(d,animate);showLocalDetail(isWeb,prev.page,null,{keep:true});
+  detailCard(isWeb).scrollTop=prev.scroll;focusDetail(isWeb,prev.opener);return true;
+ }
+ retireLocalDetail(d,animate);list.inert=false;mount.classList.remove('has-local-detail','has-local-drawer');
+ retireLocalDetail(mount.querySelector('.local-drawer-scrim:not(.local-detail-leaving)'),animate&&exitingDrawer);
+ mount.closest('.profile-view').querySelector('.profile-menu').inert=false;
  if(!restore){state.inlineStack=[];return true;}
  if(!prev)return true;
  if(prev.page){
