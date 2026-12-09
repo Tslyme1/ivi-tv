@@ -1172,42 +1172,48 @@
  .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{min-height:18px;padding-block:1px;line-height:12px}
  .sub-detail-cover{flex-basis:clamp(90px,31%,150px)}
 }
-/* V2 internal pages retain the profile grid and use one common header. */
-[data-profile-pages=true] .profile-328 .profile-subpage{--page-content:620px;--page-gap:16px}
+/* V2 keeps the internal page shell, but uses the vertical composition of V1 drawers. */
+[data-profile-pages=true] .profile-328 .profile-subpage{--page-content:620px;--page-gap:16px;container-type:size}
 [data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head{display:flex;align-items:center;gap:12px;min-height:32px;margin:0 0 18px;padding:0;border:0}
 [data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head h2{margin:0;min-width:0;color:#fff;font-size:var(--profile-head-size,21px);line-height:var(--profile-head-line,26px);font-weight:var(--profile-head-weight,700);overflow-wrap:anywhere}
-[data-profile-pages=true] .profile-328 .profile-subpage .profile-page-head .local-back{position:static;inset:auto;transform:none;margin:0;width:30px;height:30px;flex:0 0 30px}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage .profile-page-head .local-back{
+ --v2-back-size:28px;position:static;inset:auto;transform:none;margin:0;padding:0;
+ width:var(--v2-back-size);height:var(--v2-back-size);min-width:var(--v2-back-size);min-height:var(--v2-back-size);
+ max-width:var(--v2-back-size);max-height:var(--v2-back-size);flex:0 0 var(--v2-back-size);
+ display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:50%;background:none;color:#a6a6a6;box-shadow:none
+}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage .profile-page-head .local-back:is([data-focus],:focus){
+ background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none
+}
 [data-profile-pages=true] .profile-328 .profile-subpage .local-detail-body{width:min(100%,var(--page-content));min-width:0;margin:0;gap:var(--page-gap)}
 [data-profile-pages=true] .profile-328 .profile-subpage .local-detail-body>*{min-width:0}
 [data-profile-pages=true] .profile-328 .profile-subpage:is(.profile-media,[data-detail=settings-alerts],[data-detail=help-signin]){--page-content:100%}
+[data-profile-pages=true] .profile-328 .profile-subpage:is(.share,.family,.profile-chooser,.profile-pairing,.gift-pairing,[data-detail=device-disconnect],[data-detail=invite-local],[data-detail=manual-local],[data-detail=account-pin]){--page-content:320px;--page-gap:12px}
 .profile-subpage :is(.family-scroll,.chooser){max-height:none;overflow:visible;mask-image:none}
 .profile-subpage :is(.local-detail-group,.family-list,.chooser,.device-list-layout){min-width:0}
-.profile-subpage .local-description,.profile-subpage .device-list-sub,.profile-subpage .pairing-sub,.profile-subpage.profile-chooser .sub,.profile-subpage.share .sub{max-width:48ch;color:#b0aeb3;font-size:14px;line-height:20px;font-weight:400;text-align:start;margin:0}
-.profile-subpage .profile-qr-layout,.profile-subpage .profile-device-page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:16px 24px}
-.profile-subpage .profile-qr-copy,.profile-subpage .profile-device-copy{min-width:0;display:grid;align-content:start;gap:12px;text-align:start}
-.profile-subpage .profile-qr-layout>.qr{display:grid;place-items:center;justify-self:start;margin:0;width:min(180px,100%);height:auto;aspect-ratio:1;position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(135deg,#ffffff42,#ffffff21 35%,#ffffff21 65%,#ffffff42)}
-.profile-subpage .profile-qr-layout>.qr>img,.profile-subpage .profile-qr-layout>.qr>svg{display:block;width:calc(100% - 24px);max-width:100%;height:auto;position:static;transform:none}
-.profile-subpage .profile-qr-copy :is(.share-family,.local-button,.remote-action){position:static;width:100%;margin:0;min-height:40px;height:auto;white-space:normal;text-align:center;padding:8px 12px;border-radius:12px}
-.profile-subpage .profile-qr-copy .share-family{background:#141414;justify-content:center;align-items:center}
-.profile-subpage .profile-qr-copy .share-family:is([data-focus],:focus-visible){background:#262626;box-shadow:inset 0 0 0 2px #fff;outline:none}
-.profile-subpage .profile-qr-copy :is(.digits,.code-help,.local-code,.kid-edit-copy){text-align:start;margin:0;line-height:1.35}
-.profile-subpage .profile-qr-copy :is(.digits,.local-code){font-size:26px;letter-spacing:2px}
-.profile-subpage .profile-qr-copy :is(.code-help,.kid-edit-copy){color:#a5a1b2}
+.profile-subpage .local-description,.profile-subpage .device-list-sub,.profile-subpage .pairing-sub,.profile-subpage.profile-chooser .sub,.profile-subpage.share .sub{color:#b0aeb3;font-size:13px;line-height:18px;font-weight:400;text-align:start;margin:0}
+.profile-subpage.share .pair,.profile-subpage:is(.profile-pairing,.gift-pairing) .pairing-sheet{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;margin:0;width:100%;height:auto}
+.profile-subpage:is(.share,.profile-pairing,.gift-pairing) .pair>:is(.qr,.share-family,.remote-action){width:min(215px,100%);min-width:0}
+.profile-subpage .local-detail-body .pair>.qr{width:min(100%,clamp(144px,calc(100cqh - 322px),215px));height:auto;aspect-ratio:1}
+.profile-subpage .pair .branded-qr{display:block;width:100%;height:auto}
+.profile-subpage .pair .remote-action{position:static;min-height:40px;height:auto;white-space:normal;text-align:center;margin:0}
+.profile-subpage .share-family:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff}
 .profile-subpage .local-form{width:min(100%,400px)}
 .profile-subpage .local-form output:empty{display:none}
-.profile-subpage :is(.family-list,.chooser){display:grid;gap:4px;padding:6px;border-radius:16px;margin:8px 0 0;background:#141414}
-.profile-subpage :is(.family-list,.chooser) .person{min-width:0;min-height:48px;display:grid;grid-template-columns:40px minmax(0,1fr) 16px;column-gap:12px;padding:6px 10px;text-align:start}
-.profile-subpage :is(.family-list,.chooser) .person .avatar{width:40px;height:40px}
-.profile-subpage :is(.family-list,.chooser) .person :is(.pname,.pmeta){display:block;font-size:14px;line-height:18px}
-.profile-subpage :is(.family-list,.chooser) .person .pmeta{font-size:12px}
+.profile-subpage :is(.family-list,.chooser){display:grid;gap:6px;margin:8px 0 0;padding:0}
+.profile-subpage :is(.family-list,.family-action,.chooser) .person{min-width:0;width:100%;min-height:54px;display:grid;grid-template-columns:44px minmax(0,1fr) 16px;column-gap:12px;padding:6px 8px;text-align:start;border-radius:14px}
+.profile-subpage :is(.family-list,.family-action,.chooser) .person .avatar{width:44px;height:44px}
+.profile-subpage :is(.family-list,.family-action,.chooser) .person :is(.pname,.pmeta){display:block;font-size:14px;line-height:18px}
+.profile-subpage :is(.family-list,.family-action,.chooser) .person .pmeta{font-size:12px}
+.profile-subpage :is(.family-list,.family-action,.chooser) .person:is([data-focus],:focus-visible){background:#292929;outline:0;box-shadow:inset 0 0 0 2px #fff}
 .profile-subpage .family-scroll{margin:0;padding:0}
 .profile-subpage .family-head{margin:0;padding:0;border:0}
 .profile-subpage .family-head.children-head{margin-top:20px}
 .profile-subpage .family-action{margin-top:8px}
-.profile-subpage .family-action .person{width:100%;margin:0;background:#141414}
 .profile-subpage .kids-list-footer{display:flex}
-.profile-subpage .kids-list-footer .local-button{margin:0;max-width:100%}
-.profile-subpage .profile-device-page .device-confirm-art{order:1;min-height:144px;padding:0;display:grid;place-items:center}
+.profile-subpage .kids-list-footer .local-button{margin:0;max-width:100%;width:100%}
+.profile-subpage .profile-device-page{display:flex;flex-direction:column;gap:12px;min-height:270px}
+.profile-subpage .profile-device-page .device-confirm-art{min-height:144px;padding:8px 0;display:grid;place-items:center}
 .profile-subpage .device-confirm-actions .local-button{margin:0;width:100%;justify-content:center}
 .profile-subpage :is(.remote-action,.device-confirm-actions .local-button):is([data-focus],:focus-visible){background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none}
 </style><link rel="stylesheet" href="./nebula-ui.css"><style>
@@ -3066,26 +3072,6 @@ function focusDetail(isWeb,key){
 }
 const childDrawerPages=new Set(['children-profile','child-profile-local','child-remove-local','child-local']);
 const isLocalDrawerPage=page=>!profilePages()&&(childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page));
-function composeProfilePage(node,page){
- const body=node.querySelector('.local-detail-body');
- if(page==='device-disconnect'){
-  const layout=body.querySelector('.profile-device-page'), art=layout?.querySelector('.device-confirm-art');
-  if(art){const copy=document.createElement('div');copy.className='profile-device-copy';for(const el of [...layout.children])if(el!==art)copy.append(el);layout.prepend(copy);}
-  return;
- }
- if(!['share-profile','add-account','quick-gift','child-profile-local','device-code','device-connect'].includes(page))return;
- const pair=body.querySelector(':scope > .pair');
- const qr=pair?.querySelector(':scope > .qr')||body.querySelector(':scope > .qr');
- if(!qr)return;
- const layout=document.createElement('div'),copy=document.createElement('div');
- layout.className='profile-qr-layout';copy.className='profile-qr-copy';
- for(const item of [...body.children]){
-  if(item===qr||item.matches('.kid-profile-card'))continue;
-  if(item===pair){for(const inner of [...pair.children])if(inner!==qr)copy.append(inner);}
-  else copy.append(item);
- }
- layout.append(copy,qr);pair?.remove();body.append(layout);
-}
 function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const mount=detailMount(isWeb);if(!mount)return;
  const state=isWeb?W:S,list=detailList(mount),page=detailKey(key),previous=detailCard(isWeb);
@@ -3121,7 +3107,6 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
   node.className+=' profile-subpage';
   node.innerHTML='<header class="profile-page-head">'+back+'<h2>'+title+'</h2></header>'+
    '<div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
-  composeProfilePage(node,page);
  }else node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+title+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
  mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):drawerBack?'inline-back':undefined);
 }
