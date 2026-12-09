@@ -1210,8 +1210,14 @@
 .profile-subpage .family-head{margin:0;padding:0;border:0}
 .profile-subpage .family-head.children-head{margin-top:20px}
 .profile-subpage .family-action{margin-top:8px}
-.profile-subpage .kids-list-footer{display:flex}
-.profile-subpage .kids-list-footer .local-button{margin:0;max-width:100%;width:100%}
+[data-profile-pages=true] .profile-328 .profile-subpage.kids-list{display:flex;flex-direction:column}
+[data-profile-pages=true] .profile-328 .profile-subpage.kids-list .profile-page-head{flex:none}
+[data-profile-pages=true] .profile-328 .profile-subpage.kids-list .local-detail-body{flex:1 0 auto}
+[data-profile-pages=true] .profile-328 .profile-subpage.kids-list .kids-list-footer{display:flex;justify-content:flex-start;align-items:center;margin-block-start:auto}
+[data-profile-pages=true] .profile-328 .profile-subpage.kids-list .kids-list-footer .local-button{flex:0 1 auto;width:fit-content;max-width:100%;margin:0}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.family :is(.family-list,.family-action) .person:is([data-focus],:focus-visible){background:transparent;outline:0;box-shadow:none}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.family :is(.family-list,.family-action) .person:is([data-focus],:focus-visible) .avatar{box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage[data-detail=family-profile]{inset-block-end:calc(-1 * var(--profile-scroll-inset-bottom));padding-block-end:24px}
 .profile-subpage .profile-device-page{display:flex;flex-direction:column;gap:12px;min-height:270px}
 .profile-subpage .profile-device-page .device-confirm-art{min-height:144px;padding:8px 0;display:grid;place-items:center}
 .profile-subpage .device-confirm-actions .local-button{margin:0;width:100%;justify-content:center}
