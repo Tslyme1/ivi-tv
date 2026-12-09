@@ -1531,6 +1531,7 @@ function initProfileScroll(node){
   if(pane!==activeProfilePane())return;
   S.profileScroll=pane.scrollTop;
   reflectProfileScrollEdges(pane);
+  if(pane.parentElement.classList.contains('has-local-detail'))return;
   const focused=pane.closest('.profile-328')?.querySelector('[data-focus]');
   const focusGroup=focused?.closest('[data-profile-pane]');
   if(focusGroup){changeProfileTab(focusGroup.dataset.profilePane);return;}
@@ -1605,13 +1606,15 @@ function moveProfile(k){
  const d=detailCard(false),focused=get(S.focus);
  if(d){
   if(left&&focused?.closest('.local-detail-head')&&!d.classList.contains('local-drawer')){putFocus('p-tab-'+S.profileTab);return;}
-  if(localDetailArrows(d,focused,k,node=>putFocus(node.dataset.key)))return;
+  if(d.contains(focused)&&localDetailArrows(d,focused,k,node=>putFocus(node.dataset.key)))return;
  }
  const tabs=[...(replaceProfileNav()?['profile-parent-back']:[]),'switch',...profileSections().map(x=>'p-tab-'+x[0])], items=[...activeProfilePane().querySelectorAll('[data-key]')];
  if(nkeys.includes(S.focus)){if(right)putFocus('p-tab-'+S.profileTab);else if(up||down)moveList(nkeys,up?-1:1);return;}
  if(tabs.includes(S.focus)){
    if(right){
-    const region=S.focus==='profile-parent-back'?S.profileTab:S.focus==='switch'?'account':S.focus.slice(6),sec=getProfileSection(region),first=sec?.querySelector('[data-key]');
+    const region=S.focus==='profile-parent-back'?S.profileTab:S.focus==='switch'?'account':S.focus.slice(6);
+    if(d){if(region===S.profileTab)focusDetail(false);return;}
+    const sec=getProfileSection(region),first=sec?.querySelector('[data-key]');
     const entry=profile328Enabled()&&S.focus.startsWith('p-tab-')?profileEntryRow(region):null;
     const remembered=S.profileRight[region];
     if(entry)putFocus(entry.dataset.key);else if(remembered&&sec?.contains(get(remembered)))putFocus(remembered);else if(first)putFocus(first.dataset.key);else jumpProfile(region);
@@ -1718,7 +1721,7 @@ function putFocus(key){
   return;
  }
  if(S.mode==='profile'&&!S.suppressProfileReveal){
-  if(el.classList.contains('profile-tab')&&detailCard(false)&&el.dataset.key!=='p-tab-'+S.profileTab)closeLocalDetail(false,false);
+  if(el.classList.contains('profile-tab')&&detailCard(false))return;
   const group=el.closest('.profile-section'), precise=!!el.closest('.profile-328');
   if(group){
    const section=group.dataset.profilePane;
@@ -1792,7 +1795,7 @@ function activate(key){
  if(S.mode==='loading'||!key)return;
  if(S.mode==='profile'&&profile328Enabled()){
   if(localDetailAction(key,false,get(key)))return;
-  if(inlineKey(key)){showLocalDetail(false,key,key);return;}
+  if(inlineKey(key)){const section=get(key)?.closest('[data-profile-pane]')?.dataset.profilePane;if(section)changeProfileTab(section);showLocalDetail(false,key,key);return;}
   if(key.startsWith('p-tab-')&&detailCard(false))closeLocalDetail(false,false);
  }
  if(key==='identity'){if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);else openIdentity();return;}
@@ -1820,7 +1823,7 @@ function activate(key){
  if(key==='children-profile'){screen('family','fam-kid-main');return;}
  if(key==='auth-continue'){authSubmit();return;}
  if(key.startsWith('key-')){authKey(key);return;}
- if(key.startsWith('p-tab-')){jumpProfile(key.slice(6));return;}
+ if(key.startsWith('p-tab-')){const region=key.slice(6);if(profile328Enabled())changeProfileTab(region);jumpProfile(region);return;}
  if(key==='sign-out-demo'){start('guest');return;}
  if(Object.hasOwn(profileInfoText,key)){S.profileInfo=key==='billing-history'?'receipts':key;screen('profile-info',key==='profile-exit'?'sign-out-demo':'back');return;}
  if(key==='switch'){screen('chooser','person-'+S.profile);return;}
@@ -2256,9 +2259,12 @@ web.addEventListener('keydown',e=>{
  }
  if(e.key==='Escape'&&d&&!W.menu&&!W.dialog){e.preventDefault();closeLocalDetail(true);return;}
  if(d&&profile?.contains(e.target)&&!e.target.matches('input')&&/^Arrow/.test(e.key)){
-  const tab=e.target.closest('.profile-tab');
-  if(tab&&(e.key==='ArrowUp'||e.key==='ArrowDown'))closeLocalDetail(true,false);
-  else if(localDetailArrows(d,e.target,e.key,node=>node.focus({preventScroll:!!node.closest('.family-scroll')}))){e.preventDefault();return;}
+  const tab=e.target.closest('.profile-tab'), current=profile.querySelector('.profile-tab[aria-current="location"]');
+  if(tab&&e.key==='ArrowRight'){e.preventDefault();if(tab===current)focusDetail(true);return;}
+  if(!tab&&e.key==='ArrowLeft'&&e.target.closest('.local-detail-head')&&!d.classList.contains('local-drawer')&&current){
+   e.preventDefault();current.focus({preventScroll:true});return;
+  }
+  if(!tab&&localDetailArrows(d,e.target,e.key,node=>node.focus({preventScroll:!!node.closest('.family-scroll')}))){e.preventDefault();return;}
  }
  if(profile&&e.key==='Tab')cancelWebProfileGlide(profile.querySelector('.profile-pane'));
 
@@ -2292,7 +2298,7 @@ web.addEventListener('keydown',e=>{
    const i=items.indexOf(e.target),next=i<0?null:items[i+(e.key==='ArrowUp'?-1:1)];
    if(i>=0)e.preventDefault();
    if(next){
-    if(tab){delete next.dataset.returnRow;next.focus();webAlignProfile(pane,webProfileRow(pane,next.dataset.webAction.slice(6)));}
+    if(tab){delete next.dataset.returnRow;next.focus({preventScroll:true});if(!d)webAlignProfile(pane,webProfileRow(pane,next.dataset.webAction.slice(6)));}
     else{next.focus({preventScroll:true});webAlignProfile(pane,next);}
    }
    if(i>=0)return;
