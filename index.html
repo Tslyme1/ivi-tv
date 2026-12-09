@@ -1016,6 +1016,31 @@
 }
 .sub-plan-group .profile328-row-copy b:has(.sub-plan-status){display:flex;align-items:baseline;flex-wrap:wrap;column-gap:4px}
 .sub-plan-group .profile328-row-copy .sub-plan-status{margin-left:0}
+/* Support uses the same profile surface as the other internal screens. */
+.support-layout{display:grid;gap:14px;min-width:0}
+.support-layout .local-description{margin:0;color:#a6a6a6;font-weight:400}
+.support-uid{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:13px;background:#171717;color:#c3c3c3;font-size:12px;line-height:16px}
+.support-uid b{color:#fff;font-size:14px;letter-spacing:.025em;white-space:nowrap}
+.support-columns{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);align-items:start;gap:14px}
+.support-chat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;min-width:0}
+.support-qr{display:block;width:clamp(72px,12cqw,136px);height:auto;flex:none;border-radius:12px;background:white}
+.support-chat-copy{display:grid;justify-items:start;gap:6px;min-width:0}
+.support-chat-copy a,.support-chat-copy button,.support-address{color:white;background:transparent;text-decoration:none;text-align:left;overflow-wrap:anywhere;padding:0;border-radius:5px;font-size:clamp(16px,2.4cqw,28px);line-height:1.15;font-weight:700}
+.support-chat-copy :is(a,button):is([data-focus],:focus-visible),.support-address:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:none}
+.support-links{display:grid;gap:7px;min-width:0}
+.support-auth{display:grid;gap:2px;padding:0 2px 3px;font-size:12px;line-height:15px}
+.support-auth small{color:#aaa;font-size:11px}
+.local-detail .support-link{width:100%;margin:0;min-height:37px;justify-content:flex-start;display:flex;align-items:center;gap:8px;text-align:left;text-decoration:none}
+.support-link .icon{width:16px;height:16px;flex:none}
+.support-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+.support-tools span{display:block;margin:6px 0 0;color:#aaa;font-size:11px;line-height:14px}
+.support-note{margin:0;padding:12px 14px;border-radius:12px;background:#171717;color:#b9b9b9;font-size:12px;line-height:17px}
+.support-layout output{color:#a6a6a6;font-size:12px}
+.support-layout output:empty{display:none}
+.support-single{display:grid;gap:14px;align-content:start}
+.support-phone{display:grid;gap:7px;justify-items:start;border-radius:14px;background:#171717;padding:16px}
+@container(max-width:770px){.web-preview .support-columns{grid-template-columns:minmax(0,1fr)}}
+@container(max-width:480px){.web-preview .support-tools{grid-template-columns:1fr}}
 /* Ivi TV inbox: cover, message and primary action in one focusable card. */
 .notice-inbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:3px}
 .notice-card{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);align-items:stretch;gap:8px;min-width:0;min-height:130px;padding:8px;border-radius:17px;background:#171717;color:#fff;text-align:left;overflow:visible}
@@ -2382,7 +2407,7 @@ const localDetailNames={
  'switch':'Кто смотрит Иви?','add-account':'Добавить аккаунт','share-profile':'Поделиться подпиской','family-profile':'Моя семья',
  'children-profile':'Детские аккаунты','device-list':'Мои устройства','device-code':'Вход по коду','device-connect':'Подключить устройство',
  'profile-account':'Мой аккаунт','promo-code':'Активация промокода','profile-balance':'Личный счёт','payment-methods':'Способы оплаты',
- 'receipts':'Чеки','profile-settings':'Настройки','settings-alerts':'Уведомления','help-signin':'Поддержка','profile-about':'О сервисе',
+ 'receipts':'Чеки','profile-settings':'Настройки','settings-alerts':'Уведомления','help-signin':'Служба поддержки','support-email':'Написать на почту','support-phone':'Позвонить Иви','support-tech':'Техническая информация','profile-about':'О сервисе',
  'quick-gift':'Подари год Иви','profile-exit':'Выйти из аккаунта?','saved':'Избранное','history':'История просмотров','purchases':'Покупки',
  'invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
 };
@@ -2538,6 +2563,36 @@ function notificationInbox(action){
   return cta?action('inline-notice-'+id,content,'notice-card'):'<article class="notice-card">'+content+'</article>';
  }).join('')+'<p class="notice-inbox-status" role="status"></p></div>';
 }
+const iviSupport={
+ chatURL:'https://ivi.ru/chat',faqURL:'https://ask.ivi.ru/',email:'support@ivi.ru',phone:'+7 383 207-96-71',tel:'tel:+73832079671'
+};
+const supportQRData={"chat": {"size": 33, "path": "M4 4h7v1h-7zM12 4h1v1h-1zM16 4h5v1h-5zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h4v1h-4zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h3v1h-3zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM17 7h2v1h-2zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM17 8h1v1h-1zM19 8h2v1h-2zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h4v1h-4zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h5v1h-5zM21 12h5v1h-5zM28 12h1v1h-1zM6 13h3v1h-3zM12 13h1v1h-1zM15 13h1v1h-1zM18 13h4v1h-4zM24 13h2v1h-2zM27 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM16 14h4v1h-4zM23 14h1v1h-1zM25 14h2v1h-2zM4 15h2v1h-2zM9 15h1v1h-1zM14 15h1v1h-1zM16 15h2v1h-2zM21 15h2v1h-2zM24 15h1v1h-1zM26 15h2v1h-2zM4 16h1v1h-1zM6 16h2v1h-2zM10 16h4v1h-4zM16 16h2v1h-2zM19 16h1v1h-1zM21 16h3v1h-3zM25 16h4v1h-4zM4 17h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM17 17h3v1h-3zM24 17h1v1h-1zM27 17h1v1h-1zM6 18h2v1h-2zM9 18h4v1h-4zM19 18h1v1h-1zM21 18h6v1h-6zM6 19h1v1h-1zM8 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM18 19h2v1h-2zM23 19h2v1h-2zM26 19h2v1h-2zM4 20h4v1h-4zM9 20h2v1h-2zM12 20h2v1h-2zM15 20h1v1h-1zM17 20h2v1h-2zM20 20h7v1h-7zM12 21h2v1h-2zM16 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM4 22h7v1h-7zM12 22h2v1h-2zM15 22h4v1h-4zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM15 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM24 23h3v1h-3zM28 23h1v1h-1zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h3v1h-3zM16 24h2v1h-2zM20 24h7v1h-7zM28 24h1v1h-1zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM13 25h2v1h-2zM17 25h2v1h-2zM20 25h1v1h-1zM22 25h2v1h-2zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM14 26h1v1h-1zM19 26h4v1h-4zM25 26h1v1h-1zM27 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM22 27h6v1h-6zM4 28h7v1h-7zM12 28h1v1h-1zM15 28h1v1h-1zM17 28h3v1h-3zM26 28h3v1h-3z", "target": "https://ivi.ru/chat"}, "mail": {"size": 33, "path": "M4 4h7v1h-7zM14 4h2v1h-2zM17 4h1v1h-1zM20 4h1v1h-1zM22 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h2v1h-2zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h3v1h-3zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h4v1h-4zM19 7h2v1h-2zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h3v1h-3zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM17 9h4v1h-4zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h7v1h-7zM12 11h2v1h-2zM15 11h2v1h-2zM19 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h2v1h-2zM17 12h2v1h-2zM22 12h5v1h-5zM4 13h2v1h-2zM7 13h1v1h-1zM11 13h2v1h-2zM15 13h1v1h-1zM18 13h1v1h-1zM20 13h2v1h-2zM23 13h1v1h-1zM25 13h2v1h-2zM4 14h2v1h-2zM7 14h1v1h-1zM10 14h6v1h-6zM17 14h1v1h-1zM19 14h1v1h-1zM22 14h2v1h-2zM27 14h2v1h-2zM4 15h2v1h-2zM7 15h3v1h-3zM11 15h3v1h-3zM15 15h2v1h-2zM19 15h1v1h-1zM22 15h2v1h-2zM27 15h2v1h-2zM5 16h1v1h-1zM9 16h2v1h-2zM15 16h5v1h-5zM21 16h6v1h-6zM28 16h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM11 17h1v1h-1zM13 17h2v1h-2zM18 17h4v1h-4zM23 17h1v1h-1zM26 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h4v1h-4zM15 18h2v1h-2zM18 18h2v1h-2zM22 18h4v1h-4zM27 18h2v1h-2zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h2v1h-2zM18 19h3v1h-3zM22 19h1v1h-1zM27 19h2v1h-2zM4 20h1v1h-1zM6 20h2v1h-2zM10 20h1v1h-1zM15 20h1v1h-1zM19 20h6v1h-6zM26 20h2v1h-2zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h2v1h-2zM20 21h1v1h-1zM24 21h1v1h-1zM4 22h7v1h-7zM13 22h1v1h-1zM17 22h2v1h-2zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM4 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h2v1h-2zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h3v1h-3zM16 24h1v1h-1zM18 24h11v1h-11zM4 25h1v1h-1zM6 25h3v1h-3zM10 25h1v1h-1zM12 25h3v1h-3zM19 25h6v1h-6zM26 25h3v1h-3zM4 26h1v1h-1zM6 26h3v1h-3zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h3v1h-3zM19 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h2v1h-2zM18 27h1v1h-1zM20 27h2v1h-2zM24 27h2v1h-2zM28 27h1v1h-1zM4 28h7v1h-7zM12 28h1v1h-1zM14 28h2v1h-2zM21 28h1v1h-1zM24 28h1v1h-1zM26 28h3v1h-3z", "target": "mailto:support@ivi.ru"}};
+const supportQR=(tag,label)=>{const q=supportQRData[tag];return '<svg class="support-qr" role="img" aria-label="'+label+'" viewBox="0 0 '+q.size+' '+q.size+'" shape-rendering="crispEdges"><rect width="'+q.size+'" height="'+q.size+'" fill="#fff"/><path fill="#181722" d="'+q.path+'"/></svg>';};
+function supportMarkup(page,isWeb,action){
+ const {chatURL,faqURL,email,phone,tel}=iviSupport;
+ const row=(id,label,icon)=>action('inline-support-'+id,(icon?ic(icon):'')+'<span>'+label+'</span>','local-button support-link');
+ const href=(id,label,url,cl,target='')=>'<a class="'+cl+'" data-web-action="inline-support-'+id+'" href="'+url+'"'+(target?' target="_blank" rel="noopener noreferrer"':'')+'>'+label+'</a>';
+ const paragraph=t=>'<p class="local-description">'+t+'</p>';
+ if(page==='support-email')return '<div class="support-layout support-single"><div class="support-chat">'+supportQR('mail','QR-код для письма в поддержку Иви')+
+   '<div class="support-chat-copy">'+paragraph('Напиши нам на почту:')+
+   (isWeb?href('send-mail',email,'mailto:'+email,'support-address'): '<b class="support-address">'+email+'</b>')+
+   paragraph('Или отсканируй QR-код камерой телефона')+'</div></div><p class="support-note">К письму можно прикрепить скриншоты или видео. Так будет проще разобраться в проблеме.</p></div>';
+ if(page==='support-phone')return '<div class="support-layout support-single"><div class="support-phone">'+(isWeb?href('dial',phone,tel,'support-address'):'<b class="support-address">'+phone+'</b>')+
+  paragraph('Голосовой бот')+'</div></div>';
+ if(page==='support-tech')return '<div class="support-layout support-single"><div class="support-uid"><span>Платформа</span><b>'+(isWeb?'Веб':'Smart TV')+'</b></div>'+
+  '<div class="support-uid"><span>Среда</span><b>Демонстрационный прототип</b></div><div class="support-uid"><span>User ID</span><b>'+DEMO_UID+'</b></div></div>';
+ return '<div class="support-layout">'+paragraph('Иви всегда готов помочь. Операторы онлайн 24/7.')+
+  '<div class="support-uid"><span>Чтобы мы быстрее помогли, назови сотруднику Иви свой User ID</span><b>'+DEMO_UID+'</b></div>'+
+  '<div class="support-columns"><div class="support-chat">'+supportQR('chat','QR-код для чата с поддержкой Иви')+
+   '<div class="support-chat-copy">'+paragraph('Открой сайт на другом устройстве:')+
+   (isWeb?href('chat','ivi.ru/chat',chatURL,'support-address',true):action('inline-support-chat','ivi.ru/chat','support-address','aria-label="Открыть чат Иви"'))+
+   paragraph('Или отсканируй QR-код камерой телефона')+'</div></div>'+
+   '<div class="support-links"><div class="support-auth"><b>Способы авторизации</b><small>Номер скрыт в прототипе</small></div>'+row('email','Написать на почту')+row('phone','Позвонить Иви')+
+    (isWeb?href('faq',ic('help')+'<span>Ответы на вопросы · ask.ivi.ru</span>',faqURL,'local-button support-link',true):row('faq','Ответы на вопросы · ask.ivi.ru','help'))+'</div></div>'+
+   '<div class="support-tools"><div>'+row('cache','Очистить кэш')+'<span>Может помочь, если видео не воспроизводится.</span></div>'+
+   '<div>'+row('tech','Техническая информация','settings')+'</div></div><output role="status"></output></div>';
+}
+
 function localDetailContent(page,isWeb,action){
  const viewer=isWeb?W.user:S.profile,state=isWeb?W:S;
  const row=(id,label,meta='',icon='')=>profile328Row([id,label,meta,icon||'right'],action);
@@ -2601,7 +2656,7 @@ function localDetailContent(page,isWeb,action){
  if(page==='settings-language')return group('', ['Русский','Как в системе'].map((name,i)=>action('inline-language-'+i,'<span class="profile328-row-icon">'+ic('settings')+'</span><span class="profile328-row-copy"><b>'+name+'</b></span>'+((state.inlineSettings?.locale||'Русский')===name?'<small class="profile328-meta">Выбран</small>':''),'profile-item profile328-row','aria-pressed="'+((state.inlineSettings?.locale||'Русский')===name)+'"')).join(''));
 
  if(page==='settings-alerts')return notificationInbox(action);
- if(page==='help-signin')return p('Помощь со входом, подписками и оплатой.')+(isWeb?'<a class="local-button" href="https://ask.ivi.ru/" target="_blank" rel="noopener noreferrer">Открыть справку Иви ↗</a>':group('',line('Справка Иви','ask.ivi.ru',ic('help'))));
+ if(page==='help-signin'||page.startsWith('support-'))return supportMarkup(page,isWeb,action);
  if(page==='profile-about')return p('Иви — онлайн-кинотеатр с фильмами, сериалами и шоу.');
  if(page==='profile-exit')return p('Ты выйдешь только из прототипа.')+forward('inline-sign-out','Выйти');
  if(Object.hasOwn(inlineRows,page))return profileMediaGallery(page,isWeb,action);
@@ -2738,7 +2793,11 @@ function localDetailAction(key,isWeb,target){
  if(!key?.startsWith('inline-'))return false;
  const d=detailCard(isWeb);if(!d)return false;
  const state=isWeb?W:S,next=key.slice(7);
- if(next.startsWith('notice-')){
+ if(next==='support-chat'||next==='support-faq'){
+  if(!isWeb)window.open(next==='support-chat'?iviSupport.chatURL:iviSupport.faqURL,'_blank','noopener,noreferrer');
+ }else if(next==='support-cache'){
+  d.querySelector('output').textContent='В прототипе кэш устройства не меняется.';
+ }else if(next.startsWith('notice-')){
   const notice=next.slice(7);
   if(notice==='gift'||notice==='sharing')showLocalDetail(isWeb,notice==='gift'?'quick-gift':'share-profile',key);
   else if(notice==='yandex'||notice==='start')window.open(storefrontPlans[notice==='yandex'?5:2].catalog,'_blank','noopener,noreferrer');
@@ -2798,6 +2857,8 @@ function localDetailArrows(d,el,key,setFocus){
   const keys=[...pad.querySelectorAll(selector)],j=keys.indexOf(el),cols=Number(pad.style.getPropertyValue('--key-cols'));
   if(key==='ArrowLeft'||key==='ArrowRight'){next=keys[j+(key==='ArrowLeft'?-1:1)];}
   else next=keys[j+(key==='ArrowUp'?-cols:cols)]||items[items.indexOf(key==='ArrowUp'?keys[0]:keys.at(-1))+(key==='ArrowUp'?-1:1)];
+ }else if(el.closest('.support-layout')){
+  next=spatialNearest(items.filter(n=>n.closest('.support-layout')),el,key)||(key==='ArrowUp'?items[0]:null);
  }else if(el.matches('.notice-card')){
   next=spatialNearest(items.filter(n=>n.matches('.notice-card')),el,key)||(key==='ArrowUp'?items[0]:null);
  }else if(el.matches('.local-poster')){
