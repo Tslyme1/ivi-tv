@@ -1083,6 +1083,14 @@ function revealProfile(el){
  const pane=activeProfilePane();if(!pane||!pane.contains(el))return;
  const item=el.closest('.promo-year')||el;
  const {y,h}=profilePosition(item,pane),bottom=y+h,top=pane.scrollTop;
+ if(el.closest('.profile-328')){
+  // Like the TV shelves, move the list under the focused item.
+  // Stop at the real content edges rather than adding an empty scroll tail.
+  const max=Math.max(0,pane.scrollHeight-pane.clientHeight);
+  const target=Math.min(max,Math.max(0,y+(h-pane.clientHeight)/2));
+  pane.scrollTo({top:target,behavior:reducedMotion()?'instant':'smooth'});
+  return;
+ }
  const section=el.closest('.profile-section');
  const first=section?.querySelector('[data-key]')===el;
  if(first&&section.dataset.profilePane!==S.profileTab){jumpProfile(section.dataset.profilePane);return;}
@@ -1200,7 +1208,7 @@ function putFocus(key){
    const section=group.dataset.profilePane;
    S.profileRight[section]=key;
    const changed=section!==S.profileTab;
-   if(precise&&changed){changeProfileTab(section);if(group.querySelector('[data-key]')===el){jumpProfile(section);return;}}
+   if(precise&&changed)changeProfileTab(section);
   }else if(precise&&el.classList.contains('profile-tab')){
    changeProfileTab(key.slice(6));
    jumpProfile(key.slice(6));
