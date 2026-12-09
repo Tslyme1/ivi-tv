@@ -1144,7 +1144,7 @@
  width:min(215px,100%);
 }
 .share .pair > .qr{height:auto;aspect-ratio:1}
-.share .pair > .remote-action{position:static;min-height:40px;height:auto;padding:8px 10px;margin:0}
+.share .pair > .remote-action{position:static;min-height:40px;height:auto;padding:8px 10px;margin:0;font-size:14px;white-space:nowrap}
 .local-drawer.share .local-detail-head{flex-direction:column;align-items:flex-start;gap:0}
 .local-drawer.share .local-detail-head .back{margin-bottom:12px}
 /* On web the global header reduces the height available to the sheet. */
@@ -1156,7 +1156,8 @@
 .web-preview .local-drawer.share .pair > :is(.qr,.share-family,.remote-action){
  width:min(215px,100%,max(155px,calc(100cqh - 285px)));
 }
-.web-preview .local-drawer.share .remote-action{font-size:13px}
+.web-preview .local-drawer.share .remote-action{font-size:12px;padding-inline:5px;gap:4px}
+.web-preview .local-drawer.share .remote-action .icon{width:10px;height:10px;flex:none}
 [data-ui-version=nebula] :is(.sheet,.local-drawer) :is(.remote-action,.share-family,.back,.local-button):is([data-focus],:focus-visible):not([disabled],[aria-disabled=true]){
  background:var(--ivi-action-focus)!important;color:#fff;outline:0;box-shadow:none!important;
 }
