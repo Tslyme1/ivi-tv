@@ -1125,7 +1125,8 @@
 .sub-manage-btn:is([data-focus],:focus-visible),.sub-detail-cover:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff;background-color:#303030}
 .sub-manage-btn.sub-buy:is([data-focus],:focus-visible){background-color:#ff1655}
 .sub-manage-btn:focus-visible,.sub-detail-cover:focus-visible{scroll-margin-block:14px}
-.sub-expanded-page{grid-column:1/-1;padding:0 3px 22px;display:grid;gap:24px;min-width:0}
+.sub-expanded-page{grid-column:1/-1;min-width:0;min-height:var(--sub-first-row);display:grid;place-items:center;padding:24px;box-sizing:border-box}
+.sub-page-placeholder{margin:0;max-width:100%;outline:none!important;color:#646464;text-align:center;text-wrap:balance;font-size:clamp(20px,4cqw,42px);line-height:1.15;font-weight:750}
 .sub-detail-benefits h3,.sub-detail-shelf h3,.sub-detail-settings h3{margin:0 0 11px;font-size:20px;line-height:24px;font-weight:650}
 .sub-detail-benefits .profile-items,.sub-detail-settings .profile-items{padding:4px 10px;border-radius:14px;background:#141414}
 .sub-detail-benefits p{margin:0;padding:10px 6px;font-size:13px;line-height:18px;color:#c4c4c4}
@@ -2231,31 +2232,8 @@ function subRelatedShelves(action){
  }).join('');
  return '<section class="sub-related-shelf"><h3>Тут ещё много интересного</h3><div>'+cards+'</div></section>';
 }
-function subscriptionPageMarkup(isWeb,data){
- const action=isWeb?webButton:button,plan=currentStorefrontPlan(isWeb),titles=subscriptionGroup(isWeb);
- const main=((isWeb?W:S).subsPlan||0)===0;
- const shelves=main?paperGUPShelves:[[titles[0]?.channel?'Каналы в подписке':'Популярное в подписке',titles]];
- data.shelfTitles=shelves.flatMap(([,items])=>items);
- const btn=(id,label)=>action('sub-detail-'+id,label,'sub-manage-btn');
- const shelfHTML=shelves.map(([heading,items],si)=>{
-  const posters=items.map((t,i)=>{
-   const n=si===0?i:shelves[0][1].length+i;
-   const content=(t.hero?'<img alt="" src="'+t.hero+'">':storefrontLogo(plan))+(t.badge?'<span class="sub-cover-badge" aria-hidden="true">'+t.badge+'</span>':'');
-   const label='aria-label="'+escapeHtml(t.title+(t.badge?', '+t.badge:''))+'"';
-   return isWeb&&t.href?'<a class="sub-detail-cover" href="'+t.href+'" target="_blank" rel="noopener noreferrer" data-web-action="sub-detail-title-'+n+'" '+label+'>'+content+'</a>':action('sub-detail-title-'+n,content,'sub-detail-cover',label);
-  }).join('');
-  return '<section class="sub-detail-shelf'+(items[0]?.channel?' sub-shelf-channel':'')+'"><h3>'+heading+'</h3><div>'+posters+'</div><p class="sub-shelf-status" role="status"></p></section>';
- }).join('');
- const benefit=(icon,title,copy)=>'<div class="sub-benefit-item">'+ic(icon)+'<p><b>'+title+'</b>'+copy+'</p></div>';
- const benefits='<section class="sub-detail-benefits"><h3>Что входит в подписку</h3><div class="profile-items">'+
-  (main?benefit('screen','Тысячи фильмов и сериалов','Российская и мировая классика, турецкие сериалы, дорамы, мультфильмы и шоу')+
-    benefit('group','Бесплатный доступ для близких','Пригласи до четырёх человек: им будет доступен весь каталог'):benefit('screen',plan.name,plan.description))+'</div></section>';
- const recommend=main?'<section class="sub-detail-benefits"><h3>А что ещё есть?</h3>'+
-  action('sub-detail-related-1',storefrontLogo(storefrontPlans[1])+'<span><b>Amediateka</b><small>Премиальный зарубежный контент · '+storefrontDemoFees[1]+'</small></span>'+ic('right'),'sub-related-feature')+'</section>':'';
- const method=data.pay==='phone'?'На телефоне':'Сбер ··· 4790';
- const settings=main?'<section class="sub-detail-settings"><h3>Управление подпиской</h3><div class="profile-items">'+
-  btn('methods','<b>'+method+'</b><small>Способы оплаты</small>')+btn('history','История списаний')+btn('cancel','Выйти из подписки')+'</div></section>':'';
- return benefits+recommend+shelfHTML+(main?subRelatedShelves(action):'')+settings;
+function subscriptionPageMarkup(isWeb){
+ return '<h3 class="sub-page-placeholder" tabindex="-1" '+(isWeb?'data-web-action':'data-key')+'="sub-detail-placeholder">Здесь будет страница подписки</h3>';
 }
 function openSubscriptionPage(isWeb,row){
  const root=subPageScope(isWeb);if(!root||root.hasAttribute('data-sub-expanded'))return;
@@ -2270,8 +2248,8 @@ function openSubscriptionPage(isWeb,row){
  const data={period:'month',pay:'card',panel:'',row,offset};subPageData.set(root,data);
  list.inert=true;side.querySelector('.sub-detail-controls')?.remove();
  const controls=document.createElement('div');controls.className='sub-detail-controls';controls.innerHTML=subManageMarkup(isWeb,data);side.append(controls);
- const body=document.createElement('div');body.className='sub-expanded-page';body.innerHTML=subscriptionPageMarkup(isWeb,data);area.append(body);
- stage.closest('.sub-content').insertAdjacentHTML('beforeend','<div class="sub-edge-more" aria-hidden="true"><span>Что входит в подписку</span>'+ic('down')+'</div>');
+ const body=document.createElement('div');body.className='sub-expanded-page';body.innerHTML=subscriptionPageMarkup(isWeb);area.append(body);
+ stage.closest('.sub-content').insertAdjacentHTML('beforeend','<div class="sub-edge-more" aria-hidden="true">'+ic('down')+'</div>');
  root.setAttribute('data-sub-expanded','');reflectSubscription(isWeb,stage);
  animateSubMorph(root,before,true);animateSubHero(stage,offset,true);
  if(typeof ResizeObserver==='function'){
@@ -2290,7 +2268,7 @@ function switchSubscriptionDetail(isWeb,root,data,row,focus='',scroll=0){
  if(!row)return;
  previewSubscription(isWeb,row);data.row=row;
  const controls=root.querySelector('.sub-detail-controls'),body=root.querySelector('.sub-expanded-page');
- controls.innerHTML=subManageMarkup(isWeb,data);body.innerHTML=subscriptionPageMarkup(isWeb,data);
+ controls.innerHTML=subManageMarkup(isWeb,data);body.innerHTML=subscriptionPageMarkup(isWeb);
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent=currentStorefrontPlan(isWeb).name;
  area.scrollTop=scroll;
  if(!reducedMotion())for(const n of [controls,body])n.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out'});
@@ -2339,6 +2317,9 @@ function revealSubscriptionPage(el){
  }
  if(el.closest('.sub-content')){
   glideProfile(area,0,()=>area.isConnected&&area.closest('[data-sub-expanded]')!==null);return;
+ }
+ if(el.matches('.sub-page-placeholder')){
+  glideProfile(area,area.scrollHeight-area.clientHeight,()=>area.isConnected&&area.closest('[data-sub-expanded]')!==null);return;
  }
  const {y,h}=profilePosition(el,area);let target=area.scrollTop;
  if(y<target+9)target=y-9;else if(y+h>target+area.clientHeight-11)target=y+h-area.clientHeight+11;
