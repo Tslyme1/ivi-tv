@@ -899,10 +899,8 @@
 .sub-carousel{min-width:0;min-height:0}
 .sub-stage{position:relative;height:min(318px,59vh);overflow:hidden;border-radius:var(--sub-corner);background:#121212;isolation:isolate}
 .sub-slides{position:absolute;inset:0}
-.sub-slide{position:absolute;inset:0;display:flex;align-items:flex-end;text-decoration:none;text-align:left;overflow:hidden;isolation:isolate;padding:0;border-radius:var(--sub-corner);background:#191919;color:white;transform:translateX(0);transition:transform 480ms cubic-bezier(.22,.68,.26,1);z-index:1}
-.sub-slide[data-sub-position=previous]{transform:translateX(calc(-100% - var(--sub-gap)));pointer-events:none;z-index:0}
-.sub-slide[data-sub-position=next]{transform:translateX(calc(100% + var(--sub-gap)));pointer-events:none;z-index:0}
-.sub-stage[data-sub-motion=forward] .sub-slide[data-sub-position=next],.sub-stage[data-sub-motion=backward] .sub-slide[data-sub-position=previous]{transition:none}
+.sub-slide{position:absolute;inset:0;display:flex;align-items:flex-end;text-decoration:none;text-align:left;overflow:hidden;isolation:isolate;padding:0;border-radius:var(--sub-corner);background:#191919;color:white;z-index:1}
+.sub-slide[inert]{visibility:hidden;pointer-events:none}
 .sub-slide-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 31%;z-index:-2}
 .sub-slide::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#090909eb,#0909099e 36%,transparent 84%),linear-gradient(0deg,#090909a0,transparent 58%);z-index:-1}
 .sub-slide-copy{display:grid;gap:7px;max-width:84%;padding:20px 24px}
@@ -921,11 +919,16 @@
 .sub-stage .sub-slides{z-index:1}
 .sub-plan-ghost{position:absolute;inset:0;z-index:0;pointer-events:none}
 .sub-plan-ghost .sub-slide{box-shadow:none}
-.sub-plan-change{animation:sub-plan-in 365ms cubic-bezier(.22,.61,.36,1) both}
-@keyframes sub-plan-in{from{opacity:0}to{opacity:1}}
+.sub-stage[data-sub-blend=next] .sub-slides,.sub-stage[data-sub-blend=prev] .sub-slides{
+ -webkit-mask-image:linear-gradient(var(--sub-blend-direction),#000 34%,#0000 66%);
+ mask-image:linear-gradient(var(--sub-blend-direction),#000 34%,#0000 66%);
+ -webkit-mask-size:320% 100%;mask-size:320% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
+.sub-stage[data-sub-blend=next]{--sub-blend-direction:to left}
+.sub-stage[data-sub-blend=prev]{--sub-blend-direction:to right}
 .web-content:has(.sub-showcase){padding-top:22px;height:calc(100% - 72px * var(--home-u,1))}
 .web-preview .sub-showcase{padding:0}
-.web-preview .sub-columns{grid-template-columns:minmax(173px,28%) minmax(0,1fr);gap:clamp(12px,2.4cqw,35px)}
+.web-preview .sub-columns{grid-template-columns:minmax(210px,32%) minmax(0,1fr);gap:clamp(12px,2.4cqw,35px)}
 .web-preview .sub-stage{height:clamp(170px,min(36cqw,46vh),440px)}
 .web-preview .sub-slide-copy strong{font-size:clamp(23px,3.8cqw,55px)}
 .web-preview .sub-step{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#27272ccc;color:white;display:grid;place-items:center;padding:0}
@@ -944,7 +947,7 @@
  .web-preview .sub-content-head h3{font-size:17px;line-height:21px}
  .web-preview .sub-stage{border-radius:14px}
 }
-@media(prefers-reduced-motion:reduce){.sub-slide,.sub-indicators i,.sub-plan-row{transition:none!important}.sub-plan-change{animation:none}}
+@media(prefers-reduced-motion:reduce){.sub-slide,.sub-indicators i,.sub-plan-row{transition:none!important}}
 .sub-stage[data-single=true] .sub-step{display:none}
 .sub-carousel{display:flex;flex-direction:column;flex:1}
 .sub-stage{flex:1;min-height:0;max-height:318px;height:auto}
@@ -955,7 +958,7 @@
 .sub-plan-logo--bundle-start>img:last-child{background:#f5eef1}
 .sub-plan-logo--yandex .icon{width:20px;height:20px}
 /* Subscription storefront uses the same grouped cells as the profile. */
-.sub-columns{grid-template-columns:280px minmax(0,1fr);gap:27px}
+.sub-columns{grid-template-columns:320px minmax(0,1fr);gap:24px}
 .sub-plan-viewport{position:relative;min-width:0;min-height:0}
 .sub-plan-list{position:absolute;inset:0;display:block;padding:2px 3px 4px;margin:0 -3px}
 /* Fade the scroll surface itself so nothing leaks through below the gradient. */
@@ -1366,6 +1369,10 @@
  .web-preview .paper-promo-code>img{height:70px;width:min(73px,68%)}
  .web-preview .paper-library-title{line-height:18px}
 }
+/* Let the support list and its last focus ring use the full screen height. */
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail[data-detail=help-signin]:not(.local-drawer){
+ inset-block-end:calc(-1 * var(--profile-scroll-inset-bottom));padding-block-end:16px;
+}
 /* Make room for a 2px focus ring with a 3px offset without shifting the panel. */
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer){
  inset-inline-end:-6px;padding-inline-end:6px;
@@ -1542,7 +1549,7 @@
 .sub-showcase[data-sub-expanded] .sub-title-link{padding:0;min-height:22px;min-width:22px;background:none;color:#c5c5c5;border-radius:50%}
 .sub-showcase[data-sub-expanded] .sub-slide:is([data-focus],:focus-visible) .sub-slide-copy{box-shadow:inset 0 0 0 2px #fff}
 .sub-showcase[data-sub-expanded] .sub-slide:is([data-focus],:focus-visible) .sub-title-link,.sub-showcase[data-sub-expanded] .sub-title-link:hover{background:#ffffff18;box-shadow:none}
-.sub-showcase[data-sub-expanded] .sub-detail-controls{width:min(310px,calc(100% + 22px));padding-inline:20px 11px}
+.sub-showcase[data-sub-expanded] .sub-detail-controls{width:min(385px,calc(100% + 59px));padding-inline:20px 11px}
 .sub-manage-summary>.sub-plan-logo{width:36px;height:36px;margin-bottom:3px}
 .sub-manage-summary>.sub-plan-logo .icon{width:21px;height:21px}
 .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{width:100%}
@@ -1551,7 +1558,7 @@
 .sub-cta-flight{position:absolute;z-index:6;display:grid;place-items:center;overflow:hidden;padding:0;pointer-events:none;background:#ea003d;color:white}
 .sub-morph-copy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1px;text-align:center;padding:3px 6px;font-size:13px;font-weight:650;line-height:16px}
 .sub-morph-copy small{color:#ffffffae;font-size:11px;line-height:13px;font-weight:400}
-[data-sub-morph-hidden]{opacity:0!important}
+.sub-controls-leaving .sub-buy{visibility:hidden!important}
 @container(max-width:600px){
  .web-preview .sub-showcase[data-sub-expanded] .sub-slide-copy{right:9px;top:7px;gap:4px;padding:4px 6px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-title-art{max-height:29px}
@@ -1562,15 +1569,19 @@
 }
 /* Paper GUP: price first, billing terms second, and a distinct offer badge. */
 .sub-morph-overlay{position:absolute;inset:0;display:block;z-index:7;pointer-events:none}
+.sub-showcase[data-sub-morphing] :is(.sub-slide-cta,.sub-manage-top>.sub-buy){visibility:hidden!important}
+.sub-showcase{--sub-arrow-size:34px;--sub-arrow-bottom:15px;--sub-actions-gap:8px;--sub-buy-height:48px}
+.sub-showcase .sub-arrow-page{width:var(--sub-arrow-size);height:var(--sub-arrow-size)}
+.sub-showcase .sub-expanded-pages{bottom:var(--sub-arrow-bottom)}
 .sub-logo-flight{position:absolute;display:flex;align-items:flex-end;pointer-events:none}
 .sub-logo-flight strong{display:flex;max-width:100%;max-height:100%}
 .sub-logo-flight img{width:100%;height:auto;max-height:100%;object-fit:contain;object-position:left bottom}
-.sub-showcase[data-sub-expanded] .sub-detail-controls{height:var(--sub-stage-edge);inset-block-end:auto;padding-block-end:10px}
-.sub-showcase[data-sub-expanded] .sub-manage-top{margin-bottom:0}
-.sub-manage-top>.sub-buy{min-height:48px}
-.sub-manage-top>.sub-secondary{min-height:22px}
-.sub-manage-top[data-without-alternate]::after{content:'';height:22px}
-.sub-showcase:not([data-sub-expanded]) .sub-slide-copy{padding-bottom:40px}
+.sub-showcase[data-sub-expanded] .sub-detail-controls{height:var(--sub-stage-edge);inset-block-end:auto;padding-block:2px var(--sub-arrow-bottom)}
+.sub-showcase[data-sub-expanded] .sub-manage-top{margin-bottom:0;gap:var(--sub-actions-gap)}
+.sub-manage-top>.sub-buy{height:var(--sub-buy-height);min-height:var(--sub-buy-height);border-radius:16px}
+.sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{height:var(--sub-arrow-size);min-height:var(--sub-arrow-size);padding-block:0}
+.sub-manage-top[data-without-alternate]::after{content:'';height:var(--sub-arrow-size)}
+.sub-showcase:not([data-sub-expanded]) .sub-slide-copy{padding-bottom:calc(var(--sub-arrow-bottom) + var(--sub-arrow-size) + var(--sub-actions-gap))}
 .sub-period-row .sub-manage-btn{
  min-height:86px;padding:8px;align-content:start;justify-items:start;text-align:left;border-radius:12px;gap:3px;
 }
@@ -1600,8 +1611,10 @@
 .sub-related-stack img:nth-child(3){transform:translateY(-2%)}
 .sub-related-card:is([data-focus],:focus-visible),.sub-related-feature:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff;background:#272727}
 @container(max-width:600px){
- .web-preview .sub-showcase:not([data-sub-expanded]) .sub-slide-copy{padding-bottom:15px}
- .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{padding-block-end:1px}
+ .web-preview .sub-showcase{--sub-arrow-size:25px;--sub-arrow-bottom:8px;--sub-actions-gap:3px;--sub-buy-height:31px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{padding-block-end:var(--sub-arrow-bottom)}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-buy{height:var(--sub-buy-height);min-height:var(--sub-buy-height);border-radius:10px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-top>.sub-secondary{height:var(--sub-arrow-size);min-height:var(--sub-arrow-size)}
  .web-preview .sub-period-row .sub-manage-btn{min-height:29px;padding:2px;gap:1px;text-align:left;justify-items:start}
  .web-preview .sub-rate-top,.web-preview .sub-rate-top b{font-size:10px;line-height:12px}
  .web-preview .sub-rate-top em,.web-preview .sub-rate-badge{display:none}
@@ -2012,7 +2025,7 @@ function subscriptionShowcase(isWeb){
  return '<div class="sub-showcase"><header class="sub-showcase-head">'+back+'<h'+(isWeb?1:2)+'>Все подписки</h'+(isWeb?1:2)+'></header>'+
   '<div class="sub-columns"><div class="sub-plan-viewport" data-more><nav class="sub-plan-list" aria-label="Список подписок" aria-describedby="sub-demo-rates-'+(isWeb?'web':'tv')+'"><span id="sub-demo-rates-'+(isWeb?'web':'tv')+'" class="sr">Тарифы в прототипе приведены для примера.</span><section class="sub-plan-group"><h3>Активные</h3><div class="profile-items">'+row(storefrontPlans[0],0)+'</div></section>'+
   '<section class="sub-plan-group"><h3>Доступные</h3><div class="profile-items">'+listed+'</div></section></nav></div>'+
-  '<section class="sub-content" aria-label="Подписка: '+currentStorefrontPlan(isWeb).name+'"><div class="sub-carousel"><div class="sub-stage" data-sub-motion="forward" data-single="'+(subscriptionGroup(isWeb).length===1)+'"><div class="sub-slides">'+subscriptionSlides(isWeb)+'</div>'+controls+'</div>'+
+  '<section class="sub-content" aria-label="Подписка: '+currentStorefrontPlan(isWeb).name+'"><div class="sub-carousel"><div class="sub-stage" data-single="'+(subscriptionGroup(isWeb).length===1)+'"><div class="sub-slides">'+subscriptionSlides(isWeb)+'</div>'+controls+'</div>'+
   '<div class="sub-indicators" aria-hidden="true">'+storefrontIndicators(isWeb)+'</div>'+
   '<span class="sr sub-announcement" aria-live="polite"></span></div></section></div></div>';
 }
@@ -2042,30 +2055,32 @@ function previewSubscription(isWeb,card){
  swapSubscriptionPreview(root,isWeb);
  reflectSubscription(isWeb,root);
 }
+const carouselBlendTime=760;
+const carouselBlends=new WeakMap();
+function blendSubscriptionStage(root,update,delta=1){
+ const slides=root.querySelector('.sub-slides'),old=carouselBlends.get(root);
+ const progress=old?.motion.effect.getComputedTiming().progress??1;
+ const visual=old&&progress<.55?old.ghost.firstElementChild:slides.querySelector('.sub-slide[data-sub-position=current]');
+ const art=!reducedMotion()&&visual?.cloneNode(true);
+ old?.finish();
+ update(slides);
+ if(!art)return;
+ const ghost=document.createElement('div');ghost.className='sub-plan-ghost';
+ ghost.inert=true;ghost.setAttribute('aria-hidden','true');
+ for(const name of ['data-sub-position','data-focus','data-key','aria-label','href','tabindex','inert'])art.removeAttribute(name);
+ ghost.append(art);root.insertBefore(ghost,slides);
+ root.dataset.subBlend=delta<0?'prev':'next';
+ const start=delta<0?'100% 0':'0% 0',end=delta<0?'0% 0':'100% 0';
+ const motion=slides.animate([{maskPosition:start,webkitMaskPosition:start},{maskPosition:end,webkitMaskPosition:end}],
+  {duration:carouselBlendTime,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'});
+ const finish=()=>{
+  if(carouselBlends.get(root)?.motion!==motion)return;
+  carouselBlends.delete(root);delete root.dataset.subBlend;ghost.remove();motion.cancel();
+ };
+ carouselBlends.set(root,{ghost,motion,finish});motion.finished.then(finish,finish);
+}
 function swapSubscriptionPreview(root,isWeb){
- const slides=root.querySelector('.sub-slides'),old=root.querySelector('.sub-plan-ghost');
- const motion=!reducedMotion();
- let ghost=old;
- if(motion&&(!old||Number(getComputedStyle(slides).opacity)>=.52)){
-  const current=slides.querySelector('.sub-slide[data-sub-position=current]');
-  if(current){
-   ghost=document.createElement('div');ghost.className='sub-plan-ghost';
-   ghost.inert=true;ghost.setAttribute('aria-hidden','true');
-   const art=current.cloneNode(true);
-   for(const name of ['data-sub-position','data-focus','data-key','aria-label','href','tabindex'])art.removeAttribute(name);
-   ghost.append(art);old?.remove();root.insertBefore(ghost,slides);
-  }
- }
- if(!motion){old?.remove();ghost=null;}
- // Replace the visible layer, not the outgoing layer, so fast scrubbing
- // always has a fully painted picture behind the next fade.
- slides.classList.remove('sub-plan-change');
- slides.innerHTML=subscriptionSlides(isWeb);
- if(!motion||!ghost)return;
- void slides.offsetWidth;slides.classList.add('sub-plan-change');
- slides.getAnimations().find(a=>a.animationName==='sub-plan-in')?.finished.then(()=>{
-  if(ghost.parentNode===root)ghost.remove();
- },()=>{});
+ blendSubscriptionStage(root,slides=>{slides.innerHTML=subscriptionSlides(isWeb);});
 }
 function shiftSubscription(isWeb,delta,keepControl=false){
  const state=isWeb?W:S,root=subscriptionStage(isWeb);
@@ -2074,16 +2089,17 @@ function shiftSubscription(isWeb,delta,keepControl=false){
  if(slides.length<2)return;
  const now=performance.now(),lessMotion=reducedMotion();
  if(now<(storefrontSlideLock.get(root)||0))return;
- storefrontSlideLock.set(root,now+(lessMotion?160:480));
+ storefrontSlideLock.set(root,now+(lessMotion?160:carouselBlendTime-90));
  const carryFocus=root.contains(document.activeElement)&&document.activeElement.matches('.sub-slide');
  const active=state.subsSlide=subscriptionIndex((state.subsSlide||0)+delta,slides.length);
- root.dataset.subMotion=delta===1?'forward':'backward';
- for(const [i,slide] of slides.entries()){
-  slide.dataset.subPosition=subscriptionSlideSide(i,active,slides.length);
-  slide.inert=i!==active;
-  if(!isWeb)slide.dataset.key=i===active?'sub-hero':'sub-side-'+i;
-  if(i===active)slide.removeAttribute('aria-hidden');else slide.setAttribute('aria-hidden','true');
- }
+ blendSubscriptionStage(root,()=>{
+  for(const [i,slide] of slides.entries()){
+   slide.dataset.subPosition=subscriptionSlideSide(i,active,slides.length);
+   slide.inert=i!==active;
+   if(!isWeb)slide.dataset.key=i===active?'sub-hero':'sub-side-'+i;
+   if(i===active)slide.removeAttribute('aria-hidden');else slide.setAttribute('aria-hidden','true');
+  }
+ },delta);
  reflectSubscription(isWeb,root);
  if(!isWeb&&!keepControl)putFocus('sub-hero');else if(isWeb&&carryFocus)slides[active].focus({preventScroll:true});
 }
@@ -2105,10 +2121,13 @@ function readSubMorph(scope,expanded){
  const hero=scope.querySelector('.sub-slide[data-sub-position=current]');
  const cta=expanded?scope.querySelector('.sub-manage-top>.sub-buy'):hero?.querySelector('.sub-slide-cta');
  const logo=hero?.querySelector('.sub-slide-copy strong');
+ const flight=scope.querySelector('.sub-cta-flight');
+ const activeCopy=flight&&[...flight.children].sort((a,b)=>parseFloat(getComputedStyle(b).opacity)-parseFloat(getComputedStyle(a).opacity))[0];
+ const current=activeCopy||cta;
  const rect=el=>el?.getBoundingClientRect();
- const main=cta?.querySelector('b')?.textContent||
+ const main=current?.querySelector('b')?.textContent||
   ([...(cta?.childNodes||[])].find(n=>n.nodeType===3)?.textContent||'').trim();
- return {cta:rect(cta),logo:rect(logo),logoArt:logo?.cloneNode(true),main,sub:cta?.querySelector('small')?.textContent||''};
+ return {cta:rect(flight||cta),logo:rect(logo),logoArt:logo?.cloneNode(true),main,sub:current?.querySelector('small')?.textContent||''};
 }
 function animateSubMorph(scope,from,expanded){
  if(reducedMotion()||!from)return;
@@ -2128,18 +2147,15 @@ function animateSubMorph(scope,from,expanded){
   flight.append(span);return span;
  };
  const before=copy(from),after=copy(next);
- target.setAttribute('data-sub-morph-hidden','');
+ scope.setAttribute('data-sub-morphing','');
  const anim=[];
  const run=(node,frames)=>{const a=node.animate(frames,{duration:gupMotionTime,easing:gupEase,fill:'both'});anim.push(a);return a;};
  const dx=(next.cta.left-from.cta.left)/rx,dy=(next.cta.top-from.cta.top)/ry,dw=next.cta.width/rx,dh=next.cta.height/ry;
- // Keep the action on its original horizontal line. If the responsive target
- // has a different baseline, land with a fade, not a hop.
- const needsFade=Math.abs(dy)>5, finalY=needsFade?0:dy;
- run(flight,[{transform:'none',opacity:1,borderRadius:'16px',width:flight.style.width,height:flight.style.height,offset:0},
-  {transform:'translateX('+dx+'px) translateY('+finalY+'px)',opacity:1,width:dw+'px',height:dh+'px',borderRadius:getComputedStyle(target).borderRadius,offset:.87},
-  {transform:'translateX('+dx+'px) translateY('+finalY+'px)',opacity:needsFade?0:1,width:dw+'px',height:dh+'px',borderRadius:getComputedStyle(target).borderRadius,offset:1}]);
- run(before,[{opacity:1,offset:0},{opacity:0,offset:.48},{opacity:0,offset:1}]);
- run(after,[{opacity:0,offset:0},{opacity:0,offset:.43},{opacity:1,offset:.81},{opacity:1,offset:1}]);
+ // The surface stays opaque from takeoff to landing; only the label crossfades.
+ run(flight,[{transform:'none',borderRadius:getComputedStyle(target).borderRadius,width:flight.style.width,height:flight.style.height},
+  {transform:'translate('+dx+'px,'+dy+'px)',width:dw+'px',height:dh+'px',borderRadius:getComputedStyle(target).borderRadius}]);
+ run(before,[{opacity:1,offset:0},{opacity:1,offset:.34},{opacity:0,offset:.67},{opacity:0,offset:1}]);
+ run(after,[{opacity:0,offset:0},{opacity:0,offset:.34},{opacity:1,offset:.67},{opacity:1,offset:1}]);
  if(logo&&from.logoArt&&from.logo?.width&&next.logo?.width){
   const phantom=document.createElement('span');phantom.className='sub-logo-flight';
   Object.assign(phantom.style,point(from.logo));phantom.append(from.logoArt);overlay.append(phantom);
@@ -2150,8 +2166,7 @@ function animateSubMorph(scope,from,expanded){
  const finish=()=>{
   if(subMotionEnd.get(scope)!==finish)return;
   subMotionEnd.delete(scope);overlay.remove();anim.forEach(a=>a.cancel());
-  target.removeAttribute('data-sub-morph-hidden');
-  if(needsFade&&target.isConnected)target.animate([{opacity:0},{opacity:1}],{duration:125,easing:'ease-out'});
+  scope.removeAttribute('data-sub-morphing');
  };
  subMotionEnd.set(scope,finish);anim[0].finished.then(finish,finish);
 }
@@ -2305,11 +2320,11 @@ function closeSubscriptionPage(isWeb){
  const stage=subscriptionStage(isWeb);
  root.querySelector('.sub-edge-more')?.remove();
  reflectSubscription(isWeb,stage);
- animateSubMorph(root,before,false);animateSubHero(stage,data.offset,false);
  area.querySelector('.sub-expanded-page')?.remove();list.inert=false;
+ animateSubMorph(root,before,false);animateSubHero(stage,data.offset,false);
  root.querySelector('.sub-showcase-head :is(h1,h2)').textContent='Все подписки';
  root.querySelector('.sub-showcase-head button').setAttribute('aria-label','Назад');
- if(controls)controls.inert=true;
+ if(controls){controls.inert=true;controls.classList.add('sub-controls-leaving');}
  animateSubColumn(controls,{inward:false,fromRight:true},()=>controls?.remove());
  animateSubColumn(list,{inward:true,fromRight:false});
  subPageFocus(isWeb,data.row);return true;
