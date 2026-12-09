@@ -988,6 +988,9 @@
 .paper-library-card:is([data-focus],:focus-visible){z-index:1}
 .paper-library-card:is([data-focus],:focus-visible)::before,.web-preview .paper-library-card:focus::before{opacity:1}
 @media(prefers-reduced-motion:reduce){.paper-library-card::before{transition:none}}
+
+/* Use the same single focus ring on individual posters in both sections. */
+[data-ui-version=nebula] .tv .profile-328 .local-detail .local-poster[data-focus]{box-shadow:none}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
