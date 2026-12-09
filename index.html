@@ -1171,6 +1171,23 @@
 /* The TV gift opens in the same context sheet as subscription sharing. */
 .sheet.gift-pairing{top:40px}
 .sheet.gift-pairing .pairing-sheet{margin-top:24px}
+/* Children's account management follows the family drawer composition. */
+.local-drawer.kids-drawer .local-detail-head{flex:0 0 auto;flex-direction:column;align-items:flex-start;gap:0;padding-bottom:10px}
+.local-drawer.kids-drawer .local-detail-body{min-height:0}
+.kids-captions{display:grid;gap:5px;margin-bottom:12px;color:#b0aeb3;font-size:13px;line-height:18px}
+.kids-captions span{display:flex;align-items:center;gap:8px}
+.kids-captions .icon{width:15px;height:15px}
+.local-drawer.kids-drawer .family-list{margin-top:0}
+.kid-profile-card{display:flex;align-items:center;gap:16px;margin-block:0 12px}
+.kid-profile-card .avatar{width:50px;height:50px;flex:none;border-radius:50%}
+.kid-profile-card b{display:block;color:#fff;line-height:21px}
+.kid-profile-card small,.kid-edit-copy{display:block;color:#b0aeb3;font-size:13px;line-height:18px}
+.kid-profile-options{display:grid;grid-template-columns:minmax(0,1fr) min(120px,40%);gap:14px;align-items:start}
+.kid-profile-actions{display:grid;gap:8px}
+.kid-profile-actions .local-button{min-width:0;padding-inline:8px}
+.kid-profile-options .qr{display:block;position:relative;width:100%;min-width:0;height:auto;aspect-ratio:1;border-radius:13px;background:#282828;margin-bottom:7px}
+.kid-profile-options .qr .kid-edit-qr{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+.kid-edit-copy a{color:inherit;text-underline-offset:2px}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -1205,10 +1222,21 @@ let seq=0, toastTimer;
 const S={mode:'home',area:'hero',focus:'watch',auth:true,profile:'dm',extended:false,profileTab:'account',profileScroll:0,profileInfo:'help-signin',profileRight:{},gupPeriod:'month',gupPay:'card',gupScroll:0,children:[],value:'',lang:'en',shift:false,symbols:false,error:'',drawerFocus:'',back:[],extra:false,tab:0,toast:''};
 const navItems=[['search','Поиск'],['home','Главная'],['tv','ТВ'],['kid','Детям']];
 const baseChildren=[['kid-main','ki','Детский аккаунт','Детский профиль'],['kid-alisa','al','Алиса','Детский профиль']];
-const childrenOf=()=>[...baseChildren,...S.children];
-const isChild=id=>childrenOf().some(x=>x[1]===id);
+const allTVChildren=()=>[...baseChildren,...S.children];
+const childrenOf=()=>allTVChildren().filter(([,id])=>!S.inlineHiddenKids?.includes(id));
+const isChild=id=>allTVChildren().some(x=>x[1]===id)||Boolean(id?.startsWith('web-kid-'));
+function localChildren(isWeb){
+ if(!isWeb)return childrenOf();
+ const all=[baseChildren[0],...(W.webChildren||[]).map((name,i)=>{
+  const id='web-kid-'+i;
+  people[id]={name,asset:'ki'};
+  return [id,id,name,'Детский профиль'];
+ })];
+ return all.filter(([,id])=>!W.inlineHiddenKids?.includes(id));
+}
+const childAge=([,id,,meta])=>id==='ki'?'5 лет':meta;
 const profile=()=>people[S.profile];
-const chooserIds=()=>['dm','da','ki',...S.children.map(x=>x[1]),...(S.extra?['new']:[])];
+const chooserIds=()=>['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])];
 function saveChild(){
  if(!canAddChild()||!S.value.trim())return;
  const name=S.value.trim(),id='kid-new-'+S.children.length;
@@ -1264,7 +1292,7 @@ function familyBody({action=button,invite='invite',child='add-child',kids=childr
  return '<div class="family-scroll">'+
  '<div class="family-head"><span>Участники подписки</span><span>4 из 5</span></div><div class="family-list">'+familyMembers.map(person).join('')+'</div>'+
  '<div class="family-action">'+add(invite,'Новый участник','Пригласить')+'</div>'+
- '<div class="family-head children-head"><span>Детские аккаунты</span></div><div class="family-list">'+kids.map(person).join('')+'</div>'+
+ '<div class="family-head children-head"><span>Детские аккаунты</span></div><div class="family-list">'+kids.map(x=>local?personRow(action,'inline-kid-info-'+x[1],x[1],escapeHtml(x[2]),childAge(x)):person(x)).join('')+'</div>'+
  (canAdd?'<div class="family-action">'+add(child,local?'Детский аккаунт':'Добавить детский аккаунт',local?'Добавить':'')+'</div>':'')+'</div>';
 }
 function family(){
@@ -1616,7 +1644,7 @@ const localDetailNames={
  'profile-account':'Мой аккаунт','promo-code':'Активация промокода','profile-balance':'Личный счёт','payment-methods':'Способы оплаты',
  'receipts':'Чеки','profile-settings':'Настройки','settings-alerts':'Уведомления','help-signin':'Поддержка','profile-about':'О сервисе',
  'quick-gift':'Подари год Иви','profile-exit':'Выйти из аккаунта?','saved':'Избранное','history':'История просмотров','purchases':'Покупки',
- 'invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
+ 'invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
 };
 const pinGlyph='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>';
 const localAliases={'quick-promo':'promo-code','quick-share':'share-profile','quick-family':'family-profile','family':'family-profile','devices':'device-list','methods':'payment-methods','settings':'profile-settings','connect':'device-code','promo':'promo-code','help':'help-signin'};
@@ -1646,6 +1674,8 @@ function giftBody(isWeb){
   (isWeb?'<a class="remote-action" href="'+giftLanding+'" target="_blank" rel="noopener noreferrer" data-web-action="inline-gift-site">Открыть сайт Иви</a>':button('gift-done','Готово','remote-action'))+'</div>';
 }
 const giftSheet=()=>'<section class="sheet gift-pairing" aria-label="'+giftTitle+'"><h2>'+giftTitle+'</h2>'+giftBody(false)+'</section>';
+const kidEditURL='https://www.ivi.tv/profile';
+const kidEditQR='<svg class="kid-edit-qr" viewBox="0 0 33 33" role="img" aria-label="QR-код для перехода в профиль Иви" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M0 0h33v33H0z"/><path fill="#161616" shape-rendering="crispEdges" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM28 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM20 12h1v1h-1zM24 12h1v1h-1zM27 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM28 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM27 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM4 23h1v1h-1zM10 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM24 26h1v1h-1zM28 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1z"/></svg>';
 function localDetailContent(page,isWeb,action){
  const viewer=isWeb?W.user:S.profile,state=isWeb?W:S;
  const row=(id,label,meta='',icon='')=>profile328Row([id,label,meta,icon||'right'],action);
@@ -1657,11 +1687,10 @@ function localDetailContent(page,isWeb,action){
  (!isWeb?'<div class="local-pad" aria-label="Экранная клавиатура" style="--key-cols:'+(kind==='tel'||kind==='numeric'?3:7)+'">'+(kind==='tel'||kind==='numeric'?[...'123456789','⌫','0']:Array.from('1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ').concat('⌫')).map((k,i)=>action('inline-key-'+i,k,'local-key','data-char="'+k+'"')).join('')+'</div>':'')+
  (isWeb?'<button class="local-button" data-web-action="inline-submit" type="submit">'+cta+'</button>':action('inline-submit',cta,'local-button'))+'<output aria-live="polite"></output></form>';
  const holder=(id,name,meta='')=>line(name,meta,avatar(id));
- const kids=isWeb?[['kid-main','ki','Детский аккаунт','Детский профиль'],...(W.webChildren||[]).map((name,i)=>['web'+i,'ki',name,'Детский профиль'])]:childrenOf();
- const roster=()=>kids.map(([,id,name,meta])=>holder(id,escapeHtml(name),meta)).join('');
+ const kids=localChildren(isWeb),kid=kids.find(([,id])=>id===state.inlineKid);
  const sw=(id,label,sub,icon)=>{const checked=Boolean(state.inlineSettings?.[id]??(id==='av1'));return action('inline-toggle-'+id,'<span class="profile328-row-icon">'+ic(icon)+'</span><span class="profile328-row-copy"><b>'+label+'</b><small>'+sub+'</small></span><i class="local-switch" aria-hidden="true"></i>','profile-item profile328-row local-toggle','role="switch" aria-checked="'+checked+'"');};
  if(page==='switch'){
-  const ids=isWeb?webViewers.filter(id=>id!=='new'||viewer==='new'):chooserIds();
+  const ids=isWeb?webViewers().filter(id=>id!=='new'||viewer==='new'):chooserIds();
   return '<p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
    (!isChild(viewer)?personRow(action,'inline-share-profile','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
    ids.map(id=>personRow(action,'inline-view-'+id,id,escapeHtml(people[id].name),id===viewer?'Сейчас смотрит':'')).join('')+
@@ -1670,8 +1699,20 @@ function localDetailContent(page,isWeb,action){
  if(page==='add-account')return '<p class="pairing-sub">Наведите камеру телефона на QR-код</p><div class="pair pairing-sheet">'+qr()+
   '<strong class="digits">944778</strong><small class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</small>'+action('inline-manual-local','По телефону или почте','remote-action')+'</div>';
  if(page==='share-profile')return sharingBody(action,'inline-family-profile','inline-invite-local');
- if(page==='family-profile')return familyBody({action,invite:'inline-invite-local',child:'inline-child-local',kids,local:true,canAdd:kids.length<3});
- if(page==='children-profile')return group('',roster()+profile328Row(['inline-child-local','Детский аккаунт','','plus-child','Добавить'],action));
+ if(page==='family-profile')return familyBody({action,invite:'inline-invite-local',child:'inline-child-local',kids,local:true,canAdd:kids.length<4});
+ if(page==='children-profile'){
+  const left=4-kids.length,available=left===1?'ещё 1 место':'ещё '+left+' места';
+  return '<div class="family-scroll"><div class="kids-captions"><span>'+pinGlyph+'Можно ограничить ПИН-кодом</span><span>'+ic('check')+'У ребёнка свои рекомендации</span></div><div class="family-list">'+
+   (left>0?personRow(action,'inline-child-local','add','Добавить детей',available):'')+
+   kids.map(row=>personRow(action,'inline-kid-info-'+row[1],row[1],escapeHtml(row[2]),childAge(row))).join('')+
+   '</div><div class="family-action">'+action('inline-account-pin','Настроить ПИН-код','local-button')+'</div></div>';
+ }
+ if(page==='child-profile-local'&&kid){
+  return '<div class="kid-profile-card">'+avatar(kid[1])+'<span><b>'+escapeHtml(kid[2])+'</b><small>'+childAge(kid)+'</small></span></div><div class="kid-profile-options">'+
+   '<div class="kid-profile-actions">'+(viewer!==kid[1]?forward('inline-view-'+kid[1],'Переключиться')+forward('inline-child-remove-local','Удалить'):'<p class="local-description">Сейчас смотрит</p>')+'</div><div>'+qr(kidEditQR)+
+   '<small class="kid-edit-copy">'+(isWeb?'<a href="'+kidEditURL+'" target="_blank" rel="noopener noreferrer">Открыть профиль Иви</a>':'Для редактирования открой профиль Иви на телефоне')+'</small></div></div>';
+ }
+ if(page==='child-remove-local'&&kid)return p('«'+escapeHtml(kid[2])+'» исчезнет только из этого прототипа.')+forward('inline-kid-remove-confirm','Удалить')+forward('inline-back','Отмена');
  if(page==='profile-account')return group('',line('Имя профиля','',ic('user'),escapeHtml(people[viewer].name))+line('ID аккаунта','',ic('info'),DEMO_UID)+line('Тип аккаунта','',ic(isChild(viewer)?'kid':'user'),isChild(viewer)?'Детский':'Основной')+line('Почта, телефон и безопасность','Настраиваются в приложении или на ivi.ru',pinGlyph))+group('',row('inline-switch','Сменить аккаунт','','user')+row('inline-profile-exit','Выйти','','exit'));
  if(page==='device-list')return (isWeb?group('',row('inline-device-code','Вход по коду','','code')+row('inline-device-connect','Подключить устройство','','screen')):'')+group('',line(isWeb?'Этот браузер':'Этот телевизор','Текущее устройство',ic('screen'))+line('iPhone','Мобильное приложение · демо',ic('screen')));
  if(page==='device-connect')return p('Открой Иви на другом устройстве и войди в этот же аккаунт.')+(isWeb?forward('inline-device-code','Вход по коду'):qr());
@@ -1743,11 +1784,12 @@ function focusDetail(isWeb,key){
   S.focus='inline-panel';d.dataset.key='inline-panel';d.focus({preventScroll:true});
  }
 }
-const isLocalDrawerPage=page=>['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page);
+const childDrawerPages=new Set(['children-profile','child-profile-local','child-remove-local','child-local']);
+const isLocalDrawerPage=page=>childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page);
 function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const mount=detailMount(isWeb);if(!mount)return;
  const state=isWeb?W:S,list=detailList(mount),page=detailKey(key),previous=detailCard(isWeb);
- const drawer=isLocalDrawerPage(page)||(page==='child-local'&&mount.classList.contains('has-local-drawer'));
+ const drawer=isLocalDrawerPage(page)||(page==='account-pin'&&mount.classList.contains('has-local-drawer'));
  const wasDrawer=mount.classList.contains('has-local-drawer');
  if(drawer&&!isWeb)contextSlot.querySelectorAll(':scope > .context.is-leaving').forEach(node=>node.remove());
  mount.classList.remove('local-profile-return');
@@ -1766,12 +1808,12 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  if(isWeb){const head=web.querySelector('.web-head');if(head)head.inert=drawer;}
  if(wasDrawer&&!drawer)mount.querySelector('.local-drawer-scrim')?.remove();
  if(drawer&&!wasDrawer){mount.querySelector('.local-drawer-scrim.local-detail-leaving')?.remove();const scrim=document.createElement('div');scrim.className='local-drawer-scrim';scrim.setAttribute('aria-hidden','true');scrim.addEventListener('click',()=>closeLocalDetail(isWeb));mount.append(scrim);}
- const node=document.createElement('section');node.className='local-detail'+(drawer?' local-drawer':'')+(Object.hasOwn(inlineRows,page)?' profile-media':'')+(returning?' local-detail-returning':'')+(page==='share-profile'?' share':page==='family-profile'?' family':page==='switch'?' profile-chooser':page==='add-account'?' profile-pairing':page==='quick-gift'?' gift-pairing':'');node.dataset.detail=page;
+ const node=document.createElement('section');node.className='local-detail'+(drawer?' local-drawer':'')+(Object.hasOwn(inlineRows,page)?' profile-media':'')+(returning?' local-detail-returning':'')+(page==='share-profile'?' share':page==='family-profile'?' family':childDrawerPages.has(page)?' family kids-drawer':page==='switch'?' profile-chooser':page==='add-account'?' profile-pairing':page==='quick-gift'?' gift-pairing':'');node.dataset.detail=page;
  node.tabIndex=-1;
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
  node.setAttribute('aria-label',localDetailNames[page]);
  const action=isWeb?webButton:button;
- const drawerBack=page==='share-profile'||page==='family-profile';
+ const drawerBack=page==='share-profile'||page==='family-profile'||childDrawerPages.has(page)||(page==='account-pin'&&drawer);
  const back=drawerBack?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':action('inline-back','<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
  const close=drawer&&isWeb&&!drawerBack?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+localDetailNames[page]+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
@@ -1817,7 +1859,7 @@ function submitLocal(form,isWeb){
  if(page==='device-code'&&value.replace(/\D/g,'').length!==6){out.textContent='Введи 6 цифр с телевизора';return;}
  if(page==='child-local'){
   const list=isWeb?(W.webChildren ||= []):S.children;
-  if(list.length>=3){out.textContent='Достигнут лимит детских профилей в демо';return;}
+  if(localChildren(isWeb).length>=4){out.textContent='Достигнут лимит детских профилей в демо';return;}
   if(isWeb)list.push(value.slice(0,24));else{const name=value.slice(0,24),id='kid-new-'+list.length;people[id]={name,asset:'ki'};list.push([id,id,name,'Детский профиль']);}
   closeLocalDetail(isWeb);return;
  }
@@ -1830,6 +1872,15 @@ function localDetailAction(key,isWeb,target){
  if(next==='back')closeLocalDetail(isWeb);
  else if(next==='switch'&&!isWeb)openIdentity();
  else if(next==='share-profile'&&!isWeb)screen('share','back');
+ else if(next.startsWith('kid-info-')){
+  state.inlineKid=next.slice(9);showLocalDetail(isWeb,'child-profile-local',key);
+ }else if(next==='kid-remove-confirm'){
+  const id=state.inlineKid;
+  if(!id||id===(isWeb?W.user:S.profile))return true;
+  (state.inlineHiddenKids||=[]).push(id);state.inlineKid='';
+  state.inlineStack?.pop();
+  closeLocalDetail(isWeb);
+ }
  else if(next==='primary-accounts'||next==='kid-accounts'){
   state.inlineChildTab=next==='kid-accounts';showLocalDetail(isWeb,'switch',null,{keep:true});focusDetail(isWeb,key);
  }else if(next==='sign-out'){
@@ -2217,7 +2268,7 @@ function activate(key){
  }
  if(key==='app-reopen'&&S.mode==='app-closed'){homeScreen();return;}
  if(key==='identity'){if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);else openIdentity();return;}
- if(key.startsWith('nav-')){const name=key.slice(4);if(name==='home'){homeScreen();return;}if(name==='kid'){if(S.auth)activateProfile('ki');else openIdentity();return;}homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');return;}
+ if(key.startsWith('nav-')){const name=key.slice(4);if(name==='home'){homeScreen();return;}if(name==='kid'){const child=childrenOf()[0];if(S.auth&&child)activateProfile(child[1]);else openIdentity();return;}homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');return;}
  if(key==='back'||key==='profile-parent-back'){goBack();return;}
  if(key.startsWith('person-')){activateProfile(key.slice(7));return;}
  if(key==='share'||key==='share-profile'||key==='quick-share'||key==='gup-share'){screen('share','back');return;}
@@ -2317,7 +2368,7 @@ function steer(k){
  if(up||down)moveList(keys,delta);
 }
 function start(choice){
- lastHomeFocus='watch';++seq;clearTimeout(toastTimer);resetAuth();Object.assign(S,{mode:'home',area:'hero',focus:'watch',auth:choice!=='guest',profile:'dm',extended:false,back:[],extra:false,children:[],profileTab:'account',profileScroll:0,profileRight:{},inlineStack:[],inlineSettings:{},gupPeriod:'month',gupPay:'card',gupScroll:0,drawerFocus:'',tab:0,toast:''});render();
+ lastHomeFocus='watch';++seq;clearTimeout(toastTimer);resetAuth();Object.assign(S,{mode:'home',area:'hero',focus:'watch',auth:choice!=='guest',profile:'dm',extended:false,back:[],extra:false,children:[],inlineHiddenKids:[],inlineKid:'',profileTab:'account',profileScroll:0,profileRight:{},inlineStack:[],inlineSettings:{},gupPeriod:'month',gupPay:'card',gupScroll:0,drawerFocus:'',tab:0,toast:''});render();
 }
 tv.addEventListener('submit',e=>{const f=e.target.closest('[data-inline-form]');if(f){e.preventDefault();submitLocal(f,false);}});
 tv.addEventListener('input',e=>{if(e.target.id!=='auth-entry'||!AUTH_MODES.has(S.mode))return;S.value=S.mode==='invite-phone'?cleanInvite(e.target.value):S.mode==='form'?e.target.value.replace(/\D/g,''):e.target.value;S.error='';syncAuth();});
@@ -2374,11 +2425,11 @@ function webMenu(){
  '<div class="account-links">'+links([['saved','Буду смотреть','bookmark'],['purchases','Покупки','wallet'],['history','Просмотры','history']])+'<hr>'+
  links([['connect','Вход по коду','code'],['promo','Активация промокода','award'],['subs','Подписки','diamond']])+'</div></div>';
 }
-const webViewers=['dm','ki','da','vas','new'];
+const webViewers=()=>['dm',...localChildren(true).map(x=>x[1]),'da','vas','new'];
 function webSwitchDialog(){
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
  '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
- '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers.map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(isChild(id)?'<small>детский</small>':'')+'</span>'+
+ '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(isChild(id)?'<small>детский</small>':'')+'</span>'+
  (id===W.user?'<span class="web-viewer-check">'+webAccountIcon('check')+'</span>':''),'web-viewer','aria-pressed="'+(id===W.user)+'"')).join('')+
  webButton('auth','<span class="web-other-login">'+webAccountIcon('login')+'</span>Войти в другой аккаунт','web-viewer')+'</div>'+
  webButton('family','<b>Поделиться подпиской</b><small>Ещё 1 место</small>','web-switch-share')+'</section></div>';
@@ -2569,7 +2620,7 @@ window.addEventListener('ivi-ui-version-change',()=>{
  const restored=focus&&web.querySelector('.profile-on-web [data-web-action="'+focus+'"]');
  if(restored)restored.focus({preventScroll:true});
 });
-function resetWeb(){Object.assign(W,{user:'dm',page:'home',menu:'',dialog:'',plan:0,profileScroll:0,profileTab:'account',profileReturn:'',inlineStack:[],inlineSettings:{},webChildren:[],slide:0});renderWeb();}
+function resetWeb(){Object.assign(W,{user:'dm',page:'home',menu:'',dialog:'',plan:0,profileScroll:0,profileTab:'account',profileReturn:'',inlineStack:[],inlineSettings:{},webChildren:[],inlineHiddenKids:[],inlineKid:'',slide:0});renderWeb();}
 function switchPlatform(next){
  if(next===platform)return;
  webProfileOutgoing?.remove();
