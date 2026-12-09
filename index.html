@@ -1101,7 +1101,7 @@ function profile328Row([id,title,meta,icon,sub],action=button){
 }
 function profile328Content(viewer,key,title,action,webMode){
  if(key==='account')return renderShortcuts(viewer,action).replace('Ещё 1 место</small>','Ещё 1 место бесплатно</small>')+(!isChild(viewer)?'<div class="profile-items local-library">'+['history','saved',...(webMode?['purchases']:[])].map(id=>profile328Row(inlineRows[id],action)).join('')+'</div>':'');
- const rows=(profile328Groups[key]||[]).filter(row=>!['settings-recommend',...(!webMode?['settings-alerts','receipts']:[])].includes(row[0])).map(row=>webMode&&row[0]==='device-list'?[row[0],row[1],'Этот браузер',row[3]]:row[0]==='device-connect'&&webMode?[row[0],'Подключить устройство',row[2],row[3]]:row[0]==='settings-alerts'?[row[0],'Уведомления',row[2],row[3]]:row);
+ const rows=(profile328Groups[key]||[]).filter(row=>!['settings-recommend',...(!webMode?['receipts']:[])].includes(row[0])).map(row=>webMode&&row[0]==='device-list'?[row[0],row[1],'Этот браузер',row[3]]:row[0]==='device-connect'&&webMode?[row[0],'Подключить устройство',row[2],row[3]]:row[0]==='settings-alerts'?[row[0],'Уведомления',row[2],row[3]]:row);
  const list=arr=>'<div class="profile-items" role="group" aria-label="'+title+'">'+arr.map(row=>profile328Row(row,action)).join('')+'</div>';
  return key==='help'?list(rows.slice(0,-1))+list(rows.slice(-1)):list(rows);
 }
