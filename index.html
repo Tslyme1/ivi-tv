@@ -1448,7 +1448,7 @@
 .device-mock[data-device-kind=phone]{--mock-w:82px;--mock-ratio:58 / 110;--badge-size:29px;--badge-y:50%}
 .device-mock[data-device-kind=laptop]{--mock-ratio:600 / 471;--badge-y:34%}
 .device-mock[data-device-kind=tablet]{--mock-ratio:600 / 416;--badge-size:34px;--badge-y:51%}
-.device-mock[data-device-kind=box]{--mock-ratio:600 / 332;--badge-size:25px;--badge-y:23%;--badge-x:36%}
+.device-mock[data-device-kind=box]{--mock-ratio:600 / 332;--badge-y:15%;--badge-x:36%}
 .device-mock[data-device-kind=box] .device-mock-badge{left:var(--badge-x)}
 .web-preview .device-confirm-layer .device-confirm{padding-block-start:36px}
 .device-confirm-actions{flex:none;margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1555,8 +1555,9 @@
 @container(max-width:600px){
  .web-preview .sub-showcase[data-sub-expanded] .sub-slide-copy{right:9px;top:7px;gap:4px;padding:4px 6px}
  .web-preview .sub-showcase[data-sub-expanded] .sub-title-art{max-height:29px}
- .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{width:100%;padding-inline:7px 3px}
- .sub-manage-summary>.sub-plan-logo{width:22px;height:22px;margin-bottom:1px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-detail-controls{width:100%;padding:1px 3px 1px 7px}
+ .web-preview .sub-showcase[data-sub-expanded] .sub-manage-summary small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .sub-manage-summary>.sub-plan-logo{width:17px;height:17px;margin-bottom:1px}
  .sub-manage-summary>.sub-plan-logo .icon{width:13px;height:13px}
 }
 /* Match the subscription-sharing sheet for every drawer. Mirror only its direction. */
