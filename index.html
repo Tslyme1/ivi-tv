@@ -1019,8 +1019,6 @@
 /* Support uses the same profile surface as the other internal screens. */
 .support-layout{display:grid;gap:24px;padding-top:10px;min-width:0}
 .support-layout .local-description{margin:0;color:#a6a6a6;font-weight:400}
-.support-uid{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:13px;background:#171717;color:#c3c3c3;font-size:12px;line-height:16px}
-.support-uid b{color:#fff;font-size:14px;letter-spacing:.025em;white-space:nowrap}
 .support-columns{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);align-items:start;gap:14px}
 .support-chat{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;min-width:0}
 .support-qr-wrap{width:clamp(105px,13cqw,150px);flex:none}
@@ -1039,7 +1037,8 @@
 .support-link .icon{width:16px;height:16px;flex:none}
 .support-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
 .support-tools span{display:block;margin:6px 0 0;color:#aaa;font-size:11px;line-height:14px}
-.support-note{margin:0;padding:12px 14px;border-radius:12px;background:#171717;color:#b9b9b9;font-size:12px;line-height:17px}
+.support-email{padding-top:0;gap:24px;padding-bottom:24px}
+.support-email>.local-description{max-width:48ch}
 .support-layout output{color:#a6a6a6;font-size:12px}
 .support-layout output:empty{display:none}
 .support-single{display:grid;gap:14px;align-content:start}
@@ -2790,7 +2789,7 @@ const supportQR=(tag,label)=>{
  const mark=brandedQR('','').match(/<svg x="13\.5"[\s\S]+?<\/svg>/)?.[0].replace('x="13.5" y="13.5" width="6" height="6"','x="'+(mid-2)+'" y="'+(mid-2)+'" width="5" height="5"')||'';
  return '<div class="support-qr-wrap">'+qr('<svg class="support-qr branded-qr" role="img" aria-label="'+label+'" viewBox="0 0 '+n+' '+n+'"><g fill="#fff">'+dots+finders+'</g>'+mark+'</svg>')+'</div>';
 };
-function supportMarkup(page,isWeb,action){
+function supportMarkup(page,isWeb,action,group,line){
  const {chatURL,faqURL,email,phone,tel}=iviSupport;
  const outline=path=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
  const glyph={
@@ -2799,22 +2798,25 @@ function supportMarkup(page,isWeb,action){
  };
  const webLink=(id,html,cl,attrs)=>'<a class="'+cl+'" data-web-action="'+id+'" href="'+faqURL+'" target="_blank" rel="noopener noreferrer" '+attrs+'>'+html+'</a>';
  const row=(id,label,icon,link=false)=>profile328Row(['inline-support-'+id,label,'',icon],link?webLink:action,{art:glyph[id]});
- const group=html=>'<div class="support-links local-detail-group"><div class="profile-items">'+html+'</div></div>';
+ const links=html=>'<div class="support-links">'+group('',html)+'</div>';
  const href=(id,label,url,cl,target='')=>'<a class="'+cl+'" data-web-action="inline-support-'+id+'" href="'+url+'"'+(target?' target="_blank" rel="noopener noreferrer"':'')+'>'+label+'</a>';
  const paragraph=t=>'<p class="local-description">'+t+'</p>';
- if(page==='support-email')return '<div class="support-layout support-single"><div class="support-chat">'+supportQR('mail','QR-код для письма в поддержку Иви')+
-   '<div class="support-chat-copy">'+paragraph('Напиши нам на почту:')+
+ if(page==='support-email')return '<div class="support-layout support-email">'+paragraph('К письму можно прикрепить скриншоты или видео. Так будет проще разобраться в проблеме.')+
+  '<div class="support-chat">'+supportQR('mail','QR-код для письма в поддержку Иви')+
+   '<div class="support-chat-copy">'+
    (isWeb?href('send-mail',email,'mailto:'+email,'support-address'): '<b class="support-address">'+email+'</b>')+
-   paragraph('Или отсканируй QR-код камерой телефона')+'</div></div><p class="support-note">К письму можно прикрепить скриншоты или видео. Так будет проще разобраться в проблеме.</p></div>';
+   paragraph('Отсканируй QR-код камерой телефона')+'</div></div></div>';
  if(page==='support-phone')return '<div class="support-layout support-single"><div class="support-phone">'+(isWeb?href('dial',phone,tel,'support-address'):'<b class="support-address">'+phone+'</b>')+
   paragraph('Голосовой бот')+'</div></div>';
- if(page==='support-tech')return '<div class="support-layout support-single"><div class="support-uid"><span>Платформа</span><b>'+(isWeb?'Веб':'Smart TV')+'</b></div>'+
-  '<div class="support-uid"><span>Среда</span><b>Демонстрационный прототип</b></div><div class="support-uid"><span>User ID</span><b>'+DEMO_UID+'</b></div>'+group(row('cache','Очистить кэш','settings'))+'<output role="status"></output></div>';
+ if(page==='support-tech')return '<div class="support-layout support-single">'+
+  group('',line('Платформа','',ic('screen'),isWeb?'Веб':'Smart TV')+
+    line('Среда','',ic('info'),'Демонстрационный прототип')+
+    line('User ID','',ic('user'),DEMO_UID)+row('cache','Очистить кэш','settings'))+'<output role="status"></output></div>';
  return '<div class="support-layout"><div class="support-chat">'+supportQR('chat','QR-код для чата с поддержкой Иви')+
    '<div class="support-chat-copy">'+paragraph('Чат поддержки 24/7')+
    (isWeb?href('chat','ivi.ru/chat',chatURL,'support-address',true):action('inline-support-chat','ivi.ru/chat','support-address','aria-label="Открыть чат Иви"'))+
    paragraph('Наведи камеру телефона на QR-код')+'<span class="support-id-inline">User ID для поддержки: <b>'+DEMO_UID+'</b></span></div></div>'+
-   group(row('email','Написать на почту','help')+row('phone','Позвонить Иви','help')+
+   links(row('email','Написать на почту','help')+row('phone','Позвонить Иви','help')+
     row('faq','Ответы на вопросы','help',isWeb)+row('tech','Техническая информация','settings'))+'</div>';
 }
 
@@ -2881,7 +2883,7 @@ function localDetailContent(page,isWeb,action){
  if(page==='settings-language')return group('', ['Русский','Как в системе'].map((name,i)=>action('inline-language-'+i,'<span class="profile328-row-icon">'+ic('settings')+'</span><span class="profile328-row-copy"><b>'+name+'</b></span>'+((state.inlineSettings?.locale||'Русский')===name?'<small class="profile328-meta">Выбран</small>':''),'profile-item profile328-row','aria-pressed="'+((state.inlineSettings?.locale||'Русский')===name)+'"')).join(''));
 
  if(page==='settings-alerts')return notificationInbox(action);
- if(page==='help-signin'||page.startsWith('support-'))return supportMarkup(page,isWeb,action);
+ if(page==='help-signin'||page.startsWith('support-'))return supportMarkup(page,isWeb,action,group,line);
  if(page==='profile-about')return p('Иви — онлайн-кинотеатр с фильмами, сериалами и шоу.');
  if(page==='profile-exit')return p('Ты выйдешь только из прототипа.')+forward('inline-sign-out','Выйти');
  if(Object.hasOwn(inlineRows,page))return profileMediaGallery(page,isWeb,action);
