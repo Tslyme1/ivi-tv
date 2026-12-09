@@ -874,6 +874,18 @@
 }
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::before,
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader::after{display:none}
+/* Let the scrolling column reach the viewport edges. Keep the same insets
+   inside the scrollable content so its resting position does not move. */
+[data-ui-version=nebula] .tv .profile-328{--profile-scroll-inset-top:42px;--profile-scroll-inset-bottom:42px}
+[data-ui-version=nebula] .web-preview .profile-328{--profile-scroll-inset-top:24px;--profile-scroll-inset-bottom:22px}
+@container(max-width:720px){
+ [data-ui-version=nebula] .web-preview .profile-328{--profile-scroll-inset-top:13px;--profile-scroll-inset-bottom:7px}
+}
+[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-reader>.profile-pane{
+ margin-block:calc(-1 * var(--profile-scroll-inset-top)) calc(-1 * var(--profile-scroll-inset-bottom));
+ height:calc(100% + var(--profile-scroll-inset-top) + var(--profile-scroll-inset-bottom));
+ padding-block:var(--profile-scroll-inset-top) var(--profile-scroll-inset-bottom);
+}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
