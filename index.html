@@ -1187,6 +1187,10 @@
 }
 [data-profile-pages=true] .profile-328 .profile-subpage .local-detail-body{width:min(100%,var(--page-content));min-width:0;margin:0;gap:var(--page-gap)}
 [data-profile-pages=true] .profile-328 .profile-subpage .local-detail-body>*{min-width:0}
+[data-profile-pages=true] .profile-328 .profile-subpage.profile-placeholder{overflow:hidden}
+.profile-placeholder .profile-page-head{position:relative;z-index:1}
+.profile-placeholder .profile-placeholder-center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.profile-placeholder-mark{display:block;width:clamp(52px,15cqw,100px);height:auto;color:#303030}
 [data-profile-pages=true] .profile-328 .profile-subpage:is(.profile-media,[data-detail=settings-alerts],[data-detail=help-signin]){--page-content:100%}
 [data-profile-pages=true] .profile-328 .profile-subpage:is(.share,.family,.profile-chooser,.profile-pairing,.gift-pairing,[data-detail=device-disconnect],[data-detail=invite-local],[data-detail=manual-local],[data-detail=account-pin]){--page-content:320px;--page-gap:12px}
 .profile-subpage :is(.family-scroll,.chooser){max-height:none;overflow:visible;mask-image:none}
@@ -2811,7 +2815,7 @@ function profile328Content(viewer,key,title,action,webMode){
  return key==='help'&&rows.at(-1)?.[0]==='profile-exit'?list(rows.slice(0,-1))+list(rows.slice(-1)):list(rows);
 }
 const localDetailNames={
- 'switch':'Кто смотрит Иви?','add-account':'Добавить аккаунт','share-profile':'Поделиться подпиской','family-profile':'Моя семья',
+ 'profile-plan':'Подписка Иви','subscriptions-all':'Другие подписки','switch':'Кто смотрит Иви?','add-account':'Добавить аккаунт','share-profile':'Поделиться подпиской','family-profile':'Моя семья',
  'children-profile':'Детские аккаунты','device-list':'Мои устройства','device-code':'Вход по коду','device-connect':'Подключить устройство',
  'profile-account':'Мой аккаунт','promo-code':'Активация промокода','profile-balance':'Личный счёт','payment-methods':'Способы оплаты',
  'receipts':'Чеки','profile-settings':'Настройки','settings-alerts':'Уведомления','help-signin':'Служба поддержки','support-email':'Написать на почту','support-phone':'Позвонить Иви','support-tech':'Техническая информация','profile-about':'О сервисе',
@@ -2819,9 +2823,9 @@ const localDetailNames={
  'device-disconnect':'Отключить устройство','invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
 };
 const pinGlyph='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>';
-const localAliases={'quick-promo':'promo-code','quick-balance':'profile-balance','quick-share':'share-profile','quick-family':'family-profile','family':'family-profile','devices':'device-list','methods':'payment-methods','settings':'profile-settings','connect':'device-code','promo':'promo-code','help':'help-signin'};
+const localAliases={'subs':'subscriptions-all','plan':'profile-plan','quick-promo':'promo-code','quick-balance':'profile-balance','quick-share':'share-profile','quick-family':'family-profile','family':'family-profile','devices':'device-list','methods':'payment-methods','settings':'profile-settings','connect':'device-code','promo':'promo-code','help':'help-signin'};
 const detailKey=k=>localAliases[k]||k;
-const inlineKey=k=>Object.hasOwn(localDetailNames,detailKey(k));
+const inlineKey=k=>{const page=detailKey(k);return Object.hasOwn(localDetailNames,page)&&(profilePages()||!['profile-plan','subscriptions-all'].includes(page));};
 const inlineRows={
  history:['history','Просмотры','','history'],saved:['saved','Буду смотреть','','play'],purchases:['purchases','Покупки','','card']
 };
@@ -3202,9 +3206,9 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const close=drawer&&isWeb&&!drawerBack?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  const title=localDetailNames[page];
  if(profilePages()){
-  node.className+=' profile-subpage';
-  node.innerHTML='<header class="profile-page-head">'+back+'<h2>'+title+'</h2></header>'+
-   '<div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
+  node.className+=' profile-subpage profile-placeholder';
+  node.innerHTML='<header class="profile-page-head">'+back+'</header>'+
+   '<div class="profile-placeholder-center" aria-hidden="true"><svg class="profile-placeholder-mark" viewBox="0 0 16.91 15.01" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.860 0.000C12.557 0.000 11.514 0.521 10.471 2.057L6.415 8.169L6.792 3.418C6.908 1.622 5.778 0.000 3.779 0.000C1.925 0.000 0.766 1.246 0.650 2.839L0.012 11.588C-0.132 13.761 0.997 15.007 2.793 15.007C4.589 15.007 5.719 13.703 6.560 12.515L10.470 6.576L10.123 11.588C9.949 13.616 11.050 15.006 13.049 15.006C14.903 15.006 16.119 13.905 16.235 12.254L16.873 3.418C17.018 1.680 16.178 0.000 13.860 0.000Z"/></svg></div>';
  }else node.innerHTML='<header class="local-detail-head">'+back+'<h2>'+title+'</h2>'+close+'</header><div class="local-detail-body">'+localDetailContent(page,isWeb,action)+'</div>';
  mount.append(node);if(!isWeb)syncTVRail();initLocalFamily(node,isWeb);focusDetail(isWeb,page==='switch'?'inline-view-'+(isWeb?W.user:S.profile):drawerBack?'inline-back':undefined);
 }
@@ -3730,7 +3734,7 @@ function activate(key){
   if(key==='quick-gift'){screen('gift','gift-done');return;}
   if(localDetailAction(key,false,get(key)))return;
   if(key==='profile-close-app'){putFocus(key);screen('app-closed','app-reopen');return;}
-  if(key==='promo-code'||key==='quick-promo'){putFocus(key);screen('promo','key-0-0',{beforeRender:resetAuth});return;}
+  if(!profilePages()&&(key==='promo-code'||key==='quick-promo')){putFocus(key);screen('promo','key-0-0',{beforeRender:resetAuth});return;}
   if(inlineKey(key)){const section=get(key)?.closest('[data-profile-pane]')?.dataset.profilePane;if(section)changeProfileTab(section);showLocalDetail(false,key,key);return;}
   if(key.startsWith('p-tab-')&&detailCard(false))closeLocalDetail(false,false);
  }
@@ -4164,7 +4168,7 @@ web.addEventListener('click',e=>{
   if(id==='inline-submit'&&target?.form){e.preventDefault();}
   if(localDetailAction(id,true,target))return;
   if(W.page==='profile'&&id?.startsWith('p-tab-'))closeLocalDetail(true,false);
-  if(inlineKey(id)&&((W.page==='profile'&&!target.closest('.web-head')&&!W.dialog)||(target.closest('.account-links')&&id!=='subs'))){
+  if(inlineKey(id)&&((W.page==='profile'&&!target.closest('.web-head')&&!W.dialog)||(target.closest('.account-links')&&(id!=='subs'||profilePages())))){
    const fromProfile=W.page==='profile';
    if(!fromProfile||W.menu){W.page='profile';W.menu='';W.dialog='';renderWeb(fromProfile);}
    const opener=fromProfile&&!target.closest('.web-head')?id:'p-tab-account';
