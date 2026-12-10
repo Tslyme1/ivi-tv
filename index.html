@@ -3917,7 +3917,7 @@ function activate(key){
  }
  if(key.startsWith('nav-')){const name=key.slice(4);if(name==='home'){homeScreen();return;}if(name==='kid'){const child=childrenOf()[0];if(S.auth&&child)activateProfile(child[1]);else openIdentity();return;}homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');return;}
  if(key==='back'||key==='profile-parent-back'){goBack();return;}
- if(key.startsWith('person-')){if(quickSwitch()&&key==='person-'+S.profile){goBack();return;}activateProfile(key.slice(7));return;}
+ if(key.startsWith('person-')){activateProfile(key.slice(7));return;}
  if(key==='share'||key==='share-profile'||key==='quick-share'||key==='gup-share'){screen('share','back');return;}
  if(key==='gift-done'&&S.mode==='gift'){goBack();return;}
  if(key==='invite'){screen('share','invite-phone');return;}
