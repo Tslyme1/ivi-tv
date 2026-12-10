@@ -1882,7 +1882,11 @@ const chooserAge=id=>{
  const entry=profilePages()&&baseChildren.find(([,child])=>child===id);
  return entry?childAge(entry):'';
 };
-const chooserCaption=(id,current)=>[chooserAge(id),id===current?'Сейчас смотрит':''].filter(Boolean).join(' · ');
+function chooserCaption(id,current){
+ const age=chooserAge(id);
+ if(id!==current)return age;
+ return age?age+' · сейчас смотрит':'Сейчас смотрит';
+}
 const profile=()=>people[S.profile];
 function orderChooserViewers(ids,current){
  if(!profilePages()||!ids.includes(current))return ids;
@@ -3989,7 +3993,7 @@ const webViewers=()=>orderChooserViewers(['dm',...localChildren(true).map(x=>x[1
 function webSwitchDialog(){
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
  '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
- '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(isChild(id)?'<small>'+(chooserAge(id)||'детский')+'</small>':'')+'</span>'+
+ '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(isChild(id)?'<small>'+((profilePages()?chooserCaption(id,W.user):'')||'детский')+'</small>':'')+'</span>'+
  (id===W.user?'<span class="web-viewer-check">'+webAccountIcon('check')+'</span>':''),'web-viewer','aria-pressed="'+(id===W.user)+'"')).join('')+
  webButton('auth','<span class="web-other-login">'+webAccountIcon('login')+'</span>Войти в другой аккаунт','web-viewer')+'</div>'+
  webButton('family','<b>Поделиться подпиской</b><small>Ещё 1 место</small>','web-switch-share')+'</section></div>';
