@@ -2779,7 +2779,7 @@ function profilePaperOverview(viewer,action){
   shortcut('quick-family','Семья',family,'<span class="paper-family-stack">'+slots.join('')+'</span>','Моя семья, '+family)+
   shortcut('quick-share','Поделиться','подпиской',profilePaperImg('share','paper-share-art')+'<span class="paper-share-badge">1 место</span>','Поделиться подпиской, ещё 1 место бесплатно')+
   shortcut('saved','Избранное','',profilePaperImg('favorite','paper-favorite'),'Избранное')+
-  shortcut('profile-balance','Счёт',balance,profilePaperImg('coin','paper-coin'),'Личный счёт, '+balance)+'</div>'+
+  shortcut('quick-balance','Счёт',balance,profilePaperImg('coin','paper-coin'),'Личный счёт, '+balance)+'</div>'+
   '<div class="paper-library" role="group" aria-label="Библиотека и промокоды">'+
   [['history','История просмотров'],['purchases','Покупки']].map(([key,title])=>paperLibraryCard(action,key,title,profilePaperPosters[key].map(profilePaperCover).join(''))).join('')+
   action('quick-promo','<span class="paper-library-title">Активировать промокод</span>'+profilePaperImg('promo'),'paper-library-card paper-promo-code')+'</div>'+
@@ -2792,11 +2792,11 @@ function profilePaperOverview(viewer,action){
 const profilePaperArrows={
  'quick-family':{ArrowRight:'quick-share',ArrowDown:'history'},
  'quick-share':{ArrowLeft:'quick-family',ArrowRight:'saved',ArrowDown:'purchases'},
- saved:{ArrowLeft:'quick-share',ArrowRight:'profile-balance',ArrowDown:'purchases'},
- 'profile-balance':{ArrowLeft:'saved',ArrowDown:'quick-promo'},
+ saved:{ArrowLeft:'quick-share',ArrowRight:'quick-balance',ArrowDown:'purchases'},
+ 'quick-balance':{ArrowLeft:'saved',ArrowDown:'quick-promo'},
  history:{ArrowRight:'purchases',ArrowUp:'quick-family',ArrowDown:'quick-year'},
  purchases:{ArrowLeft:'history',ArrowRight:'quick-promo',ArrowUp:'saved',ArrowDown:'quick-year'},
- 'quick-promo':{ArrowLeft:'purchases',ArrowUp:'profile-balance',ArrowDown:'quick-gift'},
+ 'quick-promo':{ArrowLeft:'purchases',ArrowUp:'quick-balance',ArrowDown:'quick-gift'},
  'quick-year':{ArrowUp:'history',ArrowRight:'quick-gift',ArrowDown:'profile-plan'},
  'quick-gift':{ArrowUp:'quick-promo',ArrowLeft:'quick-year',ArrowDown:'profile-plan'},
  'profile-plan':{ArrowUp:'quick-year'}
@@ -2817,7 +2817,7 @@ const localDetailNames={
  'device-disconnect':'Отключить устройство','invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
 };
 const pinGlyph='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>';
-const localAliases={'quick-promo':'promo-code','quick-share':'share-profile','quick-family':'family-profile','family':'family-profile','devices':'device-list','methods':'payment-methods','settings':'profile-settings','connect':'device-code','promo':'promo-code','help':'help-signin'};
+const localAliases={'quick-promo':'promo-code','quick-balance':'profile-balance','quick-share':'share-profile','quick-family':'family-profile','family':'family-profile','devices':'device-list','methods':'payment-methods','settings':'profile-settings','connect':'device-code','promo':'promo-code','help':'help-signin'};
 const detailKey=k=>localAliases[k]||k;
 const inlineKey=k=>Object.hasOwn(localDetailNames,detailKey(k));
 const inlineRows={
@@ -3330,7 +3330,9 @@ function localDetailArrows(d,el,key,setFocus){
  if(d.matches('.profile-subpage.share')&&key==='ArrowRight'&&el.matches('.profile-share-phone')){setFocus(d.querySelector('.profile-share-tile'));return true;}
  if(pad){
   const keys=[...pad.querySelectorAll(selector)],j=keys.indexOf(el),cols=Number(pad.style.getPropertyValue('--key-cols'));
-  if(key==='ArrowLeft'||key==='ArrowRight'){next=keys[j+(key==='ArrowLeft'?-1:1)];}
+  if(key==='ArrowLeft'||key==='ArrowRight'){
+   if(!d.matches('.profile-subpage')||(key==='ArrowLeft'?j%cols>0:j%cols<cols-1))next=keys[j+(key==='ArrowLeft'?-1:1)];
+  }
   else next=keys[j+(key==='ArrowUp'?-cols:cols)]||items[items.indexOf(key==='ArrowUp'?keys[0]:keys.at(-1))+(key==='ArrowUp'?-1:1)];
  }else if(el.closest('.support-layout')){
   next=spatialNearest(items.filter(n=>n.closest('.support-layout')),el,key)||(key==='ArrowUp'?items[0]:null);
@@ -3338,13 +3340,14 @@ function localDetailArrows(d,el,key,setFocus){
   next=spatialNearest(items.filter(n=>n.matches('.notice-card')),el,key)||(key==='ArrowUp'?items[0]:null);
  }else if(el.matches('.local-poster')){
   const peers=[...el.parentElement.children],j=peers.indexOf(el);
-  next=peers[j+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[key]||0)];
+  next=d.matches('.profile-subpage')&&['ArrowLeft','ArrowRight'].includes(key)?spatialNearest(peers,el,key):peers[j+({ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[key]||0)];
   if(key==='ArrowUp'&&!next)next=items[0];
  }else if(el.closest('.local-avatars')&&(key==='ArrowLeft'||key==='ArrowRight')){
   const peers=[...el.parentElement.children];next=peers[peers.indexOf(el)+(key==='ArrowLeft'?-1:1)];
  }else if(key==='ArrowUp'||key==='ArrowDown')next=items[i+(key==='ArrowUp'?-1:1)];
- if(next)setFocus(next);
- return true;
+ if(next){setFocus(next);return true;}
+ // Left from the last reachable column exits the detail, not the profile.
+ return key!=='ArrowLeft'||!d.matches('.profile-subpage');
 }
 
 function own(){return profileShell({viewer:S.profile,tab:S.profileTab,action:button,profile328:profile328Enabled(),replaceNav:replaceProfileNav()});}
@@ -3469,7 +3472,10 @@ function moveProfile(k){
  const deviceLayer=deviceDrawer(false);if(deviceLayer){moveDeviceDrawer(deviceLayer,focused,k,false);return;}
  if(d){
   if(left&&focused?.closest('.local-detail-head,.profile-page-head')&&!d.classList.contains('local-drawer')){putFocus('p-tab-'+S.profileTab);return;}
-  if(d.contains(focused)&&localDetailArrows(d,focused,k,node=>putFocus(node.dataset.key)))return;
+  if(d.contains(focused)){
+   if(localDetailArrows(d,focused,k,node=>putFocus(node.dataset.key)))return;
+   if(left&&d.matches('.profile-subpage')){putFocus('p-tab-'+S.profileTab);return;}
+  }
  }
  const tabs=[...(replaceProfileNav()?['profile-parent-back']:[]),'switch',...profileSections().map(x=>'p-tab-'+x[0])], items=[...activeProfilePane().querySelectorAll('[data-key]')];
  if(nkeys.includes(S.focus)){if(right)putFocus('p-tab-'+S.profileTab);else if(up||down)moveList(nkeys,up?-1:1);return;}
@@ -4287,6 +4293,9 @@ web.addEventListener('keydown',e=>{
    e.preventDefault();current.focus({preventScroll:true});return;
   }
   if(!tab&&localDetailArrows(d,e.target,e.key,node=>node.focus({preventScroll:!!node.closest('.family-scroll')}))){e.preventDefault();return;}
+  if(e.key==='ArrowLeft'&&current&&d.matches('.profile-subpage')&&d.contains(e.target)){
+   e.preventDefault();current.focus({preventScroll:true});return;
+  }
  }
  if(profile&&e.key==='Tab')cancelWebProfileGlide(profile.querySelector('.profile-pane'));
 
