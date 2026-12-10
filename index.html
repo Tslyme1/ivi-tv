@@ -1228,9 +1228,9 @@
 .profile-subpage.share .profile-share-tile .family-copy .icon{visibility:hidden}
 .profile-subpage.share .profile-share-tile:is([data-focus],:focus-visible) .family-copy .icon{visibility:visible}
 .profile-subpage.share .profile-share-tile:is([data-focus],:focus-visible){outline:0;box-shadow:inset 0 0 0 2px #fff}
-.profile-subpage.share .profile-share-phone{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;position:static;align-self:flex-start;width:fit-content;max-width:100%;min-height:40px;height:auto;margin:0;padding:8px 0;white-space:normal;text-align:start;font-size:14px;line-height:20px;font-weight:650;background:none;color:#a5a1b2;border:0;box-shadow:none}
+.profile-subpage.share .profile-share-phone{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;position:static;align-self:flex-start;width:fit-content;max-width:100%;min-height:40px;height:auto;margin:0;padding:8px 14px;white-space:normal;text-align:start;font-size:14px;line-height:20px;font-weight:650;border-radius:12px}
 .profile-subpage.share .profile-share-phone .icon{width:18px;height:18px;flex:none;color:inherit}
-.profile-subpage.share .profile-share-phone:is([data-focus],:focus-visible,:hover){background:none;color:var(--ivi-action-focus,#e30740);outline:none;box-shadow:none}
+
 .profile-subpage .local-detail-body>.qr{width:min(100%,var(--profile-qr-size));height:auto;aspect-ratio:1}
 [data-profile-pages=true] .tv .context>.sheet:is(.login,.add,.gift-pairing,.share) .pair>.qr{width:min(230px,100%);height:auto;aspect-ratio:1}
 [data-profile-pages=true] .profile-328 .profile-subpage.gift-pairing{--page-content:100%;display:flex;flex-direction:column}
@@ -1250,7 +1250,18 @@
 .profile-subpage.gift-pairing .profile-gift-stage>.qr>svg{display:block;width:100%;height:auto}
 .profile-subpage.gift-pairing .profile-gift-art{position:absolute;z-index:0;top:51%;left:50%;width:min(230px,39%);height:auto;transform:translate(20%,-42%);pointer-events:none}
 .profile-subpage.gift-pairing .profile-gift-done{flex:0 1 auto;width:fit-content;max-width:100%;min-height:40px;height:auto;padding:8px 16px;margin:0}
-.profile-subpage.gift-pairing .profile-gift-done:is([data-focus],:focus-visible){background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none}
+[data-profile-pages=true] .profile-328 .profile-subpage :is(.profile-share-phone,.profile-gift-done){
+ background:transparent;color:#a5a1b2;border:0;outline:none;box-shadow:none;transition:background-color 140ms ease,color 140ms ease
+}
+[data-profile-pages=true] .profile-328 .profile-subpage :is(.profile-share-phone,.profile-gift-done):is([data-focus],:focus-visible){
+ background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none
+}
+@media(hover:hover){
+ [data-profile-pages=true] .profile-328 .profile-subpage :is(.profile-share-phone,.profile-gift-done):hover{background:var(--ivi-action-focus,#e30740);color:#fff}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-profile-pages=true] .profile-328 .profile-subpage :is(.profile-share-phone,.profile-gift-done){transition:none}
+}
 
 .profile-subpage .pair .branded-qr{display:block;width:100%;height:auto}
 .profile-subpage .pair .remote-action{position:static;min-height:40px;height:auto;white-space:normal;text-align:center;margin:0}
