@@ -864,7 +864,7 @@
 @container(max-width:450px){.ivi-web-head .web-nav>a{display:none}.ivi-web-head .web-icon-link{display:none}}
 /* Paper rail: a round button when collapsed and a capsule when expanded. */
 [data-ui-version=nebula] .tv .rail .nav,[data-ui-version=nebula] .tv .rail .identity{border-radius:999px}
-[data-ui-version=nebula] .tv .rail .nav:not([aria-current=page]):not([data-focus]){color:#8f8f8f}
+[data-ui-version=nebula] .tv .rail .nav:not([aria-current=page]):not([data-focus]),[data-ui-version=nebula] .tv .rail.has-guest-entry .identity:not([data-focus]){color:#8f8f8f}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile328-row-icon--subs{width:32px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile328-row-icon--subs>.icon{width:32px;height:32px}
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 [data-profile-pane=subscriptions] .profile-item+.profile-item::before{left:54px}
@@ -1889,9 +1889,8 @@
 .rail:not(.has-guest-entry).compact .identity[aria-current=page]:not([data-focus])::before{
  content:'';position:absolute;inset:4px;border-radius:50%;background:#ffffff24;z-index:-1;
 }
-.rail.has-guest-entry .identity{height:40px;padding:4px;transition:width var(--move),color 160ms ease}
-.rail.has-guest-entry .identity .avatar.guest{background:transparent}
-.rail.has-guest-entry .identity:not([data-focus]){background:transparent}
+.rail.has-guest-entry .identity{height:40px;padding:0 12px;transition:width var(--move),color 160ms ease}
+.rail.has-guest-entry .identity:not([data-focus]){background:transparent;color:#a8a6ac}
 .rail.has-viewer-switch .identity-switch{position:absolute;left:148px;bottom:24px;width:48px;height:48px;display:flex;align-items:center;gap:7px;overflow:hidden;padding:0 8px 0 10px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:left var(--move),width var(--move),opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
 .rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:inherit;font-weight:500;opacity:0;transform:translateX(-4px);transition:opacity 160ms ease,transform var(--move)}
@@ -1911,15 +1910,16 @@
 }
 .sheet.viewer-chooser>.chooser>.person{min-height:var(--viewer-avatar-size);scroll-snap-align:start}
 .sheet.viewer-chooser>.chooser.is-scrolled{mask-image:linear-gradient(to bottom,transparent,#000 15px)}
+.sheet.viewer-chooser>.chooser[data-viewer-gliding]{scroll-snap-type:none}
 .context[data-footer-chooser]>.sheet{left:234px}
-/* Fit six whole rows in the tall footer chooser, including focus-ring clearance. */
-.context[data-footer-chooser]>.viewer-chooser:has(.chooser>.person:nth-child(6)){top:16px;--viewer-avatar-size:50px}
-.context[data-footer-chooser]>.viewer-chooser>.chooser:has(>.person:nth-child(6)){
+/* Fit six complete rows in either main-menu chooser, with room for the focus ring. */
+.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser):has(.chooser>.person:nth-child(6)){top:16px;--viewer-avatar-size:50px}
+.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser)>.chooser:has(>.person:nth-child(6)){
  --viewer-top-pad:16px;--viewer-bottom-pad:20px;margin-top:3px;
  max-height:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
 }
-.context[data-footer-chooser]>.viewer-chooser:has(.chooser>.person:nth-child(6))>.chooser>.person{grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr) 16px}
-.context[data-footer-chooser]>.viewer-chooser:has(.chooser>.person:nth-child(6))>.chooser>.person>.avatar{width:var(--viewer-avatar-size);height:var(--viewer-avatar-size)}
+.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser):has(.chooser>.person:nth-child(6))>.chooser>.person{grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr) 16px}
+.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser):has(.chooser>.person:nth-child(6))>.chooser>.person>.avatar{width:var(--viewer-avatar-size);height:var(--viewer-avatar-size)}
 .context[data-profile-picker-direct]>.sheet{left:32px;right:auto}
 /* Fit the standalone viewer list to the TV safe area without clipping its focus ring. */
 .context[data-profile-picker-direct]>.viewer-chooser{bottom:14px;display:flex;flex-direction:column;align-items:flex-start}
@@ -2044,7 +2044,7 @@ const home=()=>!isChild(S.profile)&&window.iviPaperHome?window.iviPaperHome.draw
 const rail=()=>{
  const compact=!S.extended||S.mode==='profile'||S.mode==='loading';
  const withSwitch=quickSwitch()&&S.auth;
- return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':S.auth?'':' has-guest-entry')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?(quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ')+escapeHtml(profile().name):'Войти')+'"')+
+ return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':S.auth?'':' has-guest-entry')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',(S.auth?avatar(S.profile):ic('user'))+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?(quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ')+escapeHtml(profile().name):'Войти')+'"')+
  (withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'')+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
@@ -3615,21 +3615,21 @@ function profilePosition(el,pane){
  return {y:pane.scrollTop+(item.top-viewport.top)/scale,h:item.height/scale};
 }
 const profileScrollFrames=new WeakMap();
-function glideProfile(pane,top,isActive=()=>pane===activeProfilePane()){
+function glideProfile(pane,top,isActive=()=>pane===activeProfilePane(),settle=()=>{}){
  const target=Math.min(Math.max(0,pane.scrollHeight-pane.clientHeight),Math.max(0,top));
  const pending=profileScrollFrames.get(pane);
  if(pending&&!reducedMotion()&&Math.abs(target-pending.target)<=1)return;
  if(pending)cancelAnimationFrame(pending.frame);
  profileScrollFrames.delete(pane);
  const from=pane.scrollTop, distance=target-from;
- if(reducedMotion()||Math.abs(distance)<=1){pane.scrollTop=target;return;}
+ if(reducedMotion()||Math.abs(distance)<=1){pane.scrollTop=target;settle();return;}
  const start=performance.now(),duration=Math.min(410,240+Math.abs(distance)*.35);
  function step(now){
-  if(!isActive()){profileScrollFrames.delete(pane);return;}
+  if(!isActive()){profileScrollFrames.delete(pane);settle();return;}
   const t=Math.min(1,(now-start)/duration);
   pane.scrollTop=from+distance*(1-Math.pow(1-t,3));
   if(t<1)profileScrollFrames.set(pane,{target,frame:requestAnimationFrame(step)});
-  else profileScrollFrames.delete(pane);
+  else{profileScrollFrames.delete(pane);settle();}
  }
  profileScrollFrames.set(pane,{target,frame:requestAnimationFrame(step)});
 }
@@ -3919,6 +3919,13 @@ function render(profileCovered=false){
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
      for(const scroller of node.querySelectorAll('.family-scroll,.viewer-chooser>.chooser')){
       scroller.addEventListener('scroll',()=>scroller.classList.toggle('is-scrolled',scroller.scrollTop>3),{passive:true});
+      if(scroller.matches('.viewer-chooser>.chooser'))scroller.addEventListener('wheel',()=>{
+       const pending=profileScrollFrames.get(scroller);
+       if(!pending)return;
+       cancelAnimationFrame(pending.frame);
+       profileScrollFrames.delete(scroller);
+       scroller.removeAttribute('data-viewer-gliding');
+      },{passive:true});
      }
     }
    }
@@ -3978,16 +3985,21 @@ function revealFamily(el){
   return;
  }
  const top=el.offsetTop,bottom=top+el.offsetHeight,visible=scroller.clientHeight;
- let target=scroller.scrollTop;
- const footerChooser=scroller.matches('[data-footer-chooser]>.viewer-chooser>.chooser');
- const style=footerChooser?getComputedStyle(scroller):null;
+ const viewer=scroller.matches('.viewer-chooser>.chooser');
+ const pending=viewer?profileScrollFrames.get(scroller):null;
+ let target=pending?.target??scroller.scrollTop;
+ const style=viewer?getComputedStyle(scroller):null;
  const start=style?parseFloat(style.paddingTop):16,end=style?parseFloat(style.paddingBottom):26;
  if(top<target+start-1)target=top-start;
  else if(bottom>target+visible-end+1)target=bottom-visible+end;
- // Reveal a clipped focus ring before painting it; leave ordinary scroll motion smooth.
- const viewerRingOutside=scroller.matches('.viewer-chooser>.chooser')&&
-  (top-7<scroller.scrollTop||bottom+7>scroller.scrollTop+visible);
- if(Math.abs(target-scroller.scrollTop)>1)scroller.scrollTo({top:Math.max(0,target),behavior:reduce||viewerRingOutside?'instant':'smooth'});
+ if(viewer){
+  target=Math.min(Math.max(0,scroller.scrollHeight-visible),Math.max(0,target));
+  if(Math.abs(target-(pending?.target??scroller.scrollTop))<=1)return;
+  // Suspend native snap during the glide, and re-enable it on the whole-row anchor.
+  scroller.toggleAttribute('data-viewer-gliding',!reduce);
+  glideProfile(scroller,target,()=>Boolean(scroller.closest('.is-current')),
+   ()=>scroller.removeAttribute('data-viewer-gliding'));
+ }else if(Math.abs(target-scroller.scrollTop)>1)scroller.scrollTo({top:Math.max(0,target),behavior:reduce?'instant':'smooth'});
 }
 function screen(mode,focus,{push=true,beforeRender,viewerFooter=false,profilePicker=false}={}){
  const commit=(profileCovered=false)=>{
