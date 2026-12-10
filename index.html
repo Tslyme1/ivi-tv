@@ -4050,9 +4050,35 @@ function flash(msg){
  clearTimeout(toastTimer);S.toast=msg;announce.textContent=msg;render();
  toastTimer=setTimeout(()=>{S.toast='';tv.querySelector('.toast')?.remove();},1300);
 }
+function focusTVProfileTop(){
+ closeLocalDetail(false,false);
+ S.profileRight={};
+ changeProfileTab('account');
+ putFocus('p-tab-account',{preserveProfileScroll:true});
+ const pane=activeProfilePane();
+ if(pane){
+  tvProfileWheelPanes.delete(pane);
+  glideProfile(pane,0);
+ }
+}
+function returnToTVProfileTop(){
+ const profileEntry=S.back.findLastIndex(x=>x.mode==='profile');
+ returnFromTVProfileChooser(()=>{
+  S.back.splice(profileEntry+1);
+  goBack('p-tab-account');
+  focusTVProfileTop();
+ });
+}
 function activateProfile(id){
  if(!people[id]||(id==='new'&&!S.extra))return;
- if(id===S.profile&&S.auth){if(S.mode==='chooser'&&S.back.some(x=>x.mode==='profile')){returnFromTVProfileChooser(()=>goBack());return;}S.profileTab='account';S.profileScroll=0;S.profileRight={};screen('profile','p-tab-account');return;}
+ if(id===S.profile&&S.auth){
+  if(S.mode==='chooser'&&S.back.some(x=>x.mode==='profile')){
+   if(profilePages()&&!directViewerSheet())returnToTVProfileTop();
+   else returnFromTVProfileChooser(()=>goBack());
+   return;
+  }
+  S.profileTab='account';S.profileScroll=0;S.profileRight={};screen('profile','p-tab-account');return;
+ }
  simulateSwitch(id);
 }
 function simulateSwitch(id){
@@ -4098,12 +4124,12 @@ function activate(key){
  }
  if(key==='app-reopen'&&S.mode==='app-closed'){homeScreen();return;}
  if(key==='identity'){
-  if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);
-  else if(profilePages()&&S.auth){
-   if(leftProfileSheet()){
-    const profileEntry=S.back.findLastIndex(x=>x.mode==='profile');
-    returnFromTVProfileChooser(()=>{S.back.splice(profileEntry+1);goBack('p-tab-'+S.profileTab);});
-   }else activateProfile(S.profile);
+  if(S.mode==='profile'){
+   if(profilePages())focusTVProfileTop();
+   else putFocus('p-tab-'+S.profileTab);
+  }else if(profilePages()&&S.auth){
+   if(leftProfileSheet())returnToTVProfileTop();
+   else activateProfile(S.profile);
   }else openIdentity();
   return;
  }
@@ -4638,7 +4664,8 @@ web.addEventListener('click',e=>{
  if(id==='avatar'){
    // Hover already opens the menu. A click on that same avatar follows the profile link.
    if(W.menu&&e.detail>0&&e.pointerType!=='touch'){
-     closedHover=true;setWebMenu(false);W.page='profile';renderWeb();focusAction('avatar');
+     closedHover=true;setWebMenu(false);W.profileScroll=0;W.profileTab='account';W.profileReturn='';W.inlineStack=[];
+     W.page='profile';renderWeb();focusAction('avatar');
    }else if(profilePages()&&W.menu&&e.detail===0&&target.matches(':focus-visible')){focusAction('profile');}
     else{setWebMenu(!W.menu);closedHover=!W.menu;}
  }else if(id==='switch'){
@@ -4670,7 +4697,9 @@ web.addEventListener('click',e=>{
    if(!webIsAuth()&&id!=='home'){W.dialog='auth';renderWeb(true);web.querySelector('.web-auth input').focus();return;}
    if(id==='quick-year')return;
    const from=W.page,next=webProfileRoutes[id]||id;
-   if(next==='profile'&&target?.closest('.web-popper')){closedHover=true;setWebMenu(false);}
+   if(next==='profile'&&target?.closest('.web-popper')){
+    closedHover=true;setWebMenu(false);W.profileScroll=0;W.profileTab='account';W.profileReturn='';
+   }
    if(profile328Enabled()&&from==='profile'&&next!=='profile'&&next!=='home')W.profileReturn=id;
    if(next==='plan')W.planFrom=from==='subs'?'subs':'profile';
    const returningToSubs=next==='subs'&&!!storefrontPlan(from,true);
