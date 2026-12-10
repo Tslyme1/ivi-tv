@@ -1634,20 +1634,23 @@
 }
 /* Screen-level motion leaves focus and both navigation trees live. */
 .profile-screen-enter{animation:profile-screen-in 245ms cubic-bezier(.22,.72,.24,1) both}
-/* Cover the previous scene completely before revealing the profile. Keep the viewport chrome anchored. */
-:root{--profile-entry-darken:160ms;--profile-entry-slide:340ms;--profile-entry-ease:cubic-bezier(.25,.65,.25,1)}
-.tv .context.profile-root-enter::before{content:"";position:absolute;inset:0;background:#000;pointer-events:none;animation:profile-screen-in var(--profile-entry-darken) ease-in-out both}
-.tv .profile-root-enter>.profile-view,.web-preview>main.profile-root-enter{animation:profile-screen-in var(--profile-entry-slide) var(--profile-entry-ease) var(--profile-entry-darken) both}
-.profile-root-enter .profile-layout{animation:profile-root-slide var(--profile-entry-slide) var(--profile-entry-ease) var(--profile-entry-darken) both}
+/* Fade the intact TV scene to black before swapping it for Profile. */
+:root{--profile-entry-time:340ms;--profile-entry-ease:ease-in-out}
+.tv-profile-curtain{position:absolute;inset:0;z-index:1000;background:#000}
+.tv[data-profile-cut] :is(.rail,.rail *,.rail-mask,.shade,.tv-brand-word){transition:none!important}
+.tv .profile-root-enter:not(.profile-cover-in)>.profile-view{animation:profile-screen-in var(--profile-entry-time) var(--profile-entry-ease) both}
+.web-preview>main.profile-root-enter{animation:profile-screen-in var(--profile-entry-time) var(--profile-entry-ease) var(--profile-entry-time) both}
+.profile-root-enter .profile-layout{animation:profile-root-slide var(--profile-entry-time) var(--profile-entry-ease) both}
+.web-preview .profile-root-enter .profile-layout{animation-delay:var(--profile-entry-time)}
 @keyframes profile-root-slide{from{transform:translateX(32px)}to{transform:none}}
 .context.is-leaving.profile-screen-exit{z-index:4}
 .context.profile-screen-exit:is(.is-leaving) > :is(.sheet,.auth-page){animation:none}
 .profile-screen-exit{animation:profile-screen-out 225ms cubic-bezier(.32,.08,.28,1) both}
 .web-preview.web-profile-outgoing{z-index:9;pointer-events:none;scrollbar-width:none;overflow:hidden}
-.web-profile-outgoing.profile-entry-old{animation-duration:var(--profile-entry-darken);animation-timing-function:ease-in-out}
+.web-profile-outgoing.profile-entry-old{animation-duration:var(--profile-entry-time);animation-timing-function:var(--profile-entry-ease)}
 @keyframes profile-screen-in{from{opacity:0}to{opacity:1}}
 @keyframes profile-screen-out{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.tv .context.profile-root-enter::before,.tv .profile-root-enter>.profile-view,.web-preview>main.profile-root-enter,.profile-root-enter .profile-layout{animation:none}}
+@media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.tv .profile-root-enter:not(.profile-cover-in)>.profile-view,.web-preview>main.profile-root-enter,.profile-root-enter .profile-layout{animation:none}}
 /* Profile sheets reuse the pairing plate and the same compact action. */
 .local-drawer.gift-pairing .local-detail-head,.local-drawer.profile-pairing .local-detail-head{padding-bottom:0}
 .local-drawer .pairing-sub,.local-drawer.profile-chooser .sub,.web-preview .device-list-layout .device-list-sub{color:#b0aeb3;font-size:13px;line-height:18px;font-weight:400}
@@ -3765,7 +3768,43 @@ function retireScreen(node,after=()=>{}){
  const motion=node.getAnimations().find(animation=>animation.animationName==='profile-screen-out');
  if(motion)motion.finished.then(remove,remove);else remove();
 }
-function render(){
+let tvProfileEntry;
+function clearTVProfileEntry(entry=tvProfileEntry){
+ if(!entry||tvProfileEntry!==entry)return;
+ tvProfileEntry=null;
+ entry.motion?.cancel();
+ entry.curtain.remove();
+ tv.removeAttribute('data-profile-cut');
+}
+function beginTVProfileEntry(commit){
+ const curtain=document.createElement('div');
+ curtain.className='tv-profile-curtain';
+ curtain.setAttribute('aria-hidden','true');
+ tv.append(curtain);
+ const styles=getComputedStyle(tv);
+ const timing={duration:parseFloat(styles.getPropertyValue('--profile-entry-time')),easing:styles.getPropertyValue('--profile-entry-ease').trim(),fill:'both'};
+ const entry=tvProfileEntry={curtain,phase:'cover',motion:curtain.animate({opacity:[0,1]},timing)};
+ entry.motion.finished.then(()=>{
+  if(tvProfileEntry!==entry||entry.phase!=='cover')return;
+  entry.phase='reveal';
+  tv.setAttribute('data-profile-cut','');
+  commit();
+  curtain.style.pointerEvents='none';
+  const covered=entry.motion;
+  entry.motion=curtain.animate({opacity:[1,0]},timing);
+  covered.cancel();
+  entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
+ },()=>{});
+}
+function cancelTVProfileCover(){
+ const entry=tvProfileEntry;
+ if(!entry||entry.phase!=='cover')return;
+ entry.phase='cancel';
+ entry.motion.reverse();
+ entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
+}
+function render(profileCovered=false){
+ if(tvProfileEntry&&!profileCovered&&(tvProfileEntry.phase!=='reveal'||S.mode!=='profile'))clearTVProfileEntry();
  const previousMode=tv.dataset.mode,previousDepth=tv.dataset.depth;
  tv.dataset.mode=S.mode;
  const depth=S.mode.startsWith('invite-')?'base':S.mode==='home'?(S.area==='rail'?'rail':'base'):S.mode==='profile'||S.mode==='profile-info'||['subscriptions-all','gup','gup-pay','gup-confirm'].includes(S.mode)||S.mode==='loading'||AUTH_MODES.has(S.mode)?'base':'context';
@@ -3802,6 +3841,8 @@ function render(){
    }
    if(old&&keepProfile&&old.querySelector('.profile-layout')){
     old.className='context profile-underlay';old.inert=true;old.setAttribute('aria-hidden','true');
+   }else if(old&&profileCovered){
+    old.remove();
    }else if(old){
     old.className='context is-leaving'+(outgoing?' profile-screen-exit':retained&&S.mode==='profile'&&['chooser','share','gift'].includes(previousMode)?' chooser-over-profile':'');old.inert=true;old.setAttribute('aria-hidden','true');
     old.querySelectorAll('[id],[aria-current]').forEach(el=>{el.removeAttribute('id');el.removeAttribute('aria-current');});
@@ -3815,6 +3856,7 @@ function render(){
     if(S.mode!=='home'){
      const node=document.createElement('div');node.className='context is-current';
      if(profileMotion&&!outgoing&&(S.mode==='profile'||keepProfile))node.classList.add(S.mode==='profile'?'profile-root-enter':'profile-screen-enter');
+     if(profileCovered)node.classList.add('profile-cover-in');
      node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled()&&!leftProfileSheet());
       node.toggleAttribute('data-footer-chooser',S.mode==='chooser'&&footerViewerOpen());
       const direct=directViewerSheet();node.toggleAttribute('data-profile-picker-direct',direct);
@@ -3893,8 +3935,16 @@ function revealFamily(el){
  if(Math.abs(target-scroller.scrollTop)>1)scroller.scrollTo({top:Math.max(0,target),behavior:reduce||viewerRingOutside?'instant':'smooth'});
 }
 function screen(mode,focus,{push=true,beforeRender,viewerFooter=false,profilePicker=false}={}){
- if(push)S.back.push({viewerFooter,profilePicker,mode:S.mode,focus:viewerFooter?'identity':S.focus,area:S.area,extended:S.extended,lang:S.lang,shift:S.shift,symbols:S.symbols,value:S.value,error:S.error,drawerFocus:S.drawerFocus});
- S.mode=mode;S.focus=focus;S.drawerFocus=nkeys.includes(focus)||focus==='identity-switch'?'':focus;S.area='dialog';S.extended=mode!=='profile'&&mode!=='loading';beforeRender?.();render();
+ const commit=(profileCovered=false)=>{
+  if(push)S.back.push({viewerFooter,profilePicker,mode:S.mode,focus:viewerFooter?'identity':S.focus,area:S.area,extended:S.extended,lang:S.lang,shift:S.shift,symbols:S.symbols,value:S.value,error:S.error,drawerFocus:S.drawerFocus});
+  S.mode=mode;S.focus=focus;S.drawerFocus=nkeys.includes(focus)||focus==='identity-switch'?'':focus;S.area='dialog';S.extended=mode!=='profile'&&mode!=='loading';beforeRender?.();render(profileCovered);
+ };
+ const fromHome=S.mode==='home'||(S.mode==='chooser'&&!S.back.some(x=>x.mode==='profile'));
+ if(mode==='profile'&&fromHome&&profile328Enabled()&&!reducedMotion()){
+  if(!tvProfileEntry)beginTVProfileEntry(()=>commit(true));
+  return;
+ }
+ commit();
 }
 function homeScreen(focus='watch',area='hero'){
  S.mode='home';S.focus=focus;S.area=area;S.extended=area==='rail';S.back=[];render();
@@ -4034,6 +4084,10 @@ const nkeys=['nav-search','nav-home','nav-tv','nav-kid','identity'];
 function steer(k){
  const remoteKey=document.querySelector('[data-remote="'+k+'"]');
  if(remoteKey){remoteKey.classList.add('is-used');clearTimeout(remoteKey.releaseTimer);remoteKey.releaseTimer=setTimeout(()=>remoteKey.classList.remove('is-used'),110);}
+ if(tvProfileEntry&&tvProfileEntry.phase!=='reveal'){
+  if(k==='Escape')cancelTVProfileCover();
+  return;
+ }
  if(S.mode==='loading')return;
  if(k==='Escape'){goBack();return;}
  if(k==='Enter'){if(document.activeElement.matches('.local-form input'))submitLocal(document.activeElement.form,false);else if(S.focus==='auth-input')authSubmit();else activate(S.focus);return;}
