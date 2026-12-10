@@ -1843,7 +1843,11 @@
 .controls{display:grid;grid-template-rows:1fr auto 1fr;font-size:clamp(13px,1vw,16px);line-height:1.28;min-height:0;contain:size;padding:20px 20px 20px 12px}
 .controls .lab-actions{grid-row:1;align-self:start;gap:30px}
 .controls .remote{grid-row:2;align-self:center;justify-self:center;margin:0;width:min(100%,196px)}
-.controls .aux-controls{grid-row:3;align-self:end;margin-top:0}
+.controls .aux-controls{--aux-button:44px;grid-row:3;align-self:end;margin-top:0;grid-template-columns:minmax(0,1fr) var(--aux-button);align-items:center}
+.controls .aux-controls .control-button{height:var(--aux-button);min-height:var(--aux-button);line-height:1;padding-block:0;white-space:nowrap;box-sizing:border-box}
+.controls .aux-controls .fullscreen{width:var(--aux-button);padding-inline:0}
+.controls .aux-controls .control-button:is(:active,[aria-pressed=true]){background:#373740;color:#fff}
+@media(max-width:680px){.controls .aux-controls{--aux-button:36px;margin-inline:-9px}.controls .aux-controls .restart{font-size:12px;padding-inline:4px}}
 .controls .control-button,.controls .scenario-options button{min-height:44px}
 .controls .scenario-options button{padding:10px 9px}
 .controls .scenario-control:has(.scenario-trigger[aria-expanded=true]){z-index:9}
@@ -1868,7 +1872,7 @@
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:112px;background:#ffffff24;color:#fff}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
-.context[data-footer-chooser]>.sheet{left:198px}
+.context[data-footer-chooser]>.sheet{left:226px}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
@@ -1889,8 +1893,8 @@
 <button type="button" class="control-button quiet" id="simulate" hidden>Сымитировать вход с телефона</button></div>
 <div class="remote" aria-label="Виртуальный пульт"><div class="cross"><button data-remote="ArrowUp" aria-label="Вверх"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5-5 5 5"/></svg></button><button data-remote="ArrowLeft" aria-label="Влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5-5 5 5 5"/></svg></button><button class="ok" data-remote="Enter" aria-label="ОК">OK</button><button data-remote="ArrowRight" aria-label="Вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5 5 5-5 5"/></svg></button><button data-remote="ArrowDown" aria-label="Вниз"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5 5 5-5"/></svg></button></div><button class="remote-back" data-remote="Escape" aria-label="Назад"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5 5 9l5 4M5 9h8a3.5 3.5 0 0 1 0 7h-3"/></svg></button></div>
 <div class="aux-controls">
-<button type="button" class="control-button quiet restart" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 1.8 5m-2-5V6m0 6h6"/></svg><span>Начать сначала</span></button>
-<button type="button" class="control-button quiet fullscreen" id="full" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+<button type="button" class="control-button quiet restart" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 1.8 5m-2-5V6m0 6h6"/></svg><span>Сначала</span></button>
+<button type="button" class="control-button quiet fullscreen" id="full" title="На весь экран" aria-label="На весь экран" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 </div></aside></div><div id="announce" class="sr" role="status" aria-live="polite"></div></main>
 <script src="./tv-home-paper.js"></script>
 <script id="subscription-hd-assets" defer src="./subscription-art.js"></script>
@@ -4670,8 +4674,14 @@ document.querySelector('#restart').onclick=()=>{
  closeScenarios();if(platform==='web'){resetWeb();return;}start(selectedScenario);
 };
 simulate.onclick=()=>simulateSwitch(S.mode==='add'?'new':'dm');
-document.querySelector('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await viewport.requestFullscreen();}catch{}if(platform==='tv'&&S.focus)putFocus(S.focus);};
-document.addEventListener('fullscreenchange',scale);
+const fullscreenButton=document.querySelector('#full');
+fullscreenButton.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await viewport.requestFullscreen();}catch{}if(platform==='tv'&&S.focus)putFocus(S.focus);};
+document.addEventListener('fullscreenchange',()=>{
+ const active=document.fullscreenElement===viewport;
+ fullscreenButton.setAttribute('aria-pressed',String(active));
+ fullscreenButton.title=active?'Выйти из полноэкранного режима':'На весь экран';
+ scale();
+});
 reflectScenario();start(selectedScenario);
 if(studyQuery.get('platform')==='web')switchPlatform('web');
 </script></body></html>
