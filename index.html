@@ -3787,7 +3787,7 @@ function clearTVProfileEntry(entry=tvProfileEntry){
  if(entry.closing!==entry.motion)entry.closing?.cancel();
  tv.removeAttribute('data-profile-entry-closing');
 }
-function beginTVProfileEntry(commit,{returning=false,leaving=false}={}){
+function beginTVProfileEntry(commit,{returning=false,leaving=false,lockBack=false}={}){
  const styles=getComputedStyle(tv);
  const timing={duration:parseFloat(styles.getPropertyValue('--profile-entry-time')),easing:styles.getPropertyValue('--profile-entry-ease').trim(),fill:'both'};
  const sheet=contextSlot.querySelector('.is-current>.sheet');
@@ -3802,7 +3802,7 @@ function beginTVProfileEntry(commit,{returning=false,leaving=false}={}){
  const source=leaving?contextSlot.querySelector('.is-current .profile-reader,.profile-underlay .profile-reader'):homeSlot;
  const motion=returning?closing:source?.animate({opacity:[getComputedStyle(source).opacity,0]},timing);
  if(!motion){tv.removeAttribute('data-profile-entry-closing');commit();return;}
- const entry=tvProfileEntry={phase:'cover',motion,closing};
+ const entry=tvProfileEntry={phase:'cover',motion,closing,lockBack};
  motion.finished.then(()=>{
   if(tvProfileEntry!==entry||entry.phase!=='cover')return;
   if(leaving){
@@ -3834,10 +3834,10 @@ function beginTVProfileEntry(commit,{returning=false,leaving=false}={}){
   entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
  },()=>{});
 }
-function leaveTVProfile(commit){
+function leaveTVProfile(commit,{lockBack=false}={}){
  if(!profile328Enabled()||reducedMotion()||!contextSlot.querySelector('.is-current .profile-reader,.profile-underlay .profile-reader')){commit();return;}
  if(tvProfileEntry?.phase==='reveal')clearTVProfileEntry();
- if(!tvProfileEntry)beginTVProfileEntry(commit,{leaving:true});
+ if(!tvProfileEntry)beginTVProfileEntry(commit,{leaving:true,lockBack});
 }
 function returnFromTVProfileChooser(commit){
  if(!profile328Enabled()||reducedMotion()||directViewerSheet()){commit();return;}
@@ -4029,6 +4029,11 @@ function goBack(override){
    if(closeLocalDetail(false))return;
    const section=get(S.focus)?.closest('.profile-section');
    if(section){putFocus('p-tab-'+section.dataset.profilePane);return;}
+   if(profilePages()){
+    // The chooser is a transient entry point, not the Profile page's back destination.
+    leaveTVProfile(()=>homeScreen(),{lockBack:true});
+    return;
+   }
  }
  if(S.mode!=='home'){
    const prev=S.back.at(-1),apply=()=>{
@@ -4164,7 +4169,7 @@ function steer(k){
  const remoteKey=document.querySelector('[data-remote="'+k+'"]');
  if(remoteKey){remoteKey.classList.add('is-used');clearTimeout(remoteKey.releaseTimer);remoteKey.releaseTimer=setTimeout(()=>remoteKey.classList.remove('is-used'),110);}
  if(tvProfileEntry&&tvProfileEntry.phase!=='reveal'){
-  if(k==='Escape')cancelTVProfileCover();
+  if(k==='Escape'&&!tvProfileEntry.lockBack)cancelTVProfileCover();
   return;
  }
  if(S.mode==='loading')return;
