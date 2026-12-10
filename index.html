@@ -1892,13 +1892,13 @@
 }
 .rail.has-guest-entry .identity{height:40px;padding:0 12px;transition:width var(--move),color 160ms ease}
 .rail.has-guest-entry .identity:not([data-focus]){background:transparent;color:#a8a6ac}
-.rail.has-viewer-switch .identity-switch{position:absolute;left:calc(16px + var(--identity-expanded-width,132px));bottom:24px;width:48px;height:48px;display:flex;align-items:center;gap:7px;overflow:hidden;padding:0 8px 0 10px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:left var(--move),width var(--move),opacity 160ms ease,background 160ms ease,color 160ms ease}
+.rail.has-viewer-switch .identity-switch{position:absolute;left:calc(14px + var(--identity-expanded-width,132px));bottom:24px;width:48px;height:48px;display:flex;align-items:center;gap:7px;overflow:hidden;padding:0 8px 0 2px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:left var(--move),width var(--move),padding-left var(--move),opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
 .rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:inherit;font-weight:500;opacity:0;transform:translateX(-4px);transition:opacity 160ms ease,transform var(--move)}
 .rail.has-viewer-switch.compact .identity-switch{opacity:0;visibility:hidden;pointer-events:none}
 .rail.has-viewer-switch[data-viewer-open] .identity{width:48px}
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
-.rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:120px;background:#ffffff24;color:#fff}
+.rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:120px;padding-left:10px;background:#ffffff24;color:#fff}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
 .sheet.viewer-chooser{left:max(192px,calc(var(--identity-expanded-width,132px) + 32px));--viewer-avatar-size:56px;--viewer-row-gap:24px}
 /* Five complete rows with room for the focus ring and a soft leading edge. */
