@@ -69,9 +69,10 @@
 .share .qr{background:linear-gradient(140deg,#ffffff31,#ffffff1e);border-radius:25px;box-shadow:none}
 .share .qr svg>rect:first-child{fill:transparent}
 .tv[data-mode^="invite-"] [data-rail]{visibility:hidden}
-.invite-phone .auth-keyboard{top:222px;left:324px;right:324px;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.invite-phone .invite-controls{position:absolute;inset:auto 324px 24px;display:grid;--invite-gap:7px;gap:var(--invite-gap)}
+.invite-phone .auth-keyboard{position:static;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--invite-gap)}
 .invite-phone .auth-key{height:39px}
-.invite-phone .auth-continue{top:444px;left:324px;width:312px;height:40px}
+.invite-phone .auth-continue{position:static;width:100%;height:40px}
 .invite-phone .invite-digits{position:absolute;top:147px;left:260px;width:440px;text-align:center;font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
 .invite-digits .pending{color:#686868}
 .invite-digits input{position:absolute;inset:0;width:100%;opacity:0}
@@ -97,7 +98,7 @@
 .tv-brand{position:absolute;left:16px;top:28px;width:32px;height:32px;object-fit:contain;z-index:5;pointer-events:none}
 .tv-brand-word{position:absolute;left:41.373134px;top:28px;width:35.323px;height:32px;object-fit:contain;opacity:0;transition:opacity 175ms ease;z-index:5;pointer-events:none}
 .tv-brand-word[data-visible]{opacity:1}
-.tv-brand[hidden],.tv-brand-word[hidden],.tv:is([data-mode=manual],[data-mode=form],[data-mode=child],[data-mode=promo])>:is(.tv-brand,.tv-brand-word){display:none}
+.tv-brand[hidden],.tv-brand-word[hidden],.tv:is([data-mode=manual],[data-mode=form],[data-mode=child],[data-mode=promo],[data-mode^="invite-"])>:is(.tv-brand,.tv-brand-word){display:none}
 .posters button{text-shadow:0 1px 3px #000;background-image:linear-gradient(0deg,#100f17 15%,transparent 100%),none;background-size:auto,860px 120px}
 .posters button:nth-child(2){background-position:0 0,-218px top}.posters button:nth-child(3){background-position:0 0,-436px top}.posters button:nth-child(4){background-position:0 0,-654px top}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
@@ -2063,7 +2064,7 @@ function phoneMask(v,showMissing=false){
 }
 function invitePhone(){
  const keys=inviteDigits.map((v,i)=>button('invite-key-'+v,v==='clear'?'×':v==='erase'?'⌫':v,'auth-key','data-row="'+Math.floor(i/3)+'"'+(v==='clear'?' aria-label="Очистить номер"':v==='erase'?' aria-label="Удалить цифру"':''))).join('');
- return '<section class="auth-page tv-auth invite-phone" aria-label="Пригласить по номеру">'+authBack()+'<header class="tv-auth-header"><h2>Пригласить по номеру</h2><p>Введите номер телефона близкого</p></header><label class="invite-digits"><span aria-hidden="true" data-invite-number></span><input id="auth-entry" data-key="auth-input" tabindex="-1" type="text" inputmode="numeric" autocomplete="off" aria-label="Номер телефона без кода +7"></label><p class="auth-error" hidden></p><div class="auth-keyboard" aria-label="Цифровая клавиатура">'+keys+'</div>'+button('auth-continue','Продолжить','auth-continue','aria-disabled="true"')+'</section>';
+ return '<section class="auth-page tv-auth invite-phone" aria-label="Пригласить по номеру">'+authBack()+'<header class="tv-auth-header"><h2>Пригласить по номеру</h2><p>Введите номер телефона близкого</p></header><label class="invite-digits"><span aria-hidden="true" data-invite-number></span><input id="auth-entry" data-key="auth-input" tabindex="-1" type="text" inputmode="numeric" autocomplete="off" aria-label="Номер телефона без кода +7"></label><p class="auth-error" hidden></p><div class="invite-controls"><div class="auth-keyboard" aria-label="Цифровая клавиатура">'+keys+'</div>'+button('auth-continue','Продолжить','auth-continue','aria-disabled="true"')+'</div></section>';
 }
 function inviteReview(done=false){
  const title=done?'Приглашение отправлено':'Проверьте номер телефона';
