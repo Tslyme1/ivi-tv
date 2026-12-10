@@ -1873,6 +1873,7 @@
 .rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:112px;background:#ffffff24;color:#fff}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
 .context[data-footer-chooser]>.sheet{left:226px}
+.context[data-profile-picker-direct]>.sheet{left:32px;right:auto}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
@@ -1987,8 +1988,9 @@ function openFooterViewer(){
  if(!quickSwitch()||!S.auth||!['home','profile'].includes(S.mode))return;
  screen('chooser','identity-switch',{viewerFooter:true});
 }
+const directViewerSheet=()=>profilePages()&&S.back.some(x=>x.profilePicker)&&['chooser','share','family','add'].includes(S.mode);
 const leftProfileChooser=()=>profilePages()&&S.mode==='chooser'&&chooserOverProfile();
-const leftProfileSheet=()=>leftProfileChooser()||profilePages()&&['share','family'].includes(S.mode)&&chooserOverProfile()&&S.back.some(x=>x.mode==='chooser');
+const leftProfileSheet=()=>directViewerSheet()||leftProfileChooser()||profilePages()&&['share','family'].includes(S.mode)&&chooserOverProfile()&&S.back.some(x=>x.mode==='chooser');
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
  if(quickSwitch())return '<section class="sheet" id="tv-chooser" aria-label="Кто смотрит Иви?"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
@@ -3685,7 +3687,7 @@ function syncTVRail(){
   sheetShade.toggleAttribute('data-left-profile-chooser',leftProfileSheet());
  }
  const standaloneSubscriptions=profile328Enabled()&&S.mode==='subscriptions-all';
- rail.hidden=profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed'||standaloneSubscriptions;
+ rail.hidden=directViewerSheet()||profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed'||standaloneSubscriptions;
  tv.toggleAttribute('data-sub-storefront',standaloneSubscriptions);
  tvBrand.hidden=tvBrandWord.hidden=rail.hidden;
  rail.inert=rail.hidden||S.mode==='loading'||S.mode.startsWith('invite-')||AUTH_MODES.has(S.mode);
@@ -3748,7 +3750,10 @@ function render(){
      if(profileMotion&&!outgoing&&(S.mode==='profile'||keepProfile))node.classList.add('profile-screen-enter');
      node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled()&&!leftProfileSheet());
       node.toggleAttribute('data-footer-chooser',S.mode==='chooser'&&footerViewerOpen());
-     node.innerHTML=layers[S.mode]?.()??'';contextSlot.append(node);initProfileScroll(node);
+      const direct=directViewerSheet();node.toggleAttribute('data-profile-picker-direct',direct);
+     node.innerHTML=layers[S.mode]?.()??'';
+     if(direct){const drawer=node.querySelector('.sheet');drawer?.setAttribute('role','dialog');drawer?.setAttribute('aria-modal','true');}
+     contextSlot.append(node);initProfileScroll(node);
      const g=node.querySelector('.gup-scroll');
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
      const fs=node.querySelector('.family-scroll');if(fs)fs.addEventListener('scroll',()=>fs.classList.toggle('is-scrolled',fs.scrollTop>3),{passive:true});
@@ -3811,8 +3816,8 @@ function revealFamily(el){
  else if(bottom>target+visible-26)target=bottom-visible+26;
  if(Math.abs(target-scroller.scrollTop)>1)scroller.scrollTo({top:Math.max(0,target),behavior:reduce?'instant':'smooth'});
 }
-function screen(mode,focus,{push=true,beforeRender,viewerFooter=false}={}){
- if(push)S.back.push({viewerFooter,mode:S.mode,focus:viewerFooter?'identity':S.focus,area:S.area,extended:S.extended,lang:S.lang,shift:S.shift,symbols:S.symbols,value:S.value,error:S.error,drawerFocus:S.drawerFocus});
+function screen(mode,focus,{push=true,beforeRender,viewerFooter=false,profilePicker=false}={}){
+ if(push)S.back.push({viewerFooter,profilePicker,mode:S.mode,focus:viewerFooter?'identity':S.focus,area:S.area,extended:S.extended,lang:S.lang,shift:S.shift,symbols:S.symbols,value:S.value,error:S.error,drawerFocus:S.drawerFocus});
  S.mode=mode;S.focus=focus;S.drawerFocus=nkeys.includes(focus)||focus==='identity-switch'?'':focus;S.area='dialog';S.extended=mode!=='profile'&&mode!=='loading';beforeRender?.();render();
 }
 function homeScreen(focus='watch',area='hero'){
@@ -3849,7 +3854,7 @@ function activateProfile(id){
  simulateSwitch(id);
 }
 function simulateSwitch(id){
- const profileSource=quickSwitch()?S.back.findIndex(entry=>entry.mode==='profile'):-1;
+ const profileSource=(quickSwitch()||directViewerSheet())?S.back.findIndex(entry=>entry.mode==='profile'):-1;
  const history=profileSource>=0?S.back.slice(0,profileSource):null;
  const version=++seq;S.auth=true;S.profile=id;
  if(id==='new')S.extra=true;
@@ -3876,7 +3881,11 @@ function activate(key){
    if(section)changeProfileTab(section);
    showLocalDetail(false,key==='quick-share'?'share-profile':key,key);return;
   }
-  if(key==='switch'){openIdentity();return;}
+  if(key==='switch'){
+   if(profilePages()&&S.auth){const first=chooserIds()[0];screen('chooser',first?'person-'+first:'add',{profilePicker:true});}
+   else openIdentity();
+   return;
+  }
   if(key==='quick-share'||key==='share-profile'){screen('share','back');return;}
   if(key==='quick-gift'){screen('gift','gift-done');return;}
   if(localDetailAction(key,false,get(key)))return;
@@ -3952,7 +3961,7 @@ function steer(k){
  if(S.mode==='loading')return;
  if(k==='Escape'){
   // Back returns to the rail. The chooser remains visible while its avatar has focus.
-  if(quickSwitch()&&S.mode==='chooser'&&(footerViewerOpen()||S.back.at(-1)?.focus==='switch')){goBack();return;}
+  if(S.mode==='chooser'&&(directViewerSheet()||quickSwitch()&&footerViewerOpen())){goBack();return;}
    if(profilePages()&&S.mode==='chooser'&&(S.back.at(-1)?.mode==='home'||leftProfileChooser())){
    if(!nkeys.includes(S.focus)){S.drawerFocus=S.focus;putFocus('identity');return;}
    if(S.focus==='identity'){putFocus('identity');return;}
@@ -4001,6 +4010,9 @@ function steer(k){
  if(S.mode==='subscriptions-all'){if(up||down)moveList(['back','profile-plan','plan-amediateka','plan-start'],delta);return;}
  const keys={chooser:quickSwitch()?[...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add']:[...(chooserOverProfile()&&!leftProfileChooser()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
  if(!keys)return;
+ if(directViewerSheet()&&S.mode==='chooser'){
+  if(left){goBack();return;}if(up||down)moveList(keys,delta);return;
+ }
  if(footerViewerOpen()&&S.mode==='chooser'){
   if(S.focus==='identity-switch'){
    if(up||left){goBack('identity');return;}
