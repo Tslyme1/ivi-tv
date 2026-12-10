@@ -95,7 +95,7 @@
 .rail.compact .logo.compact-mark{width:32px;height:32px;clip-path:none;opacity:1;object-fit:contain}
 /* The TV brand belongs to the canvas, not either navigation state. */
 .tv-brand{position:absolute;left:16px;top:28px;width:32px;height:32px;object-fit:contain;z-index:5;pointer-events:none}
-.tv-brand-word{position:absolute;left:50px;top:28px;width:35.323px;height:32px;object-fit:contain;opacity:0;transition:opacity 175ms ease;z-index:5;pointer-events:none}
+.tv-brand-word{position:absolute;left:41.373134px;top:28px;width:35.323px;height:32px;object-fit:contain;opacity:0;transition:opacity 175ms ease;z-index:5;pointer-events:none}
 .tv-brand-word[data-visible]{opacity:1}
 .tv-brand[hidden],.tv-brand-word[hidden],.tv:is([data-mode=manual],[data-mode=form],[data-mode=child],[data-mode=promo],[data-mode=viewer-pin])>:is(.tv-brand,.tv-brand-word){display:none}
 .posters button{text-shadow:0 1px 3px #000;background-image:linear-gradient(0deg,#100f17 15%,transparent 100%),none;background-size:auto,860px 120px}
@@ -1852,9 +1852,9 @@
 .rail.has-viewer-switch .identity{transition:width var(--move),bottom var(--move),background 160ms ease,color 160ms ease}
 .rail:not(.compact) .identity{height:48px;padding:8px}
 .rail.has-viewer-switch:not(.compact) .identity{bottom:72px}
-.rail.has-viewer-switch .identity-switch{position:absolute;left:12px;bottom:24px;width:168px;height:40px;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 8px 0 14px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:opacity 160ms ease,background 160ms ease,color 160ms ease}
+.rail.has-viewer-switch .identity-switch{position:absolute;left:12px;bottom:24px;width:124px;height:40px;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 8px 0 14px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
-.rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:13px;font-weight:600}
+.rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:inherit;font-weight:500}
 .rail.has-viewer-switch.compact .identity-switch{opacity:0;visibility:hidden;pointer-events:none}
 .rail.has-viewer-switch[data-viewer-open] .identity{width:48px}
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
@@ -1975,7 +1975,7 @@ const rail=()=>{
  const compact=!S.extended||S.mode==='profile'||S.mode==='loading';
  const withSwitch=quickSwitch()&&S.auth;
  return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?(quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ')+escapeHtml(profile().name):'Войти')+'"')+
- (withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить профиль</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'')+'</nav>';
+ (withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'')+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
 const footerViewerOpen=()=>quickSwitch()&&S.auth&&['chooser','add','share','family'].includes(S.mode)&&S.back.some(x=>x.viewerFooter);
