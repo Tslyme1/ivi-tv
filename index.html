@@ -1413,6 +1413,7 @@
 }
 [data-ui-version=nebula] .tv .profile-nav-replace .profile-menu::before{inset-inline-start:-12px}
 @container(max-width:720px){[data-ui-version=nebula] .web-preview .profile-328 .profile-menu::before{display:none}}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab:is([data-focus],:focus-visible){background:transparent}
 [data-profile-pages=true] .web-preview .profile-on-web.profile-328 .profile-menu::before{display:none}
 @container(min-width:721px){[data-profile-pages=true] .web-preview .is-profile .profile-on-web.profile-328{padding-inline-start:32px}}
 /* Fill and outline use the same shape, with extra room below the label. */
@@ -3159,7 +3160,7 @@ function focusDetail(isWeb,key){
  const attr=isWeb?'data-web-action':'data-key';
  const selector='['+attr+']';
  const el=(key&&d.querySelector('['+attr+'="'+key+'"]'))||d.querySelector('.local-detail-body :is('+selector+(isWeb?', a[href], input':'')+'):not([disabled],[aria-disabled=true],[hidden],[inert] *)')||d.querySelector('['+attr+'="inline-back"],['+attr+'="inline-profile-root"]');
- if(isWeb)(el||d).focus({preventScroll:true});
+ if(isWeb){(el||d).focus({preventScroll:true});if(el&&d.matches('.profile-subpage'))revealLocalDetailFocus(d,el);}
  else if(el)putFocus(el.dataset.key);
  else{
   for(const old of tv.querySelectorAll('[data-focus]')){old.removeAttribute('data-focus');old.tabIndex=-1;}
@@ -3482,7 +3483,7 @@ function moveProfile(k){
  if(tabs.includes(S.focus)){
    if(right){
     const region=S.focus==='profile-parent-back'?S.profileTab:S.focus==='switch'?'account':S.focus.slice(6);
-    if(d){if(region===S.profileTab)focusDetail(false);return;}
+    if(d){if(d.matches('.profile-subpage')||region===S.profileTab)focusDetail(false);return;}
     const sec=getProfileSection(region),first=sec?.querySelector('[data-key]');
     const entry=profile328Enabled()&&S.focus.startsWith('p-tab-')?profileEntryRow(region):null;
     const remembered=S.profileRight[region];
@@ -4288,7 +4289,7 @@ web.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&d&&!W.menu&&!W.dialog){e.preventDefault();closeLocalDetail(true);return;}
  if(d&&profile?.contains(e.target)&&!e.target.matches('input')&&/^Arrow/.test(e.key)){
   const tab=e.target.closest('.profile-tab'), current=profile.querySelector('.profile-tab[aria-current="location"]');
-  if(tab&&e.key==='ArrowRight'){e.preventDefault();if(tab===current)focusDetail(true);return;}
+  if(tab&&e.key==='ArrowRight'){e.preventDefault();if(d.matches('.profile-subpage')||tab===current)focusDetail(true);return;}
   if(!tab&&e.key==='ArrowLeft'&&e.target.closest('.local-detail-head,.profile-page-head')&&!d.classList.contains('local-drawer')&&current){
    e.preventDefault();current.focus({preventScroll:true});return;
   }
