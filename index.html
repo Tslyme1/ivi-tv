@@ -1235,9 +1235,11 @@
 [data-profile-pages=true] .tv .context>.sheet:is(.login,.add,.gift-pairing,.share) .pair>.qr{width:min(230px,100%);height:auto;aspect-ratio:1}
 [data-profile-pages=true] .profile-328 .profile-subpage.gift-pairing{--page-content:100%;display:flex;flex-direction:column}
 [data-profile-pages=true] .profile-328 .profile-subpage.gift-pairing .profile-page-head{flex:none}
-[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.gift-pairing{
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage:is(.gift-pairing,.kids-list){
  inset-block-end:calc(-1 * var(--profile-scroll-inset-bottom,0px));
- padding-block-end:var(--profile-divider-gutter,24px);
+ padding-block-end:var(--profile-divider-gutter,24px)
+}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.gift-pairing{
  --profile-qr-size:clamp(184px,calc(100cqh - 272px - var(--profile-scroll-inset-bottom,0px) - var(--profile-divider-gutter,24px) + 24px),238px)
 }
 [data-profile-pages=true] .profile-328 .profile-subpage.gift-pairing .local-detail-body{flex:1 0 auto;align-items:flex-start}
@@ -1283,7 +1285,7 @@
 [data-profile-pages=true] .profile-328 .profile-subpage.kids-list .profile-page-head{flex:none}
 [data-profile-pages=true] .profile-328 .profile-subpage.kids-list .local-detail-body{flex:1 0 auto}
 [data-profile-pages=true] .profile-328 .profile-subpage.kids-list .kids-list-footer{display:flex;justify-content:flex-start;align-items:center;margin-block-start:auto}
-[data-profile-pages=true] .profile-328 .profile-subpage.kids-list .kids-list-footer .local-button{flex:0 1 auto;width:fit-content;max-width:100%;margin:0}
+[data-profile-pages=true] .profile-328 .profile-subpage.kids-list .kids-list-footer .local-button{flex:0 1 auto;width:fit-content;max-width:100%;min-height:40px;margin:0}
 [data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.family :is(.family-list,.family-action) .person:is([data-focus],:focus-visible){background:transparent;outline:0;box-shadow:none}
 [data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.family :is(.family-list,.family-action) .person:is([data-focus],:focus-visible) .avatar{box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
 [data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage[data-detail=family-profile]{inset-block-end:calc(-1 * var(--profile-scroll-inset-bottom));padding-block-end:24px}
