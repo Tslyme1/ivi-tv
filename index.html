@@ -1960,25 +1960,35 @@
 .rail.has-rail-kids[data-kids-open] .rail-child .profile-row-label,
 .web-account-menu .account-profile-v3:is(:hover,:focus-visible) .profile-row-label,
 .web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-child-v3 .profile-row-label{grid-template-columns:1fr;opacity:1;margin-inline:8px 4px}
-.rail.has-rail-kids.compact .rail-profile-row .identity-switch{visibility:hidden;opacity:0;pointer-events:none}
-.rail-profile-preview,.account-profile-preview{position:absolute;top:8px;left:22px;z-index:-1;pointer-events:none;transition:opacity 105ms ease,transform 170ms ease}
+.rail.has-rail-kids.compact .rail-profile-row .identity-switch,
+.rail.has-rail-kids:not([data-viewer-open]):not(:has(.identity[data-focus])) .rail-profile-row .identity-switch,
+.web-account-menu .account-profile-primary:not(:hover):not(:focus-within) .account-switch{visibility:hidden;opacity:0;pointer-events:none}
+.rail-profile-preview,.account-profile-preview{position:absolute;top:8px;left:22px;display:flex;z-index:-1;pointer-events:none;transition:opacity 200ms ease,transform 310ms cubic-bezier(.22,.61,.36,1)}
 .rail-profile-preview>.avatar,.account-profile-preview>.avatar{border:2px solid #171717;box-sizing:border-box}
+:is(.rail-profile-preview,.account-profile-preview)>.avatar+.avatar{margin-left:-22px}
 .rail.has-rail-kids.compact .rail-profile-preview,.rail.has-rail-kids[data-kids-open] .rail-profile-preview,
 .web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-profile-preview{opacity:0;transform:translateX(-7px)}
 .rail-profile-primary:has(.rail-profile-preview) .identity-switch{margin-left:7px;transition:margin 170ms ease}
 .rail.has-rail-kids[data-kids-open] .rail-profile-primary .identity-switch{margin-left:0}
 .rail.has-rail-kids .rail-profile-row .identity-switch{padding-left:6px}
 .rail.has-rail-kids[data-viewer-open] .rail-profile-row .identity-switch{padding-left:10px}
-.rail.has-rail-kids .rail-list{transition:transform 185ms cubic-bezier(.2,.7,.2,1)}
+.rail.has-rail-kids .rail-list{transition:transform 320ms cubic-bezier(.22,.61,.36,1)}
+.rail.has-rail-kids[data-kids-open]:has(.rail-child:nth-child(4)) .rail-list{gap:4px}
 .rail.has-rail-kids[data-kids-open] .rail-list{transform:translateY(calc(-1 * var(--rail-menu-lift,0px)))}
 .rail-kids-expand,.account-kids-expand{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateY(-5px);
- transition:grid-template-rows 185ms cubic-bezier(.2,.7,.2,1),opacity 130ms ease,transform 185ms cubic-bezier(.2,.7,.2,1),visibility 0s 185ms}
+ transition:grid-template-rows 320ms cubic-bezier(.22,.61,.36,1),opacity 225ms ease,transform 320ms cubic-bezier(.22,.61,.36,1),visibility 0s 320ms}
 .rail.has-rail-kids[data-kids-open] .rail-kids-expand,.web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-kids-expand{
  grid-template-rows:1fr;opacity:1;visibility:visible;transform:none;transition-delay:0s
 }
 .rail-kids-list,.account-kids-v3{min-height:0;overflow:hidden;display:grid;justify-items:start;gap:4px}
 .rail-kids-expand{margin-inline:-4px}
 .rail-kids-list>button{margin:4px}
+:is(.rail-kids-list,.account-kids-v3)>button{opacity:0;transform:translateY(-8px);transition:opacity 185ms ease,transform 290ms cubic-bezier(.22,.61,.36,1),background 160ms ease}
+:is(.rail-kids-list,.account-kids-v3)>button:nth-child(2){--kid-delay:28ms}
+:is(.rail-kids-list,.account-kids-v3)>button:nth-child(3){--kid-delay:56ms}
+:is(.rail-kids-list,.account-kids-v3)>button:nth-child(4){--kid-delay:84ms}
+.rail.has-rail-kids[data-kids-open] .rail-kids-list>button,
+.web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-kids-v3>button{opacity:1;transform:none;transition-delay:var(--kid-delay,0ms),var(--kid-delay,0ms),0s}
 .rail.has-rail-kids:not([data-kids-open]) .rail-child{pointer-events:none}
 [data-switch-study=kids-rail] .web-account-menu{width:min(380px,80cqw)}
 .web-account-menu .account-footer-v3{display:grid;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff20}
@@ -1987,7 +1997,7 @@
 .web-account-menu .account-footer-v3 :is(.account-profile-v3,.account-child-v3):is(:hover,:focus-visible){background:#ffffff24;box-shadow:inset 0 0 0 1px #fff}
 .web-account-menu .account-footer-v3 .avatar{width:32px;height:32px;font-size:16px;flex:none}
 .web-account-menu .account-profile-preview{top:4px}
-@media(prefers-reduced-motion:reduce){.rail.has-rail-kids .rail-list,.rail-kids-expand,.account-kids-expand,.rail-profile-preview,.account-profile-preview,.rail-profile-primary .identity-switch{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.rail.has-rail-kids .rail-list,.rail-kids-expand,.account-kids-expand,.rail-profile-preview,.account-profile-preview,.rail-profile-primary .identity-switch,.rail-kids-list>button,.account-kids-v3>button{transition:none!important}}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
 </style></head>
@@ -2026,7 +2036,7 @@ const railIcon=id=>{
 };
 const subscriptionsGlyph=()=>'<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6.25"/><rect x="17.3" y="1.3" width="13.4" height="12.5" rx="4.3" transform="rotate(5 24 7.5)"/><rect x="1.2" y="17.3" width="12.6" height="13.4" rx="4.1" transform="rotate(5 7.5 24)"/><path d="M24.2 17c.85 3.8 2.85 5.85 6.55 6.65-3.7.85-5.7 2.95-6.55 6.65-.85-3.7-2.85-5.8-6.55-6.65 3.7-.8 5.7-2.85 6.55-6.65Z"/></svg>';
 const compactIviMark='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMi4xNiAzMi4xNiIgd2lkdGg9IjMyLjE2IiBoZWlnaHQ9IjMyLjE2Ij4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Il9hQlZBX193MXd5ZTcwIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjEuMSIgeTE9IjEuNiIgeDI9IjAiIHkyPSItMC4wNCI+PHN0b3Agb2Zmc2V0PSIwLjgiIHN0b3AtY29sb3I9IiNmMzA3NDUiIC8+PHN0b3Agb2Zmc2V0PSIwLjk4IiBzdG9wLWNvbG9yPSIjZmZiY2NlIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJfYUJWQV9fdzF3eWU3MSIgZ3JhZGllbnRVbml0cz0ib2JqZWN0Qm91bmRpbmdCb3giIHgxPSIwLjQ2IiB5MT0iMC41IiB4Mj0iMC4wOSIgeTI9IjAuNDQiPjxzdG9wIG9mZnNldD0iMC4xNSIgc3RvcC1jb2xvcj0iI2ZmZiIgLz48c3RvcCBvZmZzZXQ9IjAuNjIiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC42KSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMCkiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Il9hQlZBX193MXd5ZTcyIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCIgeDE9IjAuMjkiIHkxPSIwLjk5IiB4Mj0iMC41NSIgeTI9IjAuMzgiPjxzdG9wIG9mZnNldD0iMC4xNSIgc3RvcC1jb2xvcj0iI2ZmZiIgLz48c3RvcCBvZmZzZXQ9IjAuNjIiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC42KSIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9InJnYmEoMjU1LCAyNTUsIDI1NSwgMCkiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CiAgPHBhdGggZD0iTTMxLjc4MSAxNy44ODJDMzAuMjk4IDMwLjgxMCAyNy4yMTAgMzMuMjYzIDE0LjI4MSAzMS43ODFDMS4zNTQgMzAuMjk3IC0xLjA5OSAyNy4yMDkgMC4zODMgMTQuMjgxQzEuODY2IDEuMzUzIDQuOTU1IC0xLjEwMCAxNy44ODMgMC4zODNDMzAuODExIDEuODY2IDMzLjI2NCA0Ljk1NCAzMS43ODEgMTcuODgyQzMxLjc4MSAxNy44ODIgMzEuNzgxIDE3Ljg4MiAzMS43ODEgMTcuODgyWiIgZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJ1cmwoI19hQlZBX193MXd5ZTcwKSIgLz4KICA8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDcuNTMgOC4zMDIpIiBkPSJNMTMuODYwIDAuMDAwQzEyLjU1NyAwLjAwMCAxMS41MTQgMC41MjEgMTAuNDcxIDIuMDU3QzEwLjQ3MSAyLjA1NyA2LjQxNSA4LjE2OSA2LjQxNSA4LjE2OUM2LjQxNSA4LjE2OSA2Ljc5MiAzLjQxOCA2Ljc5MiAzLjQxOEM2LjkwOCAxLjYyMiA1Ljc3OCAwLjAwMCAzLjc3OSAwLjAwMEMxLjkyNSAwLjAwMCAwLjc2NiAxLjI0NiAwLjY1MCAyLjgzOUMwLjY1MCAyLjgzOSAwLjAxMiAxMS41ODggMC4wMTIgMTEuNTg4Qy0wLjEzMiAxMy43NjEgMC45OTcgMTUuMDA3IDIuNzkzIDE1LjAwN0M0LjU4OSAxNS4wMDcgNS43MTkgMTMuNzAzIDYuNTYwIDEyLjUxNUM2LjU2MCAxMi41MTUgMTAuNDcwIDYuNTc2IDEwLjQ3MCA2LjU3NkMxMC40NzAgNi41NzYgMTAuMTIzIDExLjU4OCAxMC4xMjMgMTEuNTg4QzkuOTQ5IDEzLjYxNiAxMS4wNTAgMTUuMDA2IDEzLjA0OSAxNS4wMDZDMTQuOTAzIDE1LjAwNiAxNi4xMTkgMTMuOTA1IDE2LjIzNSAxMi4yNTRDMTYuMjM1IDEyLjI1NCAxNi44NzMgMy40MTggMTYuODczIDMuNDE4QzE3LjAxOCAxLjY4MCAxNi4xNzggMC4wMDAgMTMuODYwIDAuMDAwQzEzLjg2MCAwLjAwMCAxMy44NjAgMC4wMDAgMTMuODYwIDAuMDAwWiIgZmlsbC1ydWxlPSJub256ZXJvIiBmaWxsPSJ1cmwoI19hQlZBX193MXd5ZTcxKSIgLz4KICA8cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDcuNTI0IDguMzA2KSIgZD0iTTYuNDE1IDguMTY5QzYuNDE1IDguMTY5IDYuNzkyIDMuNDE4IDYuNzkyIDMuNDE4QzYuOTA4IDEuNjIyIDUuNzc4IDAuMDAwIDMuNzc5IDAuMDAwQzEuOTI1IDAuMDAwIDAuNzY2IDEuMjQ2IDAuNjUwIDIuODM5QzAuNjUwIDIuODM5IDAuMDEyIDExLjU4OCAwLjAxMiAxMS41ODhDLTAuMTMyIDEzLjc2MSAwLjk5NyAxNS4wMDcgMi43OTMgMTUuMDA3QzQuNTg5IDE1LjAwNyA1LjcxOSAxMy43MDMgNi41NjAgMTIuNTE1QzYuNTYwIDEyLjUxNSA2LjQxNSA4LjE2OSA2LjQxNSA4LjE2OVoiIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0idXJsKCNfYUJWQV9fdzF3eWU3MikiIC8+CiAgPHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMSA4LjE3MiA4LjMwMSkiIGQ9Ik02LjE1NSAzLjE3MkM2LjE1NSAxLjUxNSA1LjA4NCAwLjAwMCAzLjExMyAwLjAwMEMxLjE0MyAwLjAwMCAwLjAwMCAxLjQ3NyAwLjAwMCAzLjA3MUMwLjAwMCA0Ljc4MCAxLjI4MyA2LjExMyAzLjA3OSA2LjExM0M0Ljg3NSA2LjExMyA2LjE1NSA0Ljg4MSA2LjE1NSAzLjE3MkM2LjE1NSAzLjE3MiA2LjE1NSAzLjE3MiA2LjE1NSAzLjE3MloiIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0iI0ZGRkZGRiIgLz4KPC9zdmc+';
-const people={dm:{name:'Дмитрий',asset:'dm',subscription:'active'},da:{name:'Дарья',letter:'G',color:'#00bf4c'},ki:{name:'Детский',asset:'ki',parent:'dm'},new:{name:'Алексей',letter:'А',color:'#385cc8'},vas:{name:'Василиса',letter:'В',color:'#994a80'},ol:{name:'Ольга',letter:'О',color:'#674eb8'},al:{name:'Алиса',asset:'al',parent:'dm'}};
+const people={dm:{name:'Дмитрий',asset:'dm',subscription:'active'},da:{name:'Дарья',letter:'G',color:'#00bf4c'},ki:{name:'Детский',asset:'ki',parent:'dm'},new:{name:'Алексей',letter:'А',color:'#385cc8'},vas:{name:'Василиса',letter:'В',color:'#994a80'},ol:{name:'Ольга',letter:'О',color:'#674eb8'},al:{name:'Алиса',asset:'al',parent:'dm'},mi:{name:'Миша',letter:'М',color:'#7560bc',parent:'dm'}};
 const iviBrandWord='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjI1LjUgMCAzNS41IDMyLjE2IiB3aWR0aD0iMzUuNSIgaGVpZ2h0PSIzMi4xNiI+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMSAyNS44MDMgOC4yNzgpIiBkPSJNMzEuNDc5IDAuMDAwQzMwLjE4OSAwLjAwMCAyOS4xMTYgMC41MTYgMjguMDk3IDIuMDY1QzI4LjA5NyAyLjA2NSAyNC4wMzYgOC4xOTEgMjQuMDM2IDguMTkxQzI0LjAzNiA4LjE5MSAyNC40MDMgMy40MTAgMjQuNDAzIDMuNDEwQzI0LjUzOSAxLjYxNyAyMy40MTIgMC4wMDEgMjEuNDAxIDAuMDAxQzE5LjUyNyAwLjAwMSAxOC4zNzMgMS4yNjQgMTguMjY0IDIuODUzQzE4LjI2NCAyLjg1MyAxNy42MjYgMTEuNTg2IDE3LjYyNiAxMS41ODZDMTcuNDc2IDEzLjc4NyAxOC42MDMgMTUuMDA5IDIwLjQ1MSAxNS4wMDlDMjIuMjk5IDE1LjAwOSAyMy4zNTcgMTMuNzQ2IDI0LjE3MiAxMi41MjNDMjQuMTcyIDEyLjUyMyAyOC4wOTcgNi41ODggMjguMDk3IDYuNTg4QzI4LjA5NyA2LjU4OCAyNy43NDQgMTEuNTg2IDI3Ljc0NCAxMS41ODZDMjcuNTk1IDEzLjYzNyAyOC42NjggMTUuMDA5IDMwLjY3OCAxNS4wMDlDMzIuNTM5IDE1LjAwOSAzMy43MzQgMTMuOTA5IDMzLjg1NiAxMi4yNTFDMzMuODU2IDEyLjI1MSAzNC41MDggMy40MDkgMzQuNTA4IDMuNDA5QzM0LjYzMCAxLjY5OCAzMy43ODggMC4wMDAgMzEuNDc5IDAuMDAwQzMxLjQ3OSAwLjAwMCAzMS40NzkgMC4wMDAgMzEuNDc5IDAuMDAwWk0xNi4wMjMgMTAuNzk4QzE2LjAyMyA4LjgwMSAxNC41MDIgNy41MTAgMTIuNDkyIDcuMjUzQzE0LjM2NiA2Ljg1OSAxNi4wMTAgNS42MjIgMTYuMDEwIDMuNjEyQzE2LjAxMCAxLjM4NSAxNC4yODUgMC4xMjIgMTEuMTIwIDAuMTM1QzExLjEyMCAwLjEzNSA0LjcxMCAwLjEzNSA0LjcxMCAwLjEzNUMxLjc0OSAwLjEzNSAwLjY0OSAxLjMzMSAwLjQxOCA0LjU5MEMwLjQxOCA0LjU5MCAwLjAzNyAxMC4wNTAgMC4wMzcgMTAuMDUwQy0wLjIyMSAxMy43MTcgMC44MjUgMTQuODcyIDQuNDM4IDE0Ljg3MkM0LjQzOCAxNC44NzIgMTAuNTc3IDE0Ljg3MiAxMC41NzcgMTQuODcyQzE0LjEwOCAxNC44NzIgMTYuMDIzIDEzLjQxOSAxNi4wMjMgMTAuNzk3QzE2LjAyMyAxMC43OTcgMTYuMDIzIDEwLjc5OCAxNi4wMjMgMTAuNzk4Wk05Ljk2NSAxMC40MDRDOS45NjUgMTEuNjY3IDguOTg4IDEyLjI2NSA3LjM1OCAxMi4yNjVDNy4zNTggMTIuMjY1IDUuNjMwIDEyLjI1MSA1LjYzMCAxMi4yNTFDNS42MzAgMTIuMjUxIDUuOTAxIDEwLjQ3MiA2LjA3NSA4LjY5M0M2LjA3NSA4LjY5MyA3LjY1NiA4LjY5MyA3LjY1NiA4LjY5M0M5LjAxNSA4LjY5MyA5Ljk2NSA5LjI0OSA5Ljk2NSAxMC40MDRDOS45NjUgMTAuNDA0IDkuOTY1IDEwLjQwNCA5Ljk2NSAxMC40MDRaTTEwLjAzMyA0LjQyOEMxMC4wMzMgNS41MTQgOS4xNTEgNi4xNjYgNy41ODggNi4xNjZDNy41ODggNi4xNjYgNi4yODkgNi4xNjYgNi4yODkgNi4xNjZDNi4yODkgNi4xNjYgNi40MTggNC4xODUgNi4zMzQgMi43NTdDNi4zMzQgMi43NTcgNy43NjUgMi43NTcgNy43NjUgMi43NTdDOS4xOTEgMi43NTcgMTAuMDMzIDMuMzY4IDEwLjAzMyA0LjQyN0MxMC4wMzMgNC40MjcgMTAuMDMzIDQuNDI4IDEwLjAzMyA0LjQyOFoiIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0iI0ZGRkZGRiIgLz48L3N2Zz4=';
 const tv=document.querySelector('#tv'), viewport=document.querySelector('#viewport'), scenario=document.querySelector('#scenario'), simulate=document.querySelector('#simulate'), announce=document.querySelector('#announce');
 let seq=0, toastTimer;
@@ -2035,9 +2045,10 @@ const switchStudy=document.querySelector('#switch-study'),switchRoster=document.
 const kidsRail=()=>switchStudy.value==='kids-rail';
 const quickSwitch=()=>switchStudy.value==='quick'||kidsRail();
 const demoAdults=()=>switchRoster.value==='multi'?['dm','da','vas']:['dm'];
-const demoBaseKids=()=>switchRoster.value==='single'?[]:baseChildren;
+const demoBaseKids=()=>switchRoster.value==='single'?[]:kidsRail()?[...baseChildren,thirdDemoChild]:baseChildren;
 const navItems=[['search','Поиск'],['home','Главная'],['tv','ТВ'],['kid','Детям']];
 const baseChildren=[['kid-main','ki',people.ki.name,'Детский профиль'],['kid-alisa','al','Алиса','Детский профиль']];
+const thirdDemoChild=['kid-misha','mi',people.mi.name,'7 лет'];
 const allTVChildren=()=>[...(quickSwitch()?demoBaseKids():baseChildren),...S.children];
 const childrenOf=()=>allTVChildren().filter(([,id])=>!S.inlineHiddenKids?.includes(id));
 const isChild=id=>allTVChildren().some(x=>x[1]===id)||Boolean(id?.startsWith('web-kid-'));
@@ -2052,7 +2063,7 @@ function localChildren(isWeb){
 }
 const childAge=([,id,,meta])=>['ki','al'].includes(id)?'5 лет':meta;
 const chooserAge=id=>{
- const entry=profilePages()&&baseChildren.find(([,child])=>child===id);
+ const entry=profilePages()&&[...baseChildren,thirdDemoChild].find(([,child])=>child===id);
  return entry?childAge(entry):'';
 };
 function chooserCaption(id,current){
@@ -2073,8 +2084,8 @@ function orderChooserViewers(ids){
 const railChildIds=(isWeb,current)=>kidsRail()?localChildren(isWeb).map(x=>x[1]).filter(id=>id!==current&&people[id]?.parent===ownerOf(current)):[];
 const addWebChild=name=>W.webChildren.push({name,parent:ownerOf(W.user)});
 const roster=isWeb=>orderChooserViewers([...demoAdults(),...localChildren(isWeb).map(x=>x[1]),...((isWeb?W.extra:S.extra)?['new']:[])]);
-const alternateViewers=(isWeb,current)=>roster(isWeb).filter(id=>!kidsRail()||id!==current&&!people[id]?.parent);
-const chooserIds=()=>quickSwitch()?alternateViewers(false,S.profile):orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])]);
+const accountChooserViewers=(isWeb,current)=>roster(isWeb).filter(id=>!kidsRail()||id===current||!people[id]?.parent);
+const chooserIds=()=>quickSwitch()?accountChooserViewers(false,S.profile):orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])]);
 function saveChild(){
  if(!canAddChild()||!S.value.trim())return;
  const name=S.value.trim(),id='kid-new-'+S.children.length;
@@ -2109,7 +2120,7 @@ const rail=()=>{
  const swap=withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'';
  return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':S.auth?'':' has-guest-entry')+(inline?' has-rail-kids':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,label])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+label+'</span>','nav','aria-label="'+label+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+
  (inline?'<div class="rail-profile-row"><div class="rail-profile-primary">'+identity+
- (kids.length?'<span class="rail-profile-preview" aria-hidden="true">'+avatar(kids[0])+'</span>':'')+swap+'</div>'+
+ (kids.length?'<span class="rail-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+swap+'</div>'+
  (kids.length?'<div class="rail-kids-expand" inert><div class="rail-kids-list">'+children+'</div></div>':'')+'</div>':identity+swap)+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
@@ -2131,7 +2142,7 @@ const leftProfileSheet=()=>directViewerSheet()||leftProfileChooser()||profilePag
  (viewerAddSheet()||['share','family'].includes(S.mode)&&S.back.some(x=>x.mode==='chooser'))&&chooserOverProfile();
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
- if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">'+(kidsRail()?'Другие аккаунты на этом устройстве':'Здесь все, кто смотрит Иви на этом устройстве')+'</p><div class="chooser">'+
+ if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">'+(kidsRail()?'Аккаунты на этом устройстве':'Здесь все, кто смотрит Иви на этом устройстве')+'</p><div class="chooser">'+
   (canShareSubscription(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
   row('add','add','Добавить аккаунт')+'</div></section>';
@@ -4315,7 +4326,7 @@ function steerKidsFooter(key){
  if(!kidsRail()||!S.auth||railSlot.firstElementChild?.classList.contains('compact'))return false;
  const keys=kidsFooterKeys(),i=keys.indexOf(S.focus);
  if(i<0)return false;
- if(key==='ArrowRight'){openFooterViewer();return true;}
+ if(key==='ArrowRight'){if(i===0)openFooterViewer();else putFocus('identity');return true;}
  if(key==='ArrowLeft'&&i>0){putFocus('identity');return true;}
  if(key==='ArrowDown'){if(keys[i+1])putFocus(keys[i+1]);return true;}
  if(key==='ArrowUp'){putFocus(keys[i-1]||'nav-kid');return true;}
@@ -4467,9 +4478,9 @@ function webMenu(){
   '<div class="account-links">'+links([['saved','Буду смотреть','bookmark'],['purchases','Покупки','wallet'],['history','Просмотры','history']])+'<hr>'+
   links([['connect','Вход по коду','code'],['promo','Активация промокода','award'],['subs','Подписки','diamond']])+'</div>'+
   (kidsRail()?'<div class="account-footer-v3"><div class="account-profile-primary">'+primary+
-  (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+avatar(kids[0])+'</span>':'')+swap+'</div>'+childs()+'</div>':'')+'</div>';
+  (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+swap+'</div>'+childs()+'</div>':'')+'</div>';
 }
-const webViewers=()=>quickSwitch()?alternateViewers(true,W.user):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
+const webViewers=()=>quickSwitch()?accountChooserViewers(true,W.user):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
 function webSwitchDialog(){
  if(quickSwitch())return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
   '<header class="web-switcher-head"><h2 id="web-switch-title">Сменить профиль</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
