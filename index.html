@@ -3853,7 +3853,7 @@ function steer(k){
   // Back returns to the rail. The chooser remains visible while its avatar has focus.
   if(profilePages()&&S.mode==='chooser'&&(S.back.at(-1)?.mode==='home'||leftProfileChooser())){
    if(!nkeys.includes(S.focus)){S.drawerFocus=S.focus;putFocus('identity');return;}
-   if(S.focus==='identity')return;
+   if(S.focus==='identity'){putFocus('identity');return;}
   }
   goBack();return;
  }
@@ -3901,14 +3901,14 @@ function steer(k){
  if(nkeys.includes(S.focus)){
    if(leftProfileChooser()){
     if(up&&S.focus==='identity'&&S.back.at(-1)?.focus==='identity'){goBack('nav-kid');return;}
-    if(left){if(S.focus!=='identity')goBack(S.focus);return;}
+    if(left){if(S.focus==='identity')putFocus('identity');else goBack(S.focus);return;}
     if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:'person-'+S.profile);return;}
     if(up||down)moveList(nkeys,delta);
     return;
    }
    if(profilePages()&&S.focus==='identity'&&(S.mode==='chooser'||S.mode==='login')&&S.back.at(-1)?.mode==='home'){
      if(up){goBack('nav-kid');return;}
-     if(left){if(S.mode==='login')goBack();return;}
+     if(left){if(S.mode==='login')goBack();else putFocus('identity');return;}
      if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:S.mode==='chooser'?'person-'+S.profile:'manual');return;}
    }
    if(right)putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:keys[0]);
