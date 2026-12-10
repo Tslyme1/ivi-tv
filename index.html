@@ -2917,16 +2917,15 @@ function profilePaperOverview(viewer,action){
   '</div>';
 }
 const profilePaperArrows={
- 'quick-family':{ArrowRight:'quick-share',ArrowDown:'history'},
- 'quick-share':{ArrowLeft:'quick-family',ArrowRight:'saved',ArrowDown:'purchases'},
- saved:{ArrowLeft:'quick-share',ArrowRight:'quick-balance',ArrowDown:'purchases'},
- 'quick-balance':{ArrowLeft:'saved',ArrowDown:'quick-promo'},
- history:{ArrowRight:'purchases',ArrowUp:'quick-family',ArrowDown:'quick-year'},
- purchases:{ArrowLeft:'history',ArrowRight:'quick-promo',ArrowUp:'saved',ArrowDown:'quick-year'},
- 'quick-promo':{ArrowLeft:'purchases',ArrowUp:'quick-balance',ArrowDown:'quick-gift'},
- 'quick-year':{ArrowUp:'history',ArrowRight:'quick-gift',ArrowDown:'profile-plan'},
- 'quick-gift':{ArrowUp:'quick-promo',ArrowLeft:'quick-year',ArrowDown:'profile-plan'},
- 'profile-plan':{ArrowUp:'quick-year'}
+ 'quick-family':{ArrowRight:'quick-share'},
+ 'quick-share':{ArrowLeft:'quick-family',ArrowRight:'saved'},
+ saved:{ArrowLeft:'quick-share',ArrowRight:'quick-balance'},
+ 'quick-balance':{ArrowLeft:'saved'},
+ history:{ArrowRight:'purchases'},
+ purchases:{ArrowLeft:'history',ArrowRight:'quick-promo'},
+ 'quick-promo':{ArrowLeft:'purchases'},
+ 'quick-year':{ArrowRight:'quick-gift'},
+ 'quick-gift':{ArrowLeft:'quick-year'}
 };
 function profile328Content(viewer,key,title,action,webMode){
  if(key==='account')return profilePaperOverview(viewer,action);
@@ -3600,14 +3599,15 @@ function revealProfile(el){
      y<top+8?y-8:bottom-pane.clientHeight+12;
  pane.scrollTo({top:Math.max(0,dest),behavior:reducedMotion()?'instant':'smooth'});
 }
-function nextProfileRowFirst(current,items){
+function adjacentProfileRowFirst(current,items,direction){
  if(!current||!items.includes(current))return;
  const y=current.getBoundingClientRect().top,tolerance=3;
- const lower=items.filter(node=>!node.matches(':disabled,[aria-disabled=true],[hidden]')&&node.getClientRects().length)
-  .map(node=>({node,rect:node.getBoundingClientRect()})).filter(({rect})=>rect.top>y+tolerance);
- if(!lower.length)return;
- const nextTop=Math.min(...lower.map(({rect})=>rect.top));
- return lower.filter(({rect})=>rect.top<=nextTop+tolerance).sort((a,b)=>a.rect.left-b.rect.left)[0]?.node;
+ const adjacent=items.filter(node=>!node.matches(':disabled,[aria-disabled=true],[hidden]')&&node.getClientRects().length)
+  .map(node=>{const rect=node.getBoundingClientRect();return {node,left:rect.left,distance:(rect.top-y)*direction};})
+  .filter(row=>row.distance>tolerance);
+ if(!adjacent.length)return;
+ const closest=Math.min(...adjacent.map(row=>row.distance));
+ return adjacent.filter(row=>row.distance<=closest+tolerance).sort((a,b)=>a.left-b.left)[0]?.node;
 }
 function moveProfile(k){
  const left=k==='ArrowLeft',right=k==='ArrowRight',up=k==='ArrowUp',down=k==='ArrowDown';
@@ -3631,8 +3631,8 @@ function moveProfile(k){
    }else if(left)putFocus(replaceProfileNav()?'profile-parent-back':'identity');else if(up||down)moveList(tabs,up?-1:1);
    return;
  }
- if(down&&profile328Enabled()&&items.includes(focused)){
-  const next=nextProfileRowFirst(focused,items);if(next)putFocus(next.dataset.key);return;
+ if((up||down)&&profile328Enabled()&&items.includes(focused)){
+  const next=adjacentProfileRowFirst(focused,items,up?-1:1);if(next)putFocus(next.dataset.key);return;
  }
  const paperTarget=profile328Enabled()&&profilePaperArrows[S.focus]?.[k];
  if(paperTarget&&get(paperTarget)){putFocus(paperTarget);return;}
@@ -4562,8 +4562,8 @@ web.addEventListener('keydown',e=>{
    if(row){e.preventDefault();row.focus({preventScroll:true});webAlignProfile(pane,row);return;}
   }
   if(section&&profile328Enabled()){
-   if(e.key==='ArrowDown'){
-    const next=nextProfileRowFirst(e.target,[...pane.querySelectorAll('[data-web-action]')]);
+   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    const next=adjacentProfileRowFirst(e.target,[...pane.querySelectorAll('[data-web-action]')],e.key==='ArrowUp'?-1:1);
     e.preventDefault();if(next){next.focus({preventScroll:true});webAlignProfile(pane,next);}return;
    }
    const choose=profilePaperArrows[e.target.dataset.webAction]?.[e.key];
