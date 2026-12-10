@@ -1851,6 +1851,9 @@
 /* This footer opens the picker only when its explicit switch action is reached. */
 .rail.has-viewer-switch .identity{transition:width var(--move),bottom var(--move),background 160ms ease,color 160ms ease}
 .rail:not(.compact) .identity{height:48px;padding:8px}
+.rail.has-guest-entry .identity{height:40px;padding:4px}
+.rail.has-guest-entry .identity .avatar.guest{background:transparent}
+.rail.has-guest-entry .identity:not([data-focus]){background:transparent}
 .rail.has-viewer-switch:not(.compact) .identity{bottom:72px}
 .rail.has-viewer-switch .identity-switch{position:absolute;left:12px;bottom:24px;width:124px;height:40px;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 8px 0 14px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
@@ -1974,7 +1977,7 @@ const home=()=>!isChild(S.profile)&&window.iviPaperHome?window.iviPaperHome.draw
 const rail=()=>{
  const compact=!S.extended||S.mode==='profile'||S.mode==='loading';
  const withSwitch=quickSwitch()&&S.auth;
- return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?(quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ')+escapeHtml(profile().name):'Войти')+'"')+
+ return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':S.auth?'':' has-guest-entry')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?(quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ')+escapeHtml(profile().name):'Войти')+'"')+
  (withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'')+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
