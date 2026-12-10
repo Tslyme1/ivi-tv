@@ -2085,8 +2085,10 @@ function orderChooserViewers(ids){
 const railChildIds=(isWeb,current)=>kidsRail()&&!isChild(current)?localChildren(isWeb).map(x=>x[1]).filter(id=>id!==current&&people[id]?.parent===ownerOf(current)):[];
 const addWebChild=name=>W.webChildren.push({name,parent:ownerOf(W.user)});
 const roster=isWeb=>orderChooserViewers([...demoAdults(),...localChildren(isWeb).map(x=>x[1]),...((isWeb?W.extra:S.extra)?['new']:[])]);
-const accountChooserViewers=(isWeb,current)=>roster(isWeb).filter(id=>!kidsRail()||isChild(current)||id===current||!people[id]?.parent);
-const chooserIds=()=>quickSwitch()?accountChooserViewers(false,S.profile):orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])]);
+const showsAllChooserViewers=(current,fromProfile)=>!kidsRail()||fromProfile||isChild(current);
+const accountChooserViewers=(isWeb,current,fromProfile)=>roster(isWeb).filter(id=>showsAllChooserViewers(current,fromProfile)||id===current||!people[id]?.parent);
+const tvChooserFromProfile=()=>S.mode==='profile'||S.back.some(entry=>entry.mode==='profile');
+const chooserIds=()=>quickSwitch()?accountChooserViewers(false,S.profile,tvChooserFromProfile()):orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])]);
 function saveChild(){
  if(!canAddChild()||!S.value.trim())return;
  const name=S.value.trim(),id='kid-new-'+S.children.length;
@@ -2148,7 +2150,7 @@ const leftProfileSheet=()=>directViewerSheet()||leftProfileChooser()||profilePag
  (viewerAddSheet()||['share','family'].includes(S.mode)&&S.back.some(x=>x.mode==='chooser'))&&chooserOverProfile();
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
- if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">'+(kidsRail()&&!isChild(S.profile)?'Аккаунты на этом устройстве':'Здесь все, кто смотрит Иви на этом устройстве')+'</p><div class="chooser">'+
+ if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">'+(showsAllChooserViewers(S.profile,tvChooserFromProfile())?'Здесь все, кто смотрит Иви на этом устройстве':'Аккаунты на этом устройстве')+'</p><div class="chooser">'+
   (canShareSubscription(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
   row('add','add','Добавить аккаунт')+'</div></section>';
@@ -4486,7 +4488,7 @@ function webMenu(){
   (kidsRail()?'<div class="account-footer-v3"><div class="account-profile-primary">'+primary+
   (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+swap+'</div>'+childs()+'</div>':'')+'</div>';
 }
-const webViewers=()=>quickSwitch()?accountChooserViewers(true,W.user):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
+const webViewers=()=>quickSwitch()?accountChooserViewers(true,W.user,W.page==='profile'):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
 function webSwitchDialog(){
  if(quickSwitch())return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
   '<header class="web-switcher-head"><h2 id="web-switch-title">Сменить профиль</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
