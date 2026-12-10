@@ -1203,6 +1203,11 @@
 .profile-subpage .support-qr-wrap>.qr>svg.support-qr{width:100%;height:auto}
 /* Sharing V2: QR and household are equal tiles; phone invitation stays below them. */
 [data-profile-pages=true] .profile-328 .profile-subpage.share{--page-content:100%;display:flex;flex-direction:column}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-subpage.share{
+ inset-block-end:calc(-1 * var(--profile-scroll-inset-bottom,0px));
+ padding-block-end:var(--profile-divider-gutter,24px);
+ --profile-qr-size:clamp(184px,calc(100cqh - 272px - var(--profile-scroll-inset-bottom,0px) - var(--profile-divider-gutter,24px) + 24px),238px)
+}
 [data-profile-pages=true] .profile-328 .profile-subpage.share .profile-page-head{flex:none}
 [data-profile-pages=true] .profile-328 .profile-subpage.share .local-detail-body{flex:1 0 auto;align-items:flex-start}
 .profile-subpage.share .sub{max-width:60ch}
@@ -1223,7 +1228,9 @@
 .profile-subpage.share .profile-share-tile .family-copy .icon{visibility:hidden}
 .profile-subpage.share .profile-share-tile:is([data-focus],:focus-visible) .family-copy .icon{visibility:visible}
 .profile-subpage.share .profile-share-tile:is([data-focus],:focus-visible){outline:0;box-shadow:inset 0 0 0 2px #fff}
-.profile-subpage.share .profile-share-phone{display:flex;align-items:center;justify-content:center;gap:8px;position:static;align-self:flex-start;width:fit-content;max-width:100%;min-height:40px;height:auto;margin:0;padding:8px 14px;white-space:normal;text-align:start}
+.profile-subpage.share .profile-share-phone{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;position:static;align-self:flex-start;width:fit-content;max-width:100%;min-height:40px;height:auto;margin:0;padding:8px 0;white-space:normal;text-align:start;font-size:14px;line-height:20px;font-weight:650;background:none;color:#a5a1b2;border:0;box-shadow:none}
+.profile-subpage.share .profile-share-phone .icon{width:18px;height:18px;flex:none;color:inherit}
+.profile-subpage.share .profile-share-phone:is([data-focus],:focus-visible,:hover){background:none;color:var(--ivi-action-focus,#e30740);outline:none;box-shadow:none}
 .profile-subpage .local-detail-body>.qr{width:min(100%,var(--profile-qr-size));height:auto;aspect-ratio:1}
 [data-profile-pages=true] .tv .context>.sheet:is(.login,.add,.gift-pairing,.share) .pair>.qr{width:min(230px,100%);height:auto;aspect-ratio:1}
 [data-profile-pages=true] .profile-328 .profile-subpage.gift-pairing{--page-content:100%;display:flex;flex-direction:column}
@@ -3029,7 +3036,7 @@ function localDetailContent(page,isWeb,action){
   const family=count+' '+({one:'участник',few:'участника',many:'участников',other:'участника'}[suffix]);
   return '<p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p>'+
    '<div class="profile-share-pair">'+qr()+action('inline-family-profile','<span class="paper-family-stack" aria-hidden="true">'+avatars+'</span><span class="family-copy"><b>Моя семья '+ic('right')+'</b><small>'+family+'</small></span>','share-family profile-share-tile')+'</div>'+
-   action('inline-invite-local','Пригласить по телефону '+ic('right'),'remote-action profile-share-phone');
+   action('inline-invite-local',childPlusGlyph+'<span>Пригласить по телефону</span>','profile-share-phone');
  }
  if(page==='family-profile')return familyBody({action,invite:'inline-invite-local',child:'inline-child-local',kids,local:true,canAdd:kids.length<4});
  if(page==='children-profile'){
