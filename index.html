@@ -1208,8 +1208,8 @@
 .profile-subpage.share .sub{max-width:60ch}
 .profile-subpage.share .profile-share-pair{
  --tile-side:min(var(--profile-qr-size),calc((100% - 14px)/2));
- display:grid;grid-template-columns:repeat(2,minmax(0,var(--tile-side)));gap:14px;align-items:start;
- width:100%;margin:0
+ display:grid;grid-template-columns:repeat(2,minmax(0,var(--tile-side)));gap:14px;align-items:start;justify-content:center;
+ width:100%;margin:auto 0
 }
 .profile-subpage.share .profile-share-pair>.qr,.profile-subpage.share .profile-share-tile{
  box-sizing:border-box;width:100%;height:auto;min-width:0;min-height:0;aspect-ratio:1;border:0;border-radius:24px;
@@ -1223,7 +1223,7 @@
 .profile-subpage.share .profile-share-tile .family-copy .icon{visibility:hidden}
 .profile-subpage.share .profile-share-tile:is([data-focus],:focus-visible) .family-copy .icon{visibility:visible}
 .profile-subpage.share .profile-share-tile:is([data-focus],:focus-visible){outline:0;box-shadow:inset 0 0 0 2px #fff}
-.profile-subpage.share .profile-share-phone{display:flex;align-items:center;justify-content:center;gap:8px;position:static;align-self:flex-start;width:fit-content;max-width:100%;min-height:40px;height:auto;margin:auto 0 0;padding:8px 14px;white-space:normal;text-align:start}
+.profile-subpage.share .profile-share-phone{display:flex;align-items:center;justify-content:center;gap:8px;position:static;align-self:flex-start;width:fit-content;max-width:100%;min-height:40px;height:auto;margin:0;padding:8px 14px;white-space:normal;text-align:start}
 .profile-subpage .local-detail-body>.qr{width:min(100%,var(--profile-qr-size));height:auto;aspect-ratio:1}
 [data-profile-pages=true] .tv .context>.sheet:is(.login,.add,.gift-pairing,.share) .pair>.qr{width:min(230px,100%);height:auto;aspect-ratio:1}
 
