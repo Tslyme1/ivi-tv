@@ -1800,15 +1800,15 @@
 }
 @keyframes profile-sheet-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @keyframes profile-sheet-out{to{opacity:0;transform:translateX(14px)}}
-[data-profile-pages=true] .tv .sheet:is(.share,.family)>.local-back{
+[data-profile-pages=true] .tv .sheet:is(.share,.family,.add)>.local-back{
  position:static;inset:auto;transform:none;display:grid;place-items:center;
  width:30px;height:30px;min-height:30px;padding:0;margin:0 0 12px;border-radius:50%;
  background:transparent;color:#a6a6a6;outline:none;box-shadow:none;
 }
-[data-profile-pages=true] .tv .sheet:is(.share,.family)>.local-back:is([data-focus],:focus-visible){
+[data-profile-pages=true] .tv .sheet:is(.share,.family,.add)>.local-back:is([data-focus],:focus-visible){
  background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none;
 }
-[data-profile-pages=true] .tv .sheet:is(.share,.family)>.local-back .detail-chevron{width:16px;height:16px;margin:0}
+[data-profile-pages=true] .tv .sheet:is(.share,.family,.add)>.local-back .detail-chevron{width:16px;height:16px;margin:0}
 /* The TV gift opens in the same context sheet as subscription sharing. */
 .sheet.gift-pairing{top:40px}
 .sheet.gift-pairing .pairing-sheet{margin-top:24px}
@@ -2009,14 +2009,14 @@ function chooser(){
  return '<section class="sheet viewer-chooser'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
- return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
+ return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?sheetBack():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
 }
 function sharingBody(action=button,familyID='family',inviteID='invite-phone'){
  return '<p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p><div class="pair">'+qr()+action(familyID,'<span class="stack" aria-hidden="true">'+familyMembers.map(([,aid])=>avatar(aid)).join('')+'</span><span class="family-copy"><b>Моя семья'+ic('right')+'</b><small>'+familyMembers.length+' участника</small></span>','share-family')+action(inviteID,'Пригласить по телефону'+ic('right'),'remote-action')+'</div>';
 }
-const shareBack=()=>profilePages()?profileBackControl(button,'back'):backButton();
+const sheetBack=()=>profilePages()?profileBackControl(button,'back'):backButton();
 function sharing(){
- return '<section class="sheet share" aria-label="Поделиться подпиской">'+shareBack()+'<h2>Поделиться подпиской</h2>'+sharingBody()+'</section>';
+ return '<section class="sheet share" aria-label="Поделиться подпиской">'+sheetBack()+'<h2>Поделиться подпиской</h2>'+sharingBody()+'</section>';
 }
 const familyMembers=[
  ['owner','dm','Дмитрий','Владелец подписки'],['dar','da','Дарья','В подписке'],
@@ -2037,7 +2037,7 @@ function familyBody({action=button,invite='invite',child='add-child',kids=childr
  (canAdd?'<div class="family-action">'+add(child,local?'Детский аккаунт':'Добавить детский аккаунт',local?'Добавить':'')+'</div>':'')+'</div>';
 }
 function family(){
- return '<section class="sheet family" aria-label="Моя семья">'+shareBack()+'<h2>Моя семья</h2>'+familyBody()+'</section>';
+ return '<section class="sheet family" aria-label="Моя семья">'+sheetBack()+'<h2>Моя семья</h2>'+familyBody()+'</section>';
 }
 const leftKeys=[
  [['language','Рус',1,'language'],['symbols','+#=',1]],
