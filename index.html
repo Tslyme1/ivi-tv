@@ -1663,6 +1663,8 @@
 .local-drawer.profile-chooser .person{width:100%;min-width:0;text-align:left;border-radius:16px}
 .local-drawer.profile-chooser .person:is([data-focus],:focus-visible){outline:0;background:#292929;box-shadow:inset 0 0 0 2px #fff}
 .local-drawer.profile-chooser .person .avatar{border-radius:50%}
+[data-profile-pages=true] .web-preview .local-drawer.profile-chooser .person:focus-visible{background:transparent;box-shadow:none}
+[data-profile-pages=true] .web-preview .local-drawer.profile-chooser .person:focus-visible .avatar{box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
 /* Use the original TV rail's icon guide (12px item inset + 12px padding)
    when a profile sheet replaces the rail. Match both sheet content columns. */
 [data-ui-version=nebula] .tv{--tv-rail-content-start:24px;--tv-profile-sheet-column:357px}
@@ -3183,7 +3185,8 @@ function focusDetail(isWeb,key){
  }
 }
 const childDrawerPages=new Set(['children-profile','child-profile-local','child-remove-local','child-local']);
-const isLocalDrawerPage=page=>!profilePages()&&(childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page));
+let restoringWebChooserFocus=false;
+const isLocalDrawerPage=page=>page==='switch'||!profilePages()&&(childDrawerPages.has(page)||['share-profile','family-profile','invite-local','quick-gift','switch','add-account','manual-local'].includes(page));
 function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  const mount=detailMount(isWeb);if(!mount)return;
  const state=isWeb?W:S,list=detailList(mount),page=detailKey(key),previous=detailCard(isWeb);
@@ -3211,11 +3214,11 @@ function showLocalDetail(isWeb,key,opener,{keep=false,returning=false}={}){
  if(drawer){node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');}
  node.setAttribute('aria-label',localDetailNames[page]);
  const action=isWeb?webButton:button;
- const drawerBack=!profilePages()&&(page==='share-profile'||page==='family-profile'||page==='switch'||childDrawerPages.has(page)||(page==='account-pin'&&drawer));
+ const drawerBack=page==='switch'||!profilePages()&&(page==='share-profile'||page==='family-profile'||childDrawerPages.has(page)||(page==='account-pin'&&drawer));
  const back=drawerBack?action('inline-back',ic('left'),'back','aria-label="Назад"'):drawer?'':profileBackControl(action,'inline-back');
  const close=drawer&&isWeb&&!drawerBack?action('inline-back',webAccountIcon('close'),'local-back local-drawer-close','aria-label="Закрыть"'):'';
  const title=localDetailNames[page];
- if(profilePages()){
+ if(profilePages()&&page!=='switch'){
   node.className+=' profile-subpage profile-placeholder';
   node.innerHTML='<header class="profile-page-head">'+back+'<h2>'+title+'</h2></header>'+
    '<div class="profile-placeholder-center" aria-hidden="true"><img class="profile-placeholder-mark" src="'+profilePlaceholderArt+'" alt="" width="625" height="640"></div>';
@@ -3258,7 +3261,11 @@ function closeLocalDetail(isWeb,restore=true){
   showLocalDetail(isWeb,prev.page,null,{keep:true,returning:true});detailScrollSurface(detailCard(isWeb)).scrollTop=prev.scroll;focusDetail(isWeb,prev.opener);
  }else{
   list.scrollTop=prev.scroll;
-  if(isWeb)web.querySelector((prev.opener==='avatar'?'.web-head':'.profile-on-web')+' [data-web-action="'+prev.opener+'"]')?.focus({preventScroll:true});
+  if(isWeb){
+   restoringWebChooserFocus=true;
+   try{web.querySelector((prev.opener==='avatar'?'.web-head':'.profile-on-web')+' [data-web-action="'+prev.opener+'"]')?.focus({preventScroll:true});}
+   finally{restoringWebChooserFocus=false;}
+  }
   else{S.suppressProfileReveal=true;try{putFocus(prev.opener);}finally{S.suppressProfileReveal=false;}}
  }
  return true;
@@ -3323,7 +3330,7 @@ function localDetailAction(key,isWeb,target){
   const id=next.slice(5);
   if(id===(isWeb?W.user:S.profile)){closeLocalDetail(isWeb);return true;}
   closeLocalDetail(isWeb,false);
-  if(isWeb){W.user=id;W.profileScroll=0;W.profileTab='account';renderWeb();web.querySelector('.profile-on-web [data-web-action="switch"]')?.focus({preventScroll:true});}
+  if(isWeb){W.user=id;W.profileScroll=0;W.profileTab='account';renderWeb();web.querySelector('.profile-on-web [data-web-action="'+(profilePages()?'p-tab-account':'switch')+'"]')?.focus({preventScroll:true});}
   else if(id===S.profile)putFocus('switch');else simulateSwitch(id);
  }else if(next.startsWith('toggle-')){
   const name=next.slice(7),values=state.inlineSettings||(state.inlineSettings={});
@@ -3653,11 +3660,13 @@ function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving 
 function putFocus(key,{preserveProfileScroll=false}={}){
  const el=get(key);if(!el)return;
  const openProfilePreview=profilePages()&&key==='identity'&&S.focus!=='identity'&&S.mode==='home'&&S.area==='rail';
+ const openProfileChooser=profilePages()&&key==='switch'&&S.focus!=='switch'&&S.mode==='profile'&&!S.suppressProfileReveal;
  if(S.mode==='profile'&&!preserveProfileScroll)tvProfileWheelPanes.delete(activeProfilePane());
  const previous=S.mode==='profile'&&tv.querySelector('.is-current [data-focus]');
  for(const old of tv.querySelectorAll('[data-focus]')){if(old!==el){old.removeAttribute('data-focus');old.tabIndex=-1;}}
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
  if(openProfilePreview){screen(S.auth?'chooser':'login','identity');return;}
+ if(openProfileChooser){openIdentity();return;}
  if(S.mode==='profile')syncTVRailPresentation();
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
@@ -3744,7 +3753,7 @@ function activate(key){
  if(S.mode==='subscriptions-all'&&subscriptionPageAction(false,key,get(key)))return;
  if(S.mode==='subscriptions-all'&&(key==='sub-prev'||key==='sub-next')){shiftSubscription(false,key==='sub-prev'?-1:1,true);return;}
  if(S.mode==='profile'&&profile328Enabled()){
-  if(profilePages()&&['switch','quick-share','share-profile','quick-gift'].includes(key)){
+  if(profilePages()&&['quick-share','share-profile','quick-gift'].includes(key)){
    const section=get(key)?.closest('[data-profile-pane]')?.dataset.profilePane;
    if(section)changeProfileTab(section);
    showLocalDetail(false,key==='quick-share'?'share-profile':key,key);return;
@@ -3792,7 +3801,7 @@ function activate(key){
   openSubscriptionPage(false,contextSlot.querySelector('.is-current .sub-plan-row[data-key="'+key+'"]'));return;
  }
  if(Object.hasOwn(profileInfoText,key)){S.profileInfo=key==='billing-history'?'receipts':key;screen('profile-info',key==='profile-exit'?'sign-out-demo':'back');return;}
- if(key==='switch'){screen('chooser','person-'+S.profile);return;}
+ if(key==='switch'){if(S.mode==='profile')openIdentity();return;}
  if(key==='sub-hero'&&S.mode==='subscriptions-all'){window.open(subscriptionTitle(false).href,'_blank','noopener,noreferrer');return;}
  if(key==='subscriptions-all'){S.subsPlan=0;S.subsSlide=0;S.subsCard=0;screen('subscriptions-all','profile-plan');return;}
  if(key==='quick-year')return;
@@ -3876,7 +3885,10 @@ function start(choice){
 tv.addEventListener('scroll',e=>{if(e.target.matches?.('.sub-plan-list'))refreshSubscriptionPeek(e.target);},true);
 tv.addEventListener('submit',e=>{const f=e.target.closest('[data-inline-form]');if(f){e.preventDefault();submitLocal(f,false);}});
 tv.addEventListener('input',e=>{if(e.target.id!=='auth-entry'||!AUTH_MODES.has(S.mode))return;S.value=S.mode==='invite-phone'?cleanInvite(e.target.value):S.mode==='form'?e.target.value.replace(/\D/g,''):e.target.value;S.error='';syncAuth();});
-tv.addEventListener('click',e=>{const target=e.target.closest('[data-key]');if(!target)return;const key=target.dataset.key;putFocus(key);activate(key);});
+tv.addEventListener('focusin',e=>{
+ if(profilePages()&&S.mode==='profile'&&e.target.matches('.profile-who:focus-visible')&&S.focus!=='switch')putFocus('switch');
+});
+tv.addEventListener('click',e=>{const target=e.target.closest('[data-key]');if(!target)return;const key=target.dataset.key;putFocus(key);if(!target.closest('.profile-underlay'))activate(key);});
 document.addEventListener('keydown',e=>{
  if(platform==='web')return;
  if(e.target.matches?.('.local-form input')&&e.key!=='Escape'&&e.key!=='Enter')return;
@@ -4159,6 +4171,9 @@ function setWebMenu(open){
  if(!open&&pop)pop.remove();
 }
 web.addEventListener('focusin',e=>{
+ if(profilePages()&&W.page==='profile'&&!W.dialog&&!W.menu&&!restoringWebChooserFocus&&e.target.matches('.profile-who:focus-visible')){
+  showLocalDetail(true,'switch','switch');return;
+ }
  if(profilePages()&&e.target.matches('.web-avatar:focus-visible')&&!W.menu&&!W.dialog&&!closedHover)setWebMenu(true);
  const panel=e.target.closest('.local-detail:not(.local-drawer)');if(panel&&e.target.matches(':focus-visible'))revealLocalDetailFocus(panel,e.target);
  if(W.page==='subs'&&profile328Enabled()){const row=e.target.closest('.sub-plan-row');previewSubscription(true,row);if(row?.matches(':focus-visible'))revealSubscriptionFocus(row);}
@@ -4182,6 +4197,10 @@ web.addEventListener('pointerout',e=>{
 });
 web.addEventListener('click',e=>{
  const target=e.target.closest('[data-web-action]');let id=target?.dataset.webAction;
+ if(profilePages()&&W.page==='profile'&&!W.dialog&&target?.matches('.profile-who')){
+  if(target.closest('[inert]'))return;
+  closedHover=true;setWebMenu(false);showLocalDetail(true,'switch','switch');return;
+ }
  if(!id&&!e.target.matches('.web-switch-overlay')){if(W.menu&&!e.target.closest('.web-popper'))setWebMenu(false);return;}
  const focusAction=k=>web.querySelector('[data-web-action="'+k+'"]')?.focus({preventScroll:true});
  if(profile328Enabled()){
