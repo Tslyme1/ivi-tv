@@ -1850,12 +1850,13 @@
 .profile-lab [hidden]{display:none}
 /* This footer opens the picker only when its explicit switch action is reached. */
 .rail.has-viewer-switch .identity{transition:width var(--move),bottom var(--move),background 160ms ease,color 160ms ease}
+.rail:not(.compact) .identity{height:48px;padding:8px}
 .rail.has-viewer-switch:not(.compact) .identity{bottom:72px}
-.rail.has-viewer-switch .identity-switch{position:absolute;left:12px;bottom:24px;width:160px;height:40px;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:opacity 160ms ease,background 160ms ease,color 160ms ease}
+.rail.has-viewer-switch .identity-switch{position:absolute;left:12px;bottom:24px;width:168px;height:40px;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 8px 0 14px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
 .rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:13px;font-weight:600}
 .rail.has-viewer-switch.compact .identity-switch{opacity:0;visibility:hidden;pointer-events:none}
-.rail.has-viewer-switch[data-viewer-open] .identity{width:40px}
+.rail.has-viewer-switch[data-viewer-open] .identity{width:48px}
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
