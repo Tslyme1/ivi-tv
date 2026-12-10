@@ -93,6 +93,9 @@
 .logo.compact-mark{width:32px;height:32px;top:28px;opacity:0}
 .rail.compact .logo.full{clip-path:none;opacity:0}
 .rail.compact .logo.compact-mark{width:32px;height:32px;clip-path:none;opacity:1;object-fit:contain}
+/* Keep the profile mark anchored when its navigation expands or overlays it. */
+[data-profile-pages=true] .tv:is([data-mode=profile],:has(.profile-underlay)) .rail .logo.full{opacity:0}
+[data-profile-pages=true] .tv:is([data-mode=profile],:has(.profile-underlay)) .rail .logo.compact-mark{opacity:1}
 .posters button{text-shadow:0 1px 3px #000;background-image:linear-gradient(0deg,#100f17 15%,transparent 100%),none;background-size:auto,860px 120px}
 .posters button:nth-child(2){background-position:0 0,-218px top}.posters button:nth-child(3){background-position:0 0,-436px top}.posters button:nth-child(4){background-position:0 0,-654px top}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
