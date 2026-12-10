@@ -1647,7 +1647,8 @@
 .context.profile-screen-exit:is(.is-leaving) > :is(.sheet,.auth-page){animation:none}
 .profile-screen-exit{animation:profile-screen-out 225ms cubic-bezier(.32,.08,.28,1) both}
 .web-preview.web-profile-outgoing{z-index:9;pointer-events:none;scrollbar-width:none;overflow:hidden}
-.web-profile-outgoing.profile-entry-old{clip-path:inset(var(--profile-entry-header,0px) 0 0);animation-duration:var(--profile-entry-time);animation-timing-function:var(--profile-entry-ease)}
+.web-profile-outgoing:is(.profile-entry-old,.profile-exit-old){clip-path:inset(var(--profile-entry-header,0px) 0 0);animation-duration:var(--profile-entry-time);animation-timing-function:var(--profile-entry-ease)}
+.web-preview>main.profile-exit-in{animation:profile-screen-in var(--profile-entry-time) var(--profile-entry-ease) var(--profile-entry-time) both}
 @keyframes profile-screen-in{from{opacity:0}to{opacity:1}}
 @keyframes profile-screen-out{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.tv .profile-root-enter:not(.profile-cover-in)>.profile-view,.tv .profile-root-enter:not(.profile-cover-in) .profile-layout,.web-preview>main.profile-root-enter :is(.profile-reader,.profile-menu){animation:none}}
@@ -3774,10 +3775,11 @@ function clearTVProfileEntry(entry=tvProfileEntry){
  if(!entry||tvProfileEntry!==entry)return;
  tvProfileEntry=null;
  entry.motion?.cancel();
+ entry.backdrop?.cancel();
  if(entry.closing!==entry.motion)entry.closing?.cancel();
  tv.removeAttribute('data-profile-entry-closing');
 }
-function beginTVProfileEntry(commit,{returning=false}={}){
+function beginTVProfileEntry(commit,{returning=false,leaving=false}={}){
  const styles=getComputedStyle(tv);
  const timing={duration:parseFloat(styles.getPropertyValue('--profile-entry-time')),easing:styles.getPropertyValue('--profile-entry-ease').trim(),fill:'both'};
  const sheet=contextSlot.querySelector('.is-current>.sheet');
@@ -3789,11 +3791,25 @@ function beginTVProfileEntry(commit,{returning=false}={}){
  tv.setAttribute('data-profile-entry-closing','');
  sheetShade.classList.remove('is-on');
  syncTVRailPresentation();
- const motion=returning?closing:homeSlot.animate({opacity:[1,0]},timing);
+ const source=leaving?contextSlot.querySelector('.is-current .profile-reader,.profile-underlay .profile-reader'):homeSlot;
+ const motion=returning?closing:source?.animate({opacity:[getComputedStyle(source).opacity,0]},timing);
  if(!motion){tv.removeAttribute('data-profile-entry-closing');commit();return;}
  const entry=tvProfileEntry={phase:'cover',motion,closing};
  motion.finished.then(()=>{
   if(tvProfileEntry!==entry||entry.phase!=='cover')return;
+  if(leaving){
+   entry.phase='swap';
+   tv.removeAttribute('data-profile-entry-closing');
+   commit();
+   motion.cancel();
+   entry.phase='reveal';
+   entry.destination=S.mode;
+   const loader=S.mode==='loading'?contextSlot.querySelector('.is-current>.loader'):null;
+   if(loader)entry.backdrop=homeSlot.animate({opacity:[0,0]},timing);
+   entry.motion=(loader||homeSlot).animate({opacity:[0,1]},timing);
+   entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
+   return;
+  }
   entry.phase='reveal';
   if(returning){
    contextSlot.querySelector('.is-current')?.remove();
@@ -3809,6 +3825,11 @@ function beginTVProfileEntry(commit,{returning=false}={}){
   entry.motion=reader.animate({opacity:[0,1],transform:['translateX(32px)','none']},timing);
   entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
  },()=>{});
+}
+function leaveTVProfile(commit){
+ if(!profile328Enabled()||reducedMotion()||!contextSlot.querySelector('.is-current .profile-reader,.profile-underlay .profile-reader')){commit();return;}
+ if(tvProfileEntry?.phase==='reveal')clearTVProfileEntry();
+ if(!tvProfileEntry)beginTVProfileEntry(commit,{leaving:true});
 }
 function returnFromTVProfileChooser(commit){
  if(!profile328Enabled()||reducedMotion()||directViewerSheet()){commit();return;}
@@ -3826,7 +3847,8 @@ function cancelTVProfileCover(){
  entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
 }
 function render(profileCovered=false){
- if(tvProfileEntry&&!profileCovered&&(tvProfileEntry.phase!=='reveal'||S.mode!=='profile'))clearTVProfileEntry();
+ const sectionCovered=tvProfileEntry?.phase==='swap';
+ if(tvProfileEntry&&!profileCovered&&!sectionCovered&&(tvProfileEntry.phase!=='reveal'||S.mode!==(tvProfileEntry.destination||'profile')))clearTVProfileEntry();
  const previousMode=tv.dataset.mode,previousDepth=tv.dataset.depth;
  tv.dataset.mode=S.mode;
  const depth=S.mode.startsWith('invite-')?'base':S.mode==='home'?(S.area==='rail'?'rail':'base'):S.mode==='profile'||S.mode==='profile-info'||['subscriptions-all','gup','gup-pay','gup-confirm'].includes(S.mode)||S.mode==='loading'||AUTH_MODES.has(S.mode)?'base':'context';
@@ -3863,7 +3885,7 @@ function render(profileCovered=false){
    }
    if(old&&keepProfile&&old.querySelector('.profile-layout')){
     old.className='context profile-underlay';old.inert=true;old.setAttribute('aria-hidden','true');
-   }else if(old&&profileCovered){
+   }else if(old&&(profileCovered||sectionCovered)){
     old.remove();
    }else if(old){
     old.className='context is-leaving'+(outgoing?' profile-screen-exit':retained&&S.mode==='profile'&&['chooser','share','gift'].includes(previousMode)?' chooser-over-profile':'');old.inert=true;old.setAttribute('aria-hidden','true');
@@ -3986,9 +4008,13 @@ function goBack(override){
    if(section){putFocus('p-tab-'+section.dataset.profilePane);return;}
  }
  if(S.mode!=='home'){
-   const prev=S.back.pop();
-   if(prev){Object.assign(S,prev);if(override)S.focus=override;render();return;}
-   homeScreen('identity','rail');return;
+   const prev=S.back.at(-1),apply=()=>{
+    if(prev){S.back.pop();Object.assign(S,prev);if(override)S.focus=override;render();}
+    else homeScreen('identity','rail');
+   };
+   if(S.mode==='profile'&&(!prev||['home','chooser'].includes(prev.mode)))leaveTVProfile(apply);
+   else apply();
+   return;
  }
  if(S.area==='rail')homeScreen(lastHomeFocus,lastHomeFocus.startsWith('tile-')?'shelf':lastHomeFocus.startsWith('filter-')?'filters':'hero');else homeScreen();
 }
@@ -4053,7 +4079,15 @@ function activate(key){
   }else openIdentity();
   return;
  }
- if(key.startsWith('nav-')){const name=key.slice(4);if(name==='home'){homeScreen();return;}if(name==='kid'){const child=childrenOf()[0];if(S.auth&&child)activateProfile(child[1]);else openIdentity();return;}homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');return;}
+ if(key.startsWith('nav-')){
+  leaveTVProfile(()=>{
+   const name=key.slice(4);
+   if(name==='home'){homeScreen();return;}
+   if(name==='kid'){const child=childrenOf()[0];if(S.auth&&child)activateProfile(child[1]);else openIdentity();return;}
+   homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');
+  });
+  return;
+ }
  if(key==='back'||key==='profile-parent-back'){goBack();return;}
  if(key.startsWith('person-')){activateProfile(key.slice(7));return;}
  if(key==='share'||key==='share-profile'||key==='quick-share'||key==='gup-share'){screen('share','back');return;}
@@ -4432,11 +4466,10 @@ function renderWeb(preserve=false){
  }
  layoutWebProfile();initWebProfile();
  if(outgoing){
-  if(W.page==='profile'){
-   outgoing.style.setProperty('--profile-entry-header',(web.querySelector(':scope > .web-head')?.getBoundingClientRect().height||0)+'px');
-   outgoing.classList.add('profile-entry-old');
-   web.querySelector(':scope > main')?.classList.add('profile-root-enter');
-  }
+  const entering=W.page==='profile';
+  outgoing.style.setProperty('--profile-entry-header',(web.querySelector(':scope > .web-head')?.offsetHeight||0)+'px');
+  outgoing.classList.add(entering?'profile-entry-old':'profile-exit-old');
+  web.querySelector(':scope > main')?.classList.add(entering?'profile-root-enter':'profile-exit-in');
   web.after(outgoing);outgoing.scrollTop=previousScroll;
   webProfileOutgoing=outgoing;
   retireScreen(outgoing,()=>{if(webProfileOutgoing===outgoing)webProfileOutgoing=null;});
