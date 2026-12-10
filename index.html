@@ -1841,7 +1841,7 @@
 /* Profile switching study. Scope the changes to the new variant only. */
 /* Same listbox treatment for every prototype control. */
 .controls{display:grid;grid-template-rows:1fr auto 1fr;font-size:clamp(13px,1vw,16px);line-height:1.28;min-height:0;contain:size;padding:20px 20px 20px 12px}
-.controls .lab-actions{grid-row:1;align-self:start;gap:18px}
+.controls .lab-actions{grid-row:1;align-self:start;gap:24px}
 .controls .remote{grid-row:2;align-self:center;justify-self:center;margin:0;width:min(100%,196px)}
 .controls .aux-controls{grid-row:3;align-self:end;margin-top:0}
 .controls .control-button,.controls .scenario-options button{min-height:44px}
@@ -1885,7 +1885,7 @@
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
 <aside class="controls" aria-label="Управление прототипом">
-<div class="lab-actions"><div class="lab-field"><span id="scenario-caption">Вход в аккаунт</span><div class="scenario-control">
+<div class="lab-actions"><div class="lab-field"><span id="scenario-caption">Пользователь</span><div class="scenario-control">
 <button type="button" class="control-button scenario-trigger" id="scenario" aria-labelledby="scenario-caption scenario-label" aria-haspopup="listbox" aria-controls="scenario-options" aria-expanded="false"><span id="scenario-label">Авторизован</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <div class="scenario-options" id="scenario-options" role="listbox" aria-labelledby="scenario-caption" hidden>
 <button type="button" role="option" aria-selected="true" data-scenario="authorized">Авторизован</button>
