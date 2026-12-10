@@ -1423,6 +1423,7 @@
 }
 [data-ui-version=nebula] .tv .profile-nav-replace .profile-menu::before{inset-inline-start:-12px}
 @container(max-width:720px){[data-ui-version=nebula] .web-preview .profile-328 .profile-menu::before{display:none}}
+[data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab{font-size:14px}
 [data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab:is([data-focus],:focus-visible){background:transparent}
 [data-profile-pages=true] :is(.tv,.web-preview) :is(.person>.next-icon,.profile-who>.icon){visibility:hidden}
 [data-profile-pages=true] .web-preview .profile-on-web.profile-328 .profile-menu::before{display:none}
@@ -2708,7 +2709,7 @@ function gupConfirm(){
 const DEMO_UID='10000001';
 const profileSections=(viewer=S.profile)=>isChild(viewer)?[['account','Профиль','user'],['help','Поддержка','help']]:[
  ['account','Профиль','user'],['subscriptions','Подписки','tv'],['devices','Устройства','screen'],
- ['family','Семья','group'],['personal','Персональное','user'],['billing','Оплата и бонусы','gift'],['help','Настройки и поддержка','help']
+ ['family','Семья','group'],['personal','Персональное','user'],['billing','Оплата и бонусы','gift'],['help',profilePages()?'Настройки':'Настройки и поддержка',profilePages()?'settings':'help']
 ];
 const profileDetails={
  account:[],
@@ -2747,7 +2748,7 @@ function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=fals
  return '<section class="profile-view'+(webMode?' profile-on-web':'')+(profile328?' profile-328':'')+(replaceNav?' profile-nav-replace':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
  (replaceNav?'<div class="profile-nav-title">'+action('profile-parent-back',ic('left'),'profile-nav-back','aria-label="Назад из профиля"')+'<strong>Профиль</strong></div>':'')+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
- '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,(profile328?profilePaperGlyph('tab-'+key,()=>ic(icon)):ic(icon))+(replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
+ '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,(profile328?profilePaperGlyph(profilePages()&&key==='help'&&icon==='settings'?'profile-settings':'tab-'+key,()=>ic(icon)):ic(icon))+(replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
  '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title,action,webMode):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
 const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
@@ -3663,7 +3664,7 @@ window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render(
 function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *, .rail[hidden] *)')}
 function putFocus(key,{preserveProfileScroll=false}={}){
  const el=get(key);if(!el)return;
- const openProfilePreview=profilePages()&&key==='identity'&&S.focus!=='identity'&&S.mode==='home'&&S.area==='rail';
+ const openProfilePreview=profilePages()&&key==='identity'&&S.focus!=='identity'&&(S.mode==='home'&&S.area==='rail'||S.mode==='profile'&&!replaceProfileNav());
  const openProfileChooser=profilePages()&&key==='switch'&&S.focus!=='switch'&&S.mode==='profile'&&!S.suppressProfileReveal;
  if(S.mode==='profile'&&!preserveProfileScroll)tvProfileWheelPanes.delete(activeProfilePane());
  const previous=S.mode==='profile'&&tv.querySelector('.is-current [data-focus]');
@@ -3871,6 +3872,7 @@ function steer(k){
  if(!keys)return;
  if(nkeys.includes(S.focus)){
    if(leftProfileChooser()){
+    if(up&&S.focus==='identity'&&S.back.at(-1)?.focus==='identity'){goBack('nav-kid');return;}
     if(left){goBack();return;}
     if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:'person-'+S.profile);return;}
     if(up||down)moveList(nkeys,delta);
