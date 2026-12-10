@@ -1634,17 +1634,20 @@
 }
 /* Screen-level motion leaves focus and both navigation trees live. */
 .profile-screen-enter{animation:profile-screen-in 245ms cubic-bezier(.22,.72,.24,1) both}
-/* Profile comes in over the existing surface; the rail and web header stay anchored. */
-.profile-root-enter{--profile-open-time:380ms;--profile-open-curve:cubic-bezier(.25,.65,.25,1);animation:profile-screen-in var(--profile-open-time) var(--profile-open-curve) both}
-.profile-root-enter .profile-layout{animation:profile-root-slide var(--profile-open-time) var(--profile-open-curve) both}
+/* Cover the previous scene completely before revealing the profile. Keep the viewport chrome anchored. */
+:root{--profile-entry-darken:160ms;--profile-entry-slide:340ms;--profile-entry-ease:cubic-bezier(.25,.65,.25,1)}
+.tv .context.profile-root-enter::before{content:"";position:absolute;inset:0;background:#000;pointer-events:none;animation:profile-screen-in var(--profile-entry-darken) ease-in-out both}
+.tv .profile-root-enter>.profile-view,.web-preview>main.profile-root-enter{animation:profile-screen-in var(--profile-entry-slide) var(--profile-entry-ease) var(--profile-entry-darken) both}
+.profile-root-enter .profile-layout{animation:profile-root-slide var(--profile-entry-slide) var(--profile-entry-ease) var(--profile-entry-darken) both}
 @keyframes profile-root-slide{from{transform:translateX(32px)}to{transform:none}}
 .context.is-leaving.profile-screen-exit{z-index:4}
 .context.profile-screen-exit:is(.is-leaving) > :is(.sheet,.auth-page){animation:none}
 .profile-screen-exit{animation:profile-screen-out 225ms cubic-bezier(.32,.08,.28,1) both}
 .web-preview.web-profile-outgoing{z-index:9;pointer-events:none;scrollbar-width:none;overflow:hidden}
+.web-profile-outgoing.profile-entry-old{animation-duration:var(--profile-entry-darken);animation-timing-function:ease-in-out}
 @keyframes profile-screen-in{from{opacity:0}to{opacity:1}}
 @keyframes profile-screen-out{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.profile-root-enter,.profile-root-enter .profile-layout{animation:none}}
+@media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.tv .context.profile-root-enter::before,.tv .profile-root-enter>.profile-view,.web-preview>main.profile-root-enter,.profile-root-enter .profile-layout{animation:none}}
 /* Profile sheets reuse the pairing plate and the same compact action. */
 .local-drawer.gift-pairing .local-detail-head,.local-drawer.profile-pairing .local-detail-head{padding-bottom:0}
 .local-drawer .pairing-sub,.local-drawer.profile-chooser .sub,.web-preview .device-list-layout .device-list-sub{color:#b0aeb3;font-size:13px;line-height:18px;font-weight:400}
@@ -4353,7 +4356,10 @@ function renderWeb(preserve=false){
  }
  layoutWebProfile();initWebProfile();
  if(outgoing){
-  if(W.page==='profile')web.querySelector(':scope > main')?.classList.add('profile-root-enter');
+  if(W.page==='profile'){
+   outgoing.classList.add('profile-entry-old');
+   web.querySelector(':scope > main')?.classList.add('profile-root-enter');
+  }
   web.after(outgoing);outgoing.scrollTop=previousScroll;
   webProfileOutgoing=outgoing;
   retireScreen(outgoing,()=>{if(webProfileOutgoing===outgoing)webProfileOutgoing=null;});
