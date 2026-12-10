@@ -1987,8 +1987,9 @@ const leftProfileSheet=()=>leftProfileChooser()||profilePages()&&['share','famil
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
  if(quickSwitch())return '<section class="sheet" id="tv-chooser" aria-label="Кто смотрит Иви?"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
+  (!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
-  row('add','add','Добавить аккаунт')+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+'</div></section>';
+  row('add','add','Добавить аккаунт')+'</div></section>';
  return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
@@ -4000,7 +4001,7 @@ function steer(k){
  if(S.mode==='profile-info'&&S.profileInfo==='profile-exit'){if(up||down)moveList(['back','sign-out-demo'],delta);return;}
  if(S.mode==='subscriptions-all'&&profile328Enabled()){steerSubscriptions(k);return;}
  if(S.mode==='subscriptions-all'){if(up||down)moveList(['back','profile-plan','plan-amediateka','plan-start'],delta);return;}
- const keys={chooser:quickSwitch()?[...chooserIds().map(x=>'person-'+x),'add',...(!isChild(S.profile)?['share']:[])]:[...(chooserOverProfile()&&!leftProfileChooser()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
+ const keys={chooser:quickSwitch()?[...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add']:[...(chooserOverProfile()&&!leftProfileChooser()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
  if(!keys)return;
  if(footerViewerOpen()&&S.mode==='chooser'){
   if(S.focus==='identity-switch'){
@@ -4099,10 +4100,11 @@ function webSwitchDialog(){
   '<form class="viewer-pin-form" data-web-form="viewer-pin"><p>Чтобы выйти из детского профиля</p><input class="web-field" type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="ПИН-код" placeholder="••••" required><button class="web-primary">Продолжить</button><output role="status"></output></form></section></div>';
  if(quickSwitch())return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
   '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
-  '<div class="web-viewer-list" aria-label="Профили">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(chooserCaption(id,W.user)?'<small>'+chooserCaption(id,W.user)+'</small>':'')+'</span>'+
+  '<div class="web-viewer-list" aria-label="Профили">'+
+  (!isChild(W.user)?webButton('family',avatar('share')+'<span class="web-viewer-name">Поделиться подпиской<small>Ещё 1 место бесплатно</small></span>','web-viewer'):'')+
+  webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(chooserCaption(id,W.user)?'<small>'+chooserCaption(id,W.user)+'</small>':'')+'</span>'+
   (id===W.user?'<span class="web-viewer-check">'+webAccountIcon('check')+'</span>':''),'web-viewer','aria-current="'+(id===W.user)+'"')).join('')+
-  webButton('viewer-add',avatar('add')+'<span>Добавить аккаунт</span>','web-viewer')+'</div>'+
-  (!isChild(W.user)?webButton('family','<b>Поделиться подпиской</b><small>Ещё 1 место бесплатно</small>','web-switch-share'):'')+'</section></div>';
+  webButton('viewer-add',avatar('add')+'<span>Добавить аккаунт</span>','web-viewer')+'</div></section></div>';
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
  '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
  '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+((quickSwitch()?chooserCaption(id,W.user):isChild(id))?'<small>'+((profilePages()?chooserCaption(id,W.user):'')||'детский')+'</small>':'')+'</span>'+
