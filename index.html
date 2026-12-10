@@ -1868,6 +1868,7 @@
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:112px;background:#ffffff24;color:#fff}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
+.context[data-footer-chooser]>.sheet{left:198px}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
@@ -3742,6 +3743,7 @@ function render(){
      const node=document.createElement('div');node.className='context is-current';
      if(profileMotion&&!outgoing&&(S.mode==='profile'||keepProfile))node.classList.add('profile-screen-enter');
      node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled()&&!leftProfileSheet());
+      node.toggleAttribute('data-footer-chooser',S.mode==='chooser'&&footerViewerOpen());
      node.innerHTML=layers[S.mode]?.()??'';contextSlot.append(node);initProfileScroll(node);
      const g=node.querySelector('.gup-scroll');
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
