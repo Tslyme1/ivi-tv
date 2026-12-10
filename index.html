@@ -1477,6 +1477,7 @@
 .paper-gift b{font-size:15px;line-height:22px;font-weight:500;z-index:1}
 .paper-gift small{font-size:13px;font-weight:400;line-height:17px;color:#a5a1b2;margin-top:4px;max-width:115px;z-index:1}
 .paper-gift>img{width:min(105px,40%);height:91px;object-fit:contain;position:absolute;right:2px;bottom:10px}
+[data-profile-pages=true] .paper-gift>img{width:min(80px,33%);height:auto;right:10px;bottom:10px}
 .paper-gift:is([data-focus],:focus-visible){outline:none;box-shadow:inset 0 0 0 2px #fff;background:#222}
 .web-preview :is(.paper-gift,.paper-promo-code):hover{background:#242424}
 @container(max-width:610px){
@@ -1484,6 +1485,7 @@
  [data-ui-version=nebula] .web-preview .profile-328 .paper-year,.web-preview .paper-gift{padding-inline:10px 43px}
  [data-ui-version=nebula] .web-preview .profile-328 .paper-year .promo-cta{padding-inline:7px;font-size:12px}
  .web-preview .paper-gift>img{width:53px;height:55px;bottom:7px}
+ [data-profile-pages=true] .web-preview .paper-gift>img{width:42px;height:auto;right:7px;bottom:7px}
 }
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail:not(.local-drawer) .local-back{
  display:grid;place-items:center;padding:0;line-height:0;
@@ -2748,7 +2750,7 @@ function profileShell({viewer,tab,action,prefix='',webMode=false,profile328=fals
  return '<section class="profile-view'+(webMode?' profile-on-web':'')+(profile328?' profile-328':'')+(replaceNav?' profile-nav-replace':'')+'" aria-label="Мой профиль"><div class="profile-layout"><aside class="profile-menu">'+
  (replaceNav?'<div class="profile-nav-title">'+action('profile-parent-back',ic('left'),'profile-nav-back','aria-label="Назад из профиля"')+'<strong>Профиль</strong></div>':'')+
  action('switch',avatar(viewer)+'<span><b>'+escapeHtml(people[viewer].name)+'</b><small>Сменить профиль</small></span>'+ic('right'),'profile-who','aria-label="Сменить профиль"')+
- '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,(profile328?profilePaperGlyph(profilePages()&&key==='help'&&icon==='settings'?'profile-settings':'tab-'+key,()=>ic(icon)):ic(icon))+(replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
+ '<nav class="profile-tabs" aria-label="Разделы профиля">'+sections.map(([key,title,icon])=>action('p-tab-'+key,(profile328?profilePaperGlyph(profilePages()&&key==='help'&&icon==='settings'?'profile-settings':'tab-'+key,()=>ic(icon)):ic(icon))+(key==='account'&&profilePages()?'Мой профиль':replaceNav&&key==='account'?'Обзор':title),'profile-tab','id="'+prefix+'profile-tab-'+key+'" aria-controls="'+prefix+'profile-pane-'+key+'"'+(tab===key?' aria-current="location"':''))).join('')+
  '</nav></aside><div class="profile-reader"><div class="profile-pane" aria-label="Содержимое профиля">'+sections.map(([key,title])=>'<section class="profile-section" data-profile-pane="'+key+'" id="'+prefix+'profile-pane-'+key+'" aria-labelledby="'+prefix+'profile-heading-'+key+'"><h2 id="'+prefix+'profile-heading-'+key+'">'+(key==='account'?'Мой профиль':key==='family'&&!profile328?'Моя семья':title)+'</h2>'+(profile328?profile328Content(viewer,key,title,action,webMode):'<div class="profile-items">'+(key==='account'?renderShortcuts(viewer,action):profileDetails[key].map(row=>profileItem(webMode&&row[0]==='device-current'?[row[0],row[1],'Этот браузер · текущее устройство']:row,action)).join(''))+'</div>')+'</section>').join('')+'</div></div></div></section>';
 }
 const profile328Enabled=()=>document.documentElement.dataset.uiVersion==='nebula';
