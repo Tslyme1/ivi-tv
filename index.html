@@ -1413,6 +1413,8 @@
 }
 [data-ui-version=nebula] .tv .profile-nav-replace .profile-menu::before{inset-inline-start:-12px}
 @container(max-width:720px){[data-ui-version=nebula] .web-preview .profile-328 .profile-menu::before{display:none}}
+[data-profile-pages=true] .web-preview .profile-on-web.profile-328 .profile-menu::before{display:none}
+@container(min-width:721px){[data-profile-pages=true] .web-preview .is-profile .profile-on-web.profile-328{padding-inline-start:32px}}
 /* Fill and outline use the same shape, with extra room below the label. */
 .paper-shortcut{isolation:isolate}
 .paper-shortcut:is([data-focus],:focus-visible),.web-preview .paper-shortcut:hover{background:none;box-shadow:none}
@@ -4128,7 +4130,7 @@ web.addEventListener('pointerover',e=>{
  if(!W.menu&&!closedHover&&e.target.closest('.web-avatar'))setWebMenu(true);
 });
 web.addEventListener('pointerout',e=>{
- if(!e.target.closest('.web-popper')||e.relatedTarget?.closest?.('.web-popper'))return;
+ if(!e.target.isConnected||!e.target.closest('.web-popper')||e.relatedTarget?.closest?.('.web-popper'))return;
  closedHover=false;
  clearTimeout(webMenuTimer);
  webMenuTimer=setTimeout(()=>{if(!web.querySelector('.web-popper')?.matches(':hover'))setWebMenu(false);},125);
@@ -4186,7 +4188,7 @@ web.addEventListener('click',e=>{
  if(id==='avatar'){
    // Hover already opens the menu. A click on that same avatar follows the profile link.
    if(W.menu&&e.detail>0&&e.pointerType!=='touch'){
-     setWebMenu(false);W.page='profile';renderWeb();focusAction('avatar');
+     closedHover=true;setWebMenu(false);W.page='profile';renderWeb();focusAction('avatar');
    }else{setWebMenu(!W.menu);closedHover=!W.menu;}
  }else if(id==='switch'){
    if(profile328Enabled()&&W.page==='profile'){
@@ -4208,6 +4210,7 @@ web.addEventListener('click',e=>{
    if(!webIsAuth()&&id!=='home'){W.dialog='auth';renderWeb(true);web.querySelector('.web-auth input').focus();return;}
    if(id==='quick-year')return;
    const from=W.page,next=webProfileRoutes[id]||id;
+   if(next==='profile'&&target?.closest('.web-popper')){closedHover=true;setWebMenu(false);}
    if(profile328Enabled()&&from==='profile'&&next!=='profile'&&next!=='home')W.profileReturn=id;
    if(next==='plan')W.planFrom=from==='subs'?'subs':'profile';
    const returningToSubs=next==='subs'&&!!storefrontPlan(from,true);
