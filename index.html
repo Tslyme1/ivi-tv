@@ -1791,6 +1791,15 @@
 }
 @keyframes profile-sheet-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 @keyframes profile-sheet-out{to{opacity:0;transform:translateX(14px)}}
+[data-profile-pages=true] .tv .sheet:is(.share,.family)>.local-back{
+ position:static;inset:auto;transform:none;display:grid;place-items:center;
+ width:30px;height:30px;min-height:30px;padding:0;margin:0 0 12px;border-radius:50%;
+ background:transparent;color:#a6a6a6;outline:none;box-shadow:none;
+}
+[data-profile-pages=true] .tv .sheet:is(.share,.family)>.local-back:is([data-focus],:focus-visible){
+ background:var(--ivi-action-focus,#e30740);color:#fff;outline:none;box-shadow:none;
+}
+[data-profile-pages=true] .tv .sheet:is(.share,.family)>.local-back .detail-chevron{width:16px;height:16px;margin:0}
 /* The TV gift opens in the same context sheet as subscription sharing. */
 .sheet.gift-pairing{top:40px}
 .sheet.gift-pairing .pairing-sheet{margin-top:24px}
@@ -1905,6 +1914,7 @@ const rail=()=>{
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
 const leftProfileChooser=()=>profilePages()&&S.mode==='chooser'&&chooserOverProfile();
+const leftProfileSheet=()=>leftProfileChooser()||profilePages()&&['share','family'].includes(S.mode)&&chooserOverProfile()&&S.back.some(x=>x.mode==='chooser');
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
  return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
@@ -1915,8 +1925,9 @@ function pairing(add){
 function sharingBody(action=button,familyID='family',inviteID='invite-phone'){
  return '<p class="sub">Сканируйте код, чтобы отправить приглашение.<br>Или покажите его близкому, чтобы он присоединился.</p><div class="pair">'+qr()+action(familyID,'<span class="stack" aria-hidden="true">'+familyMembers.map(([,aid])=>avatar(aid)).join('')+'</span><span class="family-copy"><b>Моя семья'+ic('right')+'</b><small>'+familyMembers.length+' участника</small></span>','share-family')+action(inviteID,'Пригласить по телефону'+ic('right'),'remote-action')+'</div>';
 }
+const shareBack=()=>profilePages()?profileBackControl(button,'back'):backButton();
 function sharing(){
- return '<section class="sheet share" aria-label="Поделиться подпиской">'+backButton()+'<h2>Поделиться подпиской</h2>'+sharingBody()+'</section>';
+ return '<section class="sheet share" aria-label="Поделиться подпиской">'+shareBack()+'<h2>Поделиться подпиской</h2>'+sharingBody()+'</section>';
 }
 const familyMembers=[
  ['owner','dm','Дмитрий','Владелец подписки'],['dar','da','Дарья','В подписке'],
@@ -1937,7 +1948,7 @@ function familyBody({action=button,invite='invite',child='add-child',kids=childr
  (canAdd?'<div class="family-action">'+add(child,local?'Детский аккаунт':'Добавить детский аккаунт',local?'Добавить':'')+'</div>':'')+'</div>';
 }
 function family(){
- return '<section class="sheet family" aria-label="Моя семья">'+backButton()+'<h2>Моя семья</h2>'+familyBody()+'</section>';
+ return '<section class="sheet family" aria-label="Моя семья">'+shareBack()+'<h2>Моя семья</h2>'+familyBody()+'</section>';
 }
 const leftKeys=[
  [['language','Рус',1,'language'],['symbols','+#=',1]],
@@ -3564,7 +3575,7 @@ function syncTVRailPresentation(){
  const rail=railSlot.firstElementChild;
  if(!rail)return;
  const depth=tv.dataset.depth,profileRailOpen=profileRailFocused();
- const homeSheet=depth==='context'&&(leftProfileChooser()||profilePages()&&S.back.some(x=>x.mode==='home')&&!S.back.some(x=>x.mode==='profile'));
+ const homeSheet=depth==='context'&&(leftProfileSheet()||profilePages()&&S.back.some(x=>x.mode==='home')&&!S.back.some(x=>x.mode==='profile'));
  rail.classList.toggle('compact',depth==='base'&&!profileRailOpen);
  // Keep the existing rail shade while the wider sheet shade fades in above it.
  railShade.classList.toggle('is-on',!rail.hidden&&(depth==='rail'||profileRailOpen||homeSheet));
@@ -3574,13 +3585,13 @@ function syncTVRail(){
  if(!rail)return;
  const overProfile=S.back.some(x=>x.mode==='profile');
  const profileActive=S.mode==='profile'||overProfile;
- const profileSheet=profile328Enabled()&&(overProfile&&tv.dataset.depth==='context'&&!leftProfileChooser()||
+ const profileSheet=profile328Enabled()&&(overProfile&&tv.dataset.depth==='context'&&!leftProfileSheet()||
   S.mode==='profile'&&Boolean(contextSlot.querySelector('.is-current .has-local-drawer')));
  tv.toggleAttribute('data-profile-sheet-open',profileSheet);
  // Retain the current angle during fade-out so the shadow never flips sides.
  if(tv.dataset.depth==='context'){
-  sheetShade.classList.toggle('is-right',overProfile&&!leftProfileChooser());
-  sheetShade.toggleAttribute('data-left-profile-chooser',leftProfileChooser());
+  sheetShade.classList.toggle('is-right',overProfile&&!leftProfileSheet());
+  sheetShade.toggleAttribute('data-left-profile-chooser',leftProfileSheet());
  }
  const standaloneSubscriptions=profile328Enabled()&&S.mode==='subscriptions-all';
  rail.hidden=profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed'||standaloneSubscriptions;
@@ -3643,7 +3654,7 @@ function render(){
     if(S.mode!=='home'){
      const node=document.createElement('div');node.className='context is-current';
      if(profileMotion&&!outgoing&&(S.mode==='profile'||keepProfile))node.classList.add('profile-screen-enter');
-     node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled()&&!leftProfileChooser());
+     node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled()&&!leftProfileSheet());
      node.innerHTML=layers[S.mode]?.()??'';contextSlot.append(node);initProfileScroll(node);
      const g=node.querySelector('.gup-scroll');
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
@@ -3777,8 +3788,10 @@ function activate(key){
  if(key==='identity'){
   if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);
   else if(profilePages()&&S.auth){
-   if(leftProfileChooser())goBack('p-tab-'+S.profileTab);
-   else activateProfile(S.profile);
+   if(leftProfileSheet()){
+    const profileEntry=S.back.findLastIndex(x=>x.mode==='profile');
+    S.back.splice(profileEntry+1);goBack('p-tab-'+S.profileTab);
+   }else activateProfile(S.profile);
   }else openIdentity();
   return;
  }
