@@ -2001,6 +2001,11 @@ const rail=()=>{
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
 const footerViewerOpen=()=>quickSwitch()&&S.auth&&['chooser','add','share','family'].includes(S.mode)&&S.back.some(x=>x.viewerFooter);
 const footerViewerEntry=()=>chooserIds()[0];
+function enterFooterViewer(){
+ const last=get(S.drawerFocus);
+ if(last?.closest('.viewer-chooser>.chooser')){putFocus(S.drawerFocus);return;}
+ const id=footerViewerEntry();putFocus(id?'person-'+id:'add');
+}
 function openFooterViewer(){
  if(!quickSwitch()||!S.auth||!['home','profile'].includes(S.mode))return;
  screen('chooser','identity-switch',{viewerFooter:true});
@@ -3828,7 +3833,11 @@ function revealFamily(el){
  const scroller=tv.querySelector('.is-current .family-scroll,.is-current .chooser,.is-current .gup-scroll');
  if(!scroller)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!scroller.contains(el)){scroller.scrollTo({top:0,behavior:reduce?'instant':'smooth'});return;}
+ if(!scroller.contains(el)){
+  // Moving focus out of an open viewer list does not close or rewind it.
+  if(!scroller.matches('.viewer-chooser>.chooser'))scroller.scrollTo({top:0,behavior:reduce?'instant':'smooth'});
+  return;
+ }
  const top=el.offsetTop,bottom=top+el.offsetHeight,visible=scroller.clientHeight;
  let target=scroller.scrollTop;
  if(top<target+16)target=top-16;
@@ -3888,7 +3897,7 @@ function simulateSwitch(id){
 function activate(key){
  if(S.mode==='loading'||!key)return;
  if(quickSwitch()&&key==='identity-switch'){
-  if(footerViewerOpen()&&S.mode==='chooser'){const id=footerViewerEntry();putFocus(id?'person-'+id:'add');}
+  if(footerViewerOpen()&&S.mode==='chooser'){enterFooterViewer();}
   else openFooterViewer();
   return;
  }
@@ -4035,10 +4044,10 @@ function steer(k){
  if(footerViewerOpen()&&S.mode==='chooser'){
   if(S.focus==='identity-switch'){
    if(up||left){goBack('identity');return;}
-   if(down||right){const id=footerViewerEntry();putFocus(id?'person-'+id:'add');}
+   if(down||right)enterFooterViewer();
    return;
   }
-  if(left||up&&S.focus===keys[0]){S.drawerFocus='';putFocus('identity-switch');return;}
+  if(left||up&&S.focus===keys[0]){S.drawerFocus=S.focus;putFocus('identity-switch');return;}
   if(up||down)moveList(keys,delta);
   return;
  }
