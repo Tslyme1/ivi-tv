@@ -2068,7 +2068,7 @@ const leftProfileSheet=()=>directViewerSheet()||leftProfileChooser()||profilePag
  (viewerAddSheet()||['share','family'].includes(S.mode)&&S.back.some(x=>x.mode==='chooser'))&&chooserOverProfile();
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
- if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Кто смотрит Иви?"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
+ if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
   (!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
   row('add','add','Добавить аккаунт')+'</div></section>';
@@ -4377,7 +4377,7 @@ function webMenu(){
 const webViewers=()=>quickSwitch()?roster(true):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
 function webSwitchDialog(){
  if(quickSwitch())return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
-  '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
+  '<header class="web-switcher-head"><h2 id="web-switch-title">Сменить профиль</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
   '<div class="web-viewer-list" aria-label="Профили">'+
   (!isChild(W.user)?webButton('family',avatar('share')+'<span class="web-viewer-name">Поделиться подпиской<small>Ещё 1 место бесплатно</small></span>','web-viewer'):'')+
   webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(chooserCaption(id,W.user)?'<small>'+chooserCaption(id,W.user)+'</small>':'')+'</span>'+
