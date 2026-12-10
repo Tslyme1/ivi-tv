@@ -3888,14 +3888,14 @@ function steer(k){
  if(nkeys.includes(S.focus)){
    if(leftProfileChooser()){
     if(up&&S.focus==='identity'&&S.back.at(-1)?.focus==='identity'){goBack('nav-kid');return;}
-    if(left){goBack();return;}
+    if(left){if(S.focus!=='identity')goBack(S.focus);return;}
     if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:'person-'+S.profile);return;}
     if(up||down)moveList(nkeys,delta);
     return;
    }
    if(profilePages()&&S.focus==='identity'&&(S.mode==='chooser'||S.mode==='login')&&S.back.at(-1)?.mode==='home'){
      if(up){goBack('nav-kid');return;}
-     if(left){goBack();return;}
+     if(left){if(S.mode==='login')goBack();return;}
      if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:S.mode==='chooser'?'person-'+S.profile:'manual');return;}
    }
    if(right)putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:keys[0]);
