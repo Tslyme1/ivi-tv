@@ -2082,10 +2082,10 @@ function orderChooserViewers(ids){
  return [...owners.flatMap(id=>[id,...ids.filter(child=>people[child]?.parent===id)]),
   ...ids.filter(id=>people[id]?.parent&&!owners.includes(people[id].parent))];
 }
-const railChildIds=(isWeb,current)=>kidsRail()?localChildren(isWeb).map(x=>x[1]).filter(id=>id!==current&&people[id]?.parent===ownerOf(current)):[];
+const railChildIds=(isWeb,current)=>kidsRail()&&!isChild(current)?localChildren(isWeb).map(x=>x[1]).filter(id=>id!==current&&people[id]?.parent===ownerOf(current)):[];
 const addWebChild=name=>W.webChildren.push({name,parent:ownerOf(W.user)});
 const roster=isWeb=>orderChooserViewers([...demoAdults(),...localChildren(isWeb).map(x=>x[1]),...((isWeb?W.extra:S.extra)?['new']:[])]);
-const accountChooserViewers=(isWeb,current)=>roster(isWeb).filter(id=>!kidsRail()||id===current||!people[id]?.parent);
+const accountChooserViewers=(isWeb,current)=>roster(isWeb).filter(id=>!kidsRail()||isChild(current)||id===current||!people[id]?.parent);
 const chooserIds=()=>quickSwitch()?accountChooserViewers(false,S.profile):orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])]);
 function saveChild(){
  if(!canAddChild()||!S.value.trim())return;
@@ -2148,7 +2148,7 @@ const leftProfileSheet=()=>directViewerSheet()||leftProfileChooser()||profilePag
  (viewerAddSheet()||['share','family'].includes(S.mode)&&S.back.some(x=>x.mode==='chooser'))&&chooserOverProfile();
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
- if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">'+(kidsRail()?'Аккаунты на этом устройстве':'Здесь все, кто смотрит Иви на этом устройстве')+'</p><div class="chooser">'+
+ if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Сменить профиль"><h2>Сменить профиль</h2><p class="sub">'+(kidsRail()&&!isChild(S.profile)?'Аккаунты на этом устройстве':'Здесь все, кто смотрит Иви на этом устройстве')+'</p><div class="chooser">'+
   (canShareSubscription(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
   row('add','add','Добавить аккаунт')+'</div></section>';
