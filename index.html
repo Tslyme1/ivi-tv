@@ -1859,21 +1859,28 @@
 .profile-lab [hidden]{display:none}
 /* This footer opens the picker only when its explicit switch action is reached. */
 .rail.has-viewer-switch .identity{transition:width var(--move),bottom var(--move),background 160ms ease,color 160ms ease}
-.rail:not(.has-guest-entry) .identity{height:48px;padding:8px}
+.rail:not(.has-guest-entry) .identity{height:48px;width:138px;padding:8px}
 .rail:not(.has-guest-entry).compact .identity{width:48px}
 .rail.has-guest-entry .identity{height:40px;padding:4px;transition:width var(--move),color 160ms ease}
 .rail.has-guest-entry .identity .avatar.guest{background:transparent}
 .rail.has-guest-entry .identity:not([data-focus]){background:transparent}
-.rail.has-viewer-switch .identity-switch{position:absolute;left:140px;bottom:24px;width:48px;height:48px;display:flex;align-items:center;gap:7px;overflow:hidden;padding:0 8px 0 10px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:left var(--move),width var(--move),opacity 160ms ease,background 160ms ease,color 160ms ease}
+.rail.has-viewer-switch .identity-switch{position:absolute;left:154px;bottom:24px;width:48px;height:48px;display:flex;align-items:center;gap:7px;overflow:hidden;padding:0 8px 0 10px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:left var(--move),width var(--move),opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
 .rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:inherit;font-weight:500;opacity:0;transform:translateX(-4px);transition:opacity 160ms ease,transform var(--move)}
 .rail.has-viewer-switch.compact .identity-switch{opacity:0;visibility:hidden;pointer-events:none}
 .rail.has-viewer-switch[data-viewer-open] .identity{width:48px}
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
-.rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:112px;background:#ffffff24;color:#fff}
+.rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:120px;background:#ffffff24;color:#fff}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
-.context[data-footer-chooser]>.sheet{left:226px}
+.sheet.viewer-chooser{left:198px}
+.context[data-footer-chooser]>.sheet{left:234px}
 .context[data-profile-picker-direct]>.sheet{left:32px;right:auto}
+/* Fit the standalone viewer list to the TV safe area without clipping its focus ring. */
+.context[data-profile-picker-direct]>.viewer-chooser{bottom:14px;display:flex;flex-direction:column;align-items:flex-start}
+.context[data-profile-picker-direct]>.viewer-chooser>.chooser{flex:0 1 auto;min-height:0;max-height:none;width:calc(100% + 8px);gap:15px}
+.context[data-profile-picker-direct]>.viewer-chooser>.chooser:has(>.person:nth-child(7)){gap:10px}
+.context[data-profile-picker-direct]>.viewer-chooser>.chooser:has(>.person:nth-child(7))>.person{min-height:50px;grid-template-columns:50px minmax(0,1fr) 16px}
+.context[data-profile-picker-direct]>.viewer-chooser>.chooser:has(>.person:nth-child(7))>.person>.avatar{width:50px;height:50px}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
@@ -1993,11 +2000,11 @@ const leftProfileChooser=()=>profilePages()&&S.mode==='chooser'&&chooserOverProf
 const leftProfileSheet=()=>directViewerSheet()||leftProfileChooser()||profilePages()&&['share','family'].includes(S.mode)&&chooserOverProfile()&&S.back.some(x=>x.mode==='chooser');
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
- if(quickSwitch())return '<section class="sheet" id="tv-chooser" aria-label="Кто смотрит Иви?"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
+ if(quickSwitch())return '<section class="sheet viewer-chooser" id="tv-chooser" aria-label="Кто смотрит Иви?"><h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
   (!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
   row('add','add','Добавить аккаунт')+'</div></section>';
- return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+row('add','add','Новый')+'</div></section>';
+ return '<section class="sheet viewer-chooser'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
