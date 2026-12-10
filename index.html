@@ -1634,23 +1634,23 @@
 }
 /* Screen-level motion leaves focus and both navigation trees live. */
 .profile-screen-enter{animation:profile-screen-in 245ms cubic-bezier(.22,.72,.24,1) both}
-/* Fade the intact TV scene to black before swapping it for Profile. */
+/* Fade the content plane only, leaving navigation and branding in their own layers. */
 :root{--profile-entry-time:340ms;--profile-entry-ease:ease-in-out}
-.tv-profile-curtain{position:absolute;inset:0;z-index:1000;background:#000}
-.tv[data-profile-cut] :is(.rail,.rail *,.rail-mask,.shade,.tv-brand-word){transition:none!important}
 .tv .profile-root-enter:not(.profile-cover-in)>.profile-view{animation:profile-screen-in var(--profile-entry-time) var(--profile-entry-ease) both}
-.web-preview>main.profile-root-enter{animation:profile-screen-in var(--profile-entry-time) var(--profile-entry-ease) var(--profile-entry-time) both}
-.profile-root-enter .profile-layout{animation:profile-root-slide var(--profile-entry-time) var(--profile-entry-ease) both}
-.web-preview .profile-root-enter .profile-layout{animation-delay:var(--profile-entry-time)}
+.tv .profile-root-enter:not(.profile-cover-in) .profile-layout{animation:profile-root-slide var(--profile-entry-time) var(--profile-entry-ease) both}
+.web-preview>main.profile-root-enter .profile-reader{animation:profile-pane-in var(--profile-entry-time) var(--profile-entry-ease) var(--profile-entry-time) both}
+.web-preview>main.profile-root-enter .profile-menu{animation:profile-menu-in 1ms step-end var(--profile-entry-time) both}
+@keyframes profile-pane-in{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes profile-menu-in{from{visibility:hidden}to{visibility:visible}}
 @keyframes profile-root-slide{from{transform:translateX(32px)}to{transform:none}}
 .context.is-leaving.profile-screen-exit{z-index:4}
 .context.profile-screen-exit:is(.is-leaving) > :is(.sheet,.auth-page){animation:none}
 .profile-screen-exit{animation:profile-screen-out 225ms cubic-bezier(.32,.08,.28,1) both}
 .web-preview.web-profile-outgoing{z-index:9;pointer-events:none;scrollbar-width:none;overflow:hidden}
-.web-profile-outgoing.profile-entry-old{animation-duration:var(--profile-entry-time);animation-timing-function:var(--profile-entry-ease)}
+.web-profile-outgoing.profile-entry-old{clip-path:inset(var(--profile-entry-header,0px) 0 0);animation-duration:var(--profile-entry-time);animation-timing-function:var(--profile-entry-ease)}
 @keyframes profile-screen-in{from{opacity:0}to{opacity:1}}
 @keyframes profile-screen-out{from{opacity:1}to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.tv .profile-root-enter:not(.profile-cover-in)>.profile-view,.web-preview>main.profile-root-enter,.profile-root-enter .profile-layout{animation:none}}
+@media(prefers-reduced-motion:reduce){.profile-screen-enter,.profile-screen-exit,.tv .profile-root-enter:not(.profile-cover-in)>.profile-view,.tv .profile-root-enter:not(.profile-cover-in) .profile-layout,.web-preview>main.profile-root-enter :is(.profile-reader,.profile-menu){animation:none}}
 /* Profile sheets reuse the pairing plate and the same compact action. */
 .local-drawer.gift-pairing .local-detail-head,.local-drawer.profile-pairing .local-detail-head{padding-bottom:0}
 .local-drawer .pairing-sub,.local-drawer.profile-chooser .sub,.web-preview .device-list-layout .device-list-sub{color:#b0aeb3;font-size:13px;line-height:18px;font-weight:400}
@@ -3773,26 +3773,19 @@ function clearTVProfileEntry(entry=tvProfileEntry){
  if(!entry||tvProfileEntry!==entry)return;
  tvProfileEntry=null;
  entry.motion?.cancel();
- entry.curtain.remove();
- tv.removeAttribute('data-profile-cut');
 }
 function beginTVProfileEntry(commit){
- const curtain=document.createElement('div');
- curtain.className='tv-profile-curtain';
- curtain.setAttribute('aria-hidden','true');
- tv.append(curtain);
  const styles=getComputedStyle(tv);
  const timing={duration:parseFloat(styles.getPropertyValue('--profile-entry-time')),easing:styles.getPropertyValue('--profile-entry-ease').trim(),fill:'both'};
- const entry=tvProfileEntry={curtain,phase:'cover',motion:curtain.animate({opacity:[0,1]},timing)};
+ const entry=tvProfileEntry={phase:'cover',motion:homeSlot.animate({opacity:[1,0]},timing)};
  entry.motion.finished.then(()=>{
   if(tvProfileEntry!==entry||entry.phase!=='cover')return;
   entry.phase='reveal';
-  tv.setAttribute('data-profile-cut','');
   commit();
-  curtain.style.pointerEvents='none';
-  const covered=entry.motion;
-  entry.motion=curtain.animate({opacity:[1,0]},timing);
-  covered.cancel();
+  const reader=contextSlot.querySelector('.profile-cover-in .profile-reader');
+  entry.motion.cancel();
+  if(!reader){clearTVProfileEntry(entry);return;}
+  entry.motion=reader.animate({opacity:[0,1],transform:['translateX(32px)','none']},timing);
   entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
  },()=>{});
 }
@@ -4172,7 +4165,7 @@ function start(choice){
 tv.addEventListener('scroll',e=>{if(e.target.matches?.('.sub-plan-list'))refreshSubscriptionPeek(e.target);},true);
 tv.addEventListener('submit',e=>{const f=e.target.closest('[data-inline-form]');if(f){e.preventDefault();submitLocal(f,false);}});
 tv.addEventListener('input',e=>{if(e.target.id!=='auth-entry'||!AUTH_MODES.has(S.mode))return;S.value=S.mode==='invite-phone'?cleanInvite(e.target.value):S.mode==='form'?e.target.value.replace(/\D/g,'').slice(0,6):e.target.value;S.error='';syncAuth();});
-tv.addEventListener('click',e=>{const target=e.target.closest('[data-key]');if(!target)return;const key=target.dataset.key;putFocus(key);if(!target.closest('.profile-underlay'))activate(key);});
+tv.addEventListener('click',e=>{if(tvProfileEntry&&tvProfileEntry.phase!=='reveal')return;const target=e.target.closest('[data-key]');if(!target)return;const key=target.dataset.key;putFocus(key);if(!target.closest('.profile-underlay'))activate(key);});
 document.addEventListener('keydown',e=>{
  if(platform==='web')return;
  if(e.target.matches?.('.local-form input')&&e.key!=='Escape'&&e.key!=='Enter')return;
@@ -4411,6 +4404,7 @@ function renderWeb(preserve=false){
  layoutWebProfile();initWebProfile();
  if(outgoing){
   if(W.page==='profile'){
+   outgoing.style.setProperty('--profile-entry-header',(web.querySelector(':scope > .web-head')?.getBoundingClientRect().height||0)+'px');
    outgoing.classList.add('profile-entry-old');
    web.querySelector(':scope > main')?.classList.add('profile-root-enter');
   }
