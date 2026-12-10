@@ -1414,6 +1414,7 @@
 [data-ui-version=nebula] .tv .profile-nav-replace .profile-menu::before{inset-inline-start:-12px}
 @container(max-width:720px){[data-ui-version=nebula] .web-preview .profile-328 .profile-menu::before{display:none}}
 [data-profile-pages=true][data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-tab:is([data-focus],:focus-visible){background:transparent}
+[data-profile-pages=true] :is(.tv,.web-preview) :is(.person>.next-icon,.profile-who>.icon){visibility:hidden}
 [data-profile-pages=true] .web-preview .profile-on-web.profile-328 .profile-menu::before{display:none}
 @container(min-width:721px){[data-profile-pages=true] .web-preview .is-profile .profile-on-web.profile-328{padding-inline-start:32px}}
 /* Fill and outline use the same shape, with extra room below the label. */
@@ -3627,10 +3628,12 @@ window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render(
 function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *, .rail[hidden] *)')}
 function putFocus(key,{preserveProfileScroll=false}={}){
  const el=get(key);if(!el)return;
+ const openProfilePreview=profilePages()&&key==='identity'&&S.focus!=='identity'&&S.mode==='home'&&S.area==='rail';
  if(S.mode==='profile'&&!preserveProfileScroll)tvProfileWheelPanes.delete(activeProfilePane());
  const previous=S.mode==='profile'&&tv.querySelector('.is-current [data-focus]');
  for(const old of tv.querySelectorAll('[data-focus]')){if(old!==el){old.removeAttribute('data-focus');old.tabIndex=-1;}}
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
+ if(openProfilePreview){screen(S.auth?'chooser':'login','identity');return;}
  if(S.mode==='profile')syncTVRailPresentation();
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
@@ -3678,7 +3681,7 @@ function homeScreen(focus='watch',area='hero'){
  S.mode='home';S.focus=focus;S.area=area;S.extended=area==='rail';S.back=[];render();
 }
 function openIdentity(){
- if(S.mode==='chooser'||S.mode==='login'){putFocus(S.mode==='chooser'?'person-'+S.profile:'identity');return;}
+ if(S.mode==='chooser'||S.mode==='login'){putFocus(S.mode==='chooser'?'person-'+S.profile:profilePages()?'manual':'identity');return;}
  screen(S.auth?'chooser':'login', S.auth?'person-'+S.profile:'identity');
 }
 function goBack(override){
@@ -3792,7 +3795,7 @@ function steer(k){
  const up=k==='ArrowUp',down=k==='ArrowDown',left=k==='ArrowLeft',right=k==='ArrowRight',delta=up?-1:1;
  if(S.mode==='home'){
    if(S.area==='rail'){
-     if(right){if(S.focus==='identity')return;homeScreen(lastHomeFocus,lastHomeFocus.startsWith('tile-')?'shelf':lastHomeFocus.startsWith('filter-')?'filters':'hero');return;}
+     if(right){if(S.focus==='identity'){if(profilePages())openIdentity();return;}homeScreen(lastHomeFocus,lastHomeFocus.startsWith('tile-')?'shelf':lastHomeFocus.startsWith('filter-')?'filters':'hero');return;}
      if(up||down)moveList(nkeys,delta);
      return;
    }
@@ -3830,6 +3833,11 @@ function steer(k){
  const keys={chooser:[...(chooserOverProfile()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
  if(!keys)return;
  if(nkeys.includes(S.focus)){
+   if(profilePages()&&S.focus==='identity'&&(S.mode==='chooser'||S.mode==='login')&&S.back.at(-1)?.mode==='home'){
+     if(up){goBack('nav-kid');return;}
+     if(left){goBack();return;}
+     if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:S.mode==='chooser'?'person-'+S.profile:'manual');return;}
+   }
    if(right)putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:keys[0]);
    else if(S.mode==='login'&&S.focus==='identity'&&down)putFocus('manual');
    else if(up||down)moveList(nkeys,delta);
@@ -4127,8 +4135,14 @@ function setWebMenu(open){
  if(!open&&pop)pop.remove();
 }
 web.addEventListener('focusin',e=>{
+ if(profilePages()&&e.target.matches('.web-avatar:focus-visible')&&!W.menu&&!W.dialog&&!closedHover)setWebMenu(true);
  const panel=e.target.closest('.local-detail:not(.local-drawer)');if(panel&&e.target.matches(':focus-visible'))revealLocalDetailFocus(panel,e.target);
  if(W.page==='subs'&&profile328Enabled()){const row=e.target.closest('.sub-plan-row');previewSubscription(true,row);if(row?.matches(':focus-visible'))revealSubscriptionFocus(row);}
+});
+web.addEventListener('focusout',e=>{
+ if(!profilePages()||!e.target.isConnected||!e.target.closest('.web-popper')||e.relatedTarget?.closest?.('.web-popper'))return;
+ if(e.relatedTarget)closedHover=false;
+ if(W.menu&&!web.querySelector('.web-popper')?.matches(':hover'))setWebMenu(false);
 });
 web.addEventListener('pointerover',e=>{
  if(W.page==='subs'&&profile328Enabled()&&e.pointerType!=='touch')previewSubscription(true,e.target.closest('.sub-plan-row'));
@@ -4140,7 +4154,7 @@ web.addEventListener('pointerout',e=>{
  if(!e.target.isConnected||!e.target.closest('.web-popper')||e.relatedTarget?.closest?.('.web-popper'))return;
  closedHover=false;
  clearTimeout(webMenuTimer);
- webMenuTimer=setTimeout(()=>{if(!web.querySelector('.web-popper')?.matches(':hover'))setWebMenu(false);},125);
+ webMenuTimer=setTimeout(()=>{if(!web.querySelector('.web-popper')?.matches(':hover,:has(:focus-visible)'))setWebMenu(false);},125);
 });
 web.addEventListener('click',e=>{
  const target=e.target.closest('[data-web-action]');let id=target?.dataset.webAction;
@@ -4196,7 +4210,8 @@ web.addEventListener('click',e=>{
    // Hover already opens the menu. A click on that same avatar follows the profile link.
    if(W.menu&&e.detail>0&&e.pointerType!=='touch'){
      closedHover=true;setWebMenu(false);W.page='profile';renderWeb();focusAction('avatar');
-   }else{setWebMenu(!W.menu);closedHover=!W.menu;}
+   }else if(profilePages()&&W.menu&&e.detail===0&&target.matches(':focus-visible')){focusAction('profile');}
+    else{setWebMenu(!W.menu);closedHover=!W.menu;}
  }else if(id==='switch'){
    if(profile328Enabled()&&W.page==='profile'){
     closedHover=true;setWebMenu(false);showLocalDetail(true,'switch','avatar');return;
@@ -4335,6 +4350,7 @@ web.addEventListener('keydown',e=>{
   if(!e.shiftKey&&i===items.length-1){e.preventDefault();items[0]?.focus();return;}
  }
  if(e.key==='Escape'&&(W.menu||W.dialog)){
+  if(profilePages()&&W.menu&&!W.dialog){e.preventDefault();closedHover=true;setWebMenu(false);web.querySelector('.web-avatar')?.focus({preventScroll:true});return;}
   const prev=W.dialog;
   e.preventDefault();W.menu='';W.dialog='';closedHover=true;renderWeb(true);
   const control=prev==='switch'?(W.switchOrigin||'avatar'):webProfileDialogs.has(prev)?prev:webIsAuth()?'avatar':'auth';
