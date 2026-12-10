@@ -1878,6 +1878,11 @@ function localChildren(isWeb){
  return all.filter(([,id])=>!W.inlineHiddenKids?.includes(id));
 }
 const childAge=([,id,,meta])=>['ki','al'].includes(id)?'5 лет':meta;
+const chooserAge=id=>{
+ const entry=profilePages()&&baseChildren.find(([,child])=>child===id);
+ return entry?childAge(entry):'';
+};
+const chooserCaption=(id,current)=>[chooserAge(id),id===current?'Сейчас смотрит':''].filter(Boolean).join(' · ');
 const profile=()=>people[S.profile];
 function orderChooserViewers(ids,current){
  if(!profilePages()||!ids.includes(current))return ids;
@@ -1919,7 +1924,7 @@ const leftProfileChooser=()=>profilePages()&&S.mode==='chooser'&&chooserOverProf
 const leftProfileSheet=()=>leftProfileChooser()||profilePages()&&['share','family'].includes(S.mode)&&chooserOverProfile()&&S.back.some(x=>x.mode==='chooser');
 function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
- return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
+ return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?backButton():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
@@ -3088,7 +3093,7 @@ function localDetailContent(page,isWeb,action){
   const ids=isWeb?webViewers().filter(id=>id!=='new'||viewer==='new'):chooserIds();
   return '<p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+
    (!isChild(viewer)?personRow(action,'inline-share-profile','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+
-   ids.map(id=>personRow(action,'inline-view-'+id,id,escapeHtml(people[id].name),id===viewer?'Сейчас смотрит':'')).join('')+
+   ids.map(id=>personRow(action,'inline-view-'+id,id,escapeHtml(people[id].name),chooserCaption(id,viewer))).join('')+
    personRow(action,'inline-add-account','add','Добавить аккаунт')+'</div>';
  }
  if(page==='add-account')return '<p class="pairing-sub">Наведите камеру телефона на QR-код</p><div class="pair pairing-sheet">'+qr()+
@@ -3984,7 +3989,7 @@ const webViewers=()=>orderChooserViewers(['dm',...localChildren(true).map(x=>x[1
 function webSwitchDialog(){
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
  '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
- '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(isChild(id)?'<small>детский</small>':'')+'</span>'+
+ '<div class="web-viewer-list" aria-label="Аккаунты">'+webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(isChild(id)?'<small>'+(chooserAge(id)||'детский')+'</small>':'')+'</span>'+
  (id===W.user?'<span class="web-viewer-check">'+webAccountIcon('check')+'</span>':''),'web-viewer','aria-pressed="'+(id===W.user)+'"')).join('')+
  webButton('auth','<span class="web-other-login">'+webAccountIcon('login')+'</span>Войти в другой аккаунт','web-viewer')+'</div>'+
  webButton('family','<b>Поделиться подпиской</b><small>Ещё 1 место</small>','web-switch-share')+'</section></div>';
