@@ -3744,9 +3744,9 @@ function flash(msg){
  clearTimeout(toastTimer);S.toast=msg;announce.textContent=msg;render();
  toastTimer=setTimeout(()=>{S.toast='';tv.querySelector('.toast')?.remove();},1300);
 }
-function activateProfile(id){
+function activateProfile(id,{skipHomeChooser=false}={}){
  if(!people[id]||(id==='new'&&!S.extra))return;
- if(id===S.profile&&S.auth){if(S.mode==='chooser'&&S.back.some(x=>x.mode==='profile')){goBack();return;}S.profileTab='account';S.profileScroll=0;S.profileRight={};screen('profile','p-tab-account');return;}
+ if(id===S.profile&&S.auth){if(S.mode==='chooser'&&S.back.some(x=>x.mode==='profile')){goBack();return;}S.profileTab='account';S.profileScroll=0;S.profileRight={};screen('profile','p-tab-account',{push:!(skipHomeChooser&&S.mode==='chooser'&&S.back.at(-1)?.mode==='home')});return;}
  simulateSwitch(id);
 }
 function simulateSwitch(id){
@@ -3775,7 +3775,14 @@ function activate(key){
   if(key.startsWith('p-tab-')&&detailCard(false))closeLocalDetail(false,false);
  }
  if(key==='app-reopen'&&S.mode==='app-closed'){homeScreen();return;}
- if(key==='identity'){if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);else openIdentity();return;}
+ if(key==='identity'){
+  if(S.mode==='profile')putFocus('p-tab-'+S.profileTab);
+  else if(profilePages()&&S.auth){
+   if(leftProfileChooser())goBack('p-tab-'+S.profileTab);
+   else activateProfile(S.profile,{skipHomeChooser:true});
+  }else openIdentity();
+  return;
+ }
  if(key.startsWith('nav-')){const name=key.slice(4);if(name==='home'){homeScreen();return;}if(name==='kid'){const child=childrenOf()[0];if(S.auth&&child)activateProfile(child[1]);else openIdentity();return;}homeScreen();flash(name==='search'?'Поиск не входит в этот прототип':'ТВ-каналы не входят в этот прототип');return;}
  if(key==='back'||key==='profile-parent-back'){goBack();return;}
  if(key.startsWith('person-')){activateProfile(key.slice(7));return;}
