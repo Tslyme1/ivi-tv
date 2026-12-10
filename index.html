@@ -1839,27 +1839,35 @@
 .kid-profile-pair .qr{width:100%}
 .kid-edit-copy a{color:inherit;text-underline-offset:2px}
 /* Profile switching study. Scope the changes to the new variant only. */
-.profile-lab{display:grid;gap:8px}
-.profile-lab .lab-field{display:grid;gap:4px;min-width:0}
-.profile-lab .lab-field>span{padding-inline:3px;color:#a6a4ad;font-size:12px;line-height:16px}
-.profile-lab select{appearance:none;min-width:0;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23c9c6d1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-position:right 8px center;background-size:16px;background-repeat:no-repeat}
-.profile-lab select option{background:#24242b;color:#f0eef5}
-.profile-lab .lab-pin:not([hidden]){display:flex;align-items:flex-start;gap:8px;color:#c0bdc7;font-size:12px;line-height:16px;padding:4px 2px 0}
+/* Same listbox treatment for every prototype control. */
+.controls{display:grid;grid-template-rows:1fr auto 1fr;font-size:clamp(13px,1vw,16px);line-height:1.28;min-height:0}
+.controls .lab-actions{grid-row:1;align-self:start;gap:12px}
+.controls .remote{grid-row:2;align-self:center;justify-self:center;margin:0;width:min(100%,196px)}
+.controls .aux-controls{grid-row:3;align-self:end;margin-top:0}
+.controls .control-button,.controls .scenario-options button{min-height:44px}
+.controls .scenario-options button{padding:10px 9px}
+.controls .scenario-control:has(.scenario-trigger[aria-expanded=true]){z-index:9}
+.controls .scenario-options button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.controls .scenario-options [aria-selected=true]{font-weight:700}
+.profile-lab{display:grid;gap:11px}
+.profile-lab .lab-field{display:grid;gap:5px;min-width:0}
+.profile-lab .lab-field>span{padding-inline:3px;color:#acabb3;font-size:clamp(12px,.85vw,14px);line-height:1.3}
+.profile-lab .lab-pin:not([hidden]){display:flex;align-items:flex-start;gap:8px;color:#c0bdc7;font-size:clamp(12px,.85vw,14px);line-height:1.3;padding:4px 2px 0}
 .profile-lab .lab-pin input{margin:2px 0 0;accent-color:#e30740}
-.profile-lab .lab-pin small{display:block;color:#a2a0a9;font-size:11px;line-height:15px}
+.profile-lab .lab-pin small{display:block;color:#a2a0a9;font-size:12px;line-height:16px}
 .profile-lab [hidden]{display:none}
 /* This footer opens the picker only when its explicit switch action is reached. */
 .rail.has-viewer-switch .identity{transition:width var(--move),bottom var(--move),background 160ms ease,color 160ms ease}
 .rail:not(.compact) .identity{height:48px;padding:8px}
-.rail.has-guest-entry .identity{height:40px;padding:4px}
+.rail.has-guest-entry .identity{height:40px;padding:4px;transition:width var(--move),color 160ms ease}
 .rail.has-guest-entry .identity .avatar.guest{background:transparent}
 .rail.has-guest-entry .identity:not([data-focus]){background:transparent}
-.rail.has-viewer-switch:not(.compact) .identity{bottom:72px}
-.rail.has-viewer-switch .identity-switch{position:absolute;left:12px;bottom:24px;width:124px;height:40px;display:flex;align-items:center;gap:8px;overflow:hidden;padding:0 8px 0 14px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:opacity 160ms ease,background 160ms ease,color 160ms ease}
+.rail.has-viewer-switch .identity-switch{position:absolute;left:140px;bottom:24px;width:112px;height:48px;display:flex;align-items:center;gap:7px;overflow:hidden;padding:0 8px 0 10px;border:0;border-radius:999px;background:transparent;color:#a6a6a6;pointer-events:auto;transition:left var(--move),opacity 160ms ease,background 160ms ease,color 160ms ease}
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
 .rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:inherit;font-weight:500}
 .rail.has-viewer-switch.compact .identity-switch{opacity:0;visibility:hidden;pointer-events:none}
 .rail.has-viewer-switch[data-viewer-open] .identity{width:48px}
+.rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px}
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
@@ -1876,15 +1884,15 @@
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
 <aside class="controls" aria-label="Управление прототипом">
-<div class="lab-actions"><div class="platform-switch" role="group" aria-label="Платформа"><button type="button" data-platform="tv" aria-pressed="true">ТВ</button><button type="button" data-platform="web" aria-pressed="false">Веб</button></div><div class="scenario-control">
+<div class="lab-actions"><div class="scenario-control">
 <button type="button" class="control-button scenario-trigger" id="scenario" aria-haspopup="listbox" aria-controls="scenario-options" aria-expanded="false"><span id="scenario-label">Авторизован</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <div class="scenario-options" id="scenario-options" role="listbox" aria-label="Сценарии" hidden>
 <button type="button" role="option" aria-selected="true" data-scenario="authorized">Авторизован</button>
 <button type="button" role="option" aria-selected="false" data-scenario="guest">Не авторизован</button>
 </div></div>
 <div class="profile-lab">
- <label class="lab-field"><span>Переключение профилей</span><select class="control-button" id="switch-study"><option value="current">Текущий вариант</option><option value="quick">Кнопка под профилем</option></select></label>
- <label class="lab-field" id="switch-roster-field" hidden><span>Профили на устройстве</span><select class="control-button" id="switch-roster"><option value="single">Один профиль</option><option value="kids">Взрослый и дети</option><option value="multi" selected>Взрослые и дети</option></select></label>
+ <div class="lab-field" id="switch-study-field"><span id="switch-study-caption">Версия меню</span><select hidden id="switch-study"><option value="current">Текущий вариант</option><option value="quick">Кнопка справа</option></select></div>
+ <div class="lab-field" id="switch-roster-field" hidden><span id="switch-roster-caption">Профили на устройстве</span><select hidden id="switch-roster"><option value="single">Один профиль</option><option value="kids">Взрослый и дети</option><option value="multi" selected>Взрослые и дети</option></select></div>
  <label class="lab-pin" id="switch-pin-field" hidden><input type="checkbox" id="switch-pin" checked><span>ПИН для выхода из детского<small>Демо-код: 1234</small></span></label>
 </div>
 <button type="button" class="control-button quiet" id="simulate" hidden>Сымитировать вход с телефона</button></div>
@@ -3622,7 +3630,7 @@ function moveProfile(k){
   }
  }
  const tabs=[...(replaceProfileNav()?['profile-parent-back']:[]),...(get('switch')?['switch']:[]),...profileSections().map(x=>'p-tab-'+x[0])], items=[...activeProfilePane().querySelectorAll('[data-key]')];
- if(nkeys.includes(S.focus)){if(quickSwitch()&&S.auth&&down&&S.focus==='identity')openFooterViewer();else if(right)putFocus('p-tab-'+S.profileTab);else if(up||down)moveList(nkeys,up?-1:1);return;}
+ if(nkeys.includes(S.focus)){if(quickSwitch()&&S.auth&&right&&S.focus==='identity')openFooterViewer();else if(right)putFocus('p-tab-'+S.profileTab);else if(up||down)moveList(nkeys,up?-1:1);return;}
  if(tabs.includes(S.focus)){
    if(right){
     const region=S.focus==='profile-parent-back'?S.profileTab:S.focus==='switch'?'account':S.focus.slice(6);
@@ -3976,7 +3984,7 @@ function steer(k){
  const up=k==='ArrowUp',down=k==='ArrowDown',left=k==='ArrowLeft',right=k==='ArrowRight',delta=up?-1:1;
  if(S.mode==='home'){
    if(S.area==='rail'){
-     if(down&&quickSwitch()&&S.auth&&S.focus==='identity'){openFooterViewer();return;}
+     if(right&&quickSwitch()&&S.auth&&S.focus==='identity'){openFooterViewer();return;}
      if(right){if(S.focus==='identity'&&!(quickSwitch()&&S.auth)){if(profilePages())openIdentity();return;}homeScreen(lastHomeFocus,lastHomeFocus.startsWith('tile-')?'shelf':lastHomeFocus.startsWith('filter-')?'filters':'hero');return;}
      if(up||down)moveList(nkeys,delta);
      return;
@@ -4068,10 +4076,8 @@ document.addEventListener('keydown',e=>{
 });
 document.querySelectorAll('[data-remote]').forEach(x=>x.addEventListener('click',()=>steer(x.dataset.remote)));
 const scenarioList=document.querySelector('#scenario-options'),scenarioLabel=document.querySelector('#scenario-label');
-const options=[...scenarioList.querySelectorAll('[data-scenario]')];
 let selectedScenario=location.hash==='#guest'?'guest':'authorized';
 const web=document.querySelector('#web-preview');
-const platformBtns=[...document.querySelectorAll('[data-platform]')];
 const remotePad=document.querySelector('.controls .remote');
 let platform='tv';
 const W={user:'dm',page:'home',menu:'',dialog:'',plan:0};
@@ -4318,7 +4324,6 @@ function switchPlatform(next){
  closeScenarios();
  platform=next;
  const inWeb=platform==='web';
- for(const btn of platformBtns)btn.setAttribute('aria-pressed',String(btn.dataset.platform===platform));
  tv.hidden=inWeb;tv.inert=inWeb;web.hidden=!inWeb;remotePad.hidden=inWeb;
  if(inWeb){
   simulate.hidden=true;
@@ -4328,7 +4333,6 @@ function switchPlatform(next){
   simulate.hidden=!(S.mode==='login'||S.mode==='add');scale();if(S.focus)putFocus(S.focus);
  }
 }
-platformBtns.forEach(btn=>btn.addEventListener('click',()=>switchPlatform(btn.dataset.platform)));
 let closedHover=false,webMenuTimer;
 function setWebMenu(open){
  clearTimeout(webMenuTimer);
@@ -4625,6 +4629,7 @@ web.addEventListener('keydown',e=>{
 
 function reflectSwitchStudy(){
  document.documentElement.dataset.switchStudy=switchStudy.value;
+ studyPicker.reflect();rosterPicker.reflect();
  const visible=quickSwitch()&&selectedScenario==='authorized';
  document.querySelector('#switch-roster-field').hidden=!visible;
  document.querySelector('#switch-pin-field').hidden=!visible||switchRoster.value==='single';
@@ -4638,35 +4643,71 @@ function resetSwitchStudy(){
 const studyQuery=new URLSearchParams(location.search);
 if(studyQuery.get('switch')==='quick')switchStudy.value='quick';
 if(['single','kids','multi'].includes(studyQuery.get('profiles')))switchRoster.value=studyQuery.get('profiles');
+let openPicker;
+function closeScenarios(restore=false){openPicker?.close(restore);}
+function bindLabPicker({root,trigger,list,label,read,write}){
+ const options=[...list.querySelectorAll('[role=option]')];
+ const picker={
+  reflect(){
+   const value=read();
+   for(const option of options){
+    const active=(option.dataset.value??option.dataset.scenario)===value;
+    option.setAttribute('aria-selected',String(active));if(active)label.textContent=option.textContent;
+   }
+  },
+  close(restore=false){
+   list.hidden=true;trigger.setAttribute('aria-expanded','false');
+   if(openPicker===picker)openPicker=undefined;
+   if(restore)trigger.focus({preventScroll:true});
+  }
+ };
+ function open(last=false){
+  if(openPicker!==picker)closeScenarios();
+  openPicker=picker;list.hidden=false;trigger.setAttribute('aria-expanded','true');
+  (options.find(b=>b.getAttribute('aria-selected')==='true')??options[last?options.length-1:0]).focus({preventScroll:true});
+ }
+ trigger.addEventListener('click',()=>list.hidden?open():picker.close(true));
+ trigger.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();open(e.key==='ArrowUp');}
+ });
+ list.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();picker.close(true);return;}
+  const i=options.indexOf(document.activeElement);
+  const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:options.length-1}[e.key];
+  if(next!==undefined){e.preventDefault();e.stopPropagation();options[Math.min(options.length-1,Math.max(0,next))]?.focus({preventScroll:true});}
+ });
+ root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))picker.close();});
+ options.forEach(option=>option.addEventListener('click',()=>{
+  picker.close();write(option.dataset.value??option.dataset.scenario);picker.reflect();trigger.focus({preventScroll:true});
+ }));
+ return picker;
+}
+function makeStudyPicker(field){
+ const root=document.createElement('div');root.className='scenario-control';
+ const trigger=document.createElement('button');trigger.type='button';trigger.id=field.id+'-button';
+ trigger.className='control-button scenario-trigger';
+ const arrow=scenario.querySelector('svg').cloneNode(true),label=document.createElement('span');
+ label.id=field.id+'-value';trigger.append(label,arrow);
+ const list=document.createElement('div');list.id=field.id+'-options';list.className='scenario-options';list.hidden=true;
+ list.setAttribute('role','listbox');list.setAttribute('aria-labelledby',field.id+'-caption');
+ trigger.setAttribute('aria-labelledby',field.id+'-caption '+label.id);
+ trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-controls',list.id);trigger.setAttribute('aria-expanded','false');
+ for(const opt of field.options){
+  const button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.tabIndex=-1;
+  button.textContent=opt.textContent;button.dataset.value=opt.value;list.append(button);
+ }
+ field.after(root);root.append(trigger,list);
+ return bindLabPicker({root,trigger,list,label,read:()=>field.value,write:value=>{
+  field.value=value;field.dispatchEvent(new Event('change'));
+ }});
+}
+const authPicker=bindLabPicker({root:scenario.closest('.scenario-control'),trigger:scenario,list:scenarioList,label:scenarioLabel,read:()=>selectedScenario,write:value=>{
+ selectedScenario=value;reflectScenario();start(selectedScenario);resetWeb();
+}});
+const studyPicker=makeStudyPicker(switchStudy),rosterPicker=makeStudyPicker(switchRoster);
 for(const field of [switchStudy,switchRoster])field.addEventListener('change',resetSwitchStudy);
-function reflectScenario(){
- reflectSwitchStudy();
- for(const option of options){const active=option.dataset.scenario===selectedScenario;option.setAttribute('aria-selected',String(active));if(active)scenarioLabel.textContent=option.textContent;}
-}
-function closeScenarios(restore=false){
- if(scenarioList.hidden)return;
- scenarioList.hidden=true;scenario.setAttribute('aria-expanded','false');
- if(restore)scenario.focus();
-}
-function openScenarios(last=false){
- scenarioList.hidden=false;scenario.setAttribute('aria-expanded','true');
- (options.find(b=>b.getAttribute('aria-selected')==='true')??options[last?options.length-1:0]).focus();
-}
-scenario.onclick=()=>scenarioList.hidden?openScenarios():closeScenarios(true);
-scenario.onkeydown=e=>{
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();openScenarios(e.key==='ArrowUp');}
-};
-scenarioList.onkeydown=e=>{
- const i=options.indexOf(document.activeElement);
- if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeScenarios(true);return;}
- const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:options.length-1}[e.key];
- if(next!==undefined){e.preventDefault();e.stopPropagation();options[Math.min(options.length-1,Math.max(0,next))]?.focus();}
-};
-options.forEach(b=>b.onclick=()=>{
- selectedScenario=b.dataset.scenario;reflectScenario();closeScenarios();start(selectedScenario);resetWeb();if(platform==='web')scenario.focus();
-});
+function reflectScenario(){reflectSwitchStudy();authPicker.reflect();}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.scenario-control'))closeScenarios();});
-document.querySelector('.scenario-control').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))closeScenarios();});
 document.querySelector('#restart').onclick=()=>{
  closeScenarios();if(platform==='web'){resetWeb();return;}start(selectedScenario);
 };
@@ -4674,4 +4715,5 @@ simulate.onclick=()=>simulateSwitch(S.mode==='add'?'new':'dm');
 document.querySelector('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await viewport.requestFullscreen();}catch{}if(platform==='tv'&&S.focus)putFocus(S.focus);};
 document.addEventListener('fullscreenchange',scale);
 reflectScenario();start(selectedScenario);
+if(studyQuery.get('platform')==='web')switchPlatform('web');
 </script></body></html>
