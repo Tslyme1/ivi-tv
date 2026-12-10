@@ -3756,8 +3756,8 @@ function sizeTVIdentity(rail){
  label.parentElement.append(measure);
  const width=measure.offsetWidth;measure.remove();
  // Keep the quick-switch pill snug around the name, not a fixed-width target.
- const quick=rail.classList.contains('has-viewer-switch'),chrome=quick?62:69;
- const expanded=Math.min(216,Math.max(quick?100:132,width+chrome));
+ const quick=rail.classList.contains('has-viewer-switch'),chrome=quick?55:69;
+ const expanded=Math.min(216,Math.max(quick?76:132,width+chrome));
  const ratio=Math.min(1,(expanded-chrome)/Math.max(1,width));
  const font=Math.max(12,15*ratio);
  tv.style.setProperty('--identity-expanded-width',expanded+'px');
