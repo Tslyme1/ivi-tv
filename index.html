@@ -1868,7 +1868,13 @@ function localChildren(isWeb){
 }
 const childAge=([,id,,meta])=>['ki','al'].includes(id)?'5 лет':meta;
 const profile=()=>people[S.profile];
-const chooserIds=()=>['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])];
+function orderChooserViewers(ids,current){
+ if(!profilePages()||!ids.includes(current))return ids;
+ const rest=ids.filter(id=>id!==current);
+ const child=!isChild(current)&&rest.find(isChild);
+ return child?[current,child,...rest.filter(id=>id!==child)]:[current,...rest];
+}
+const chooserIds=()=>orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])],S.profile);
 function saveChild(){
  if(!canAddChild()||!S.value.trim())return;
  const name=S.value.trim(),id='kid-new-'+S.children.length;
@@ -3962,7 +3968,7 @@ function webMenu(){
  '<div class="account-links">'+links([['saved','Буду смотреть','bookmark'],['purchases','Покупки','wallet'],['history','Просмотры','history']])+'<hr>'+
  links([['connect','Вход по коду','code'],['promo','Активация промокода','award'],['subs','Подписки','diamond']])+'</div></div>';
 }
-const webViewers=()=>['dm',...localChildren(true).map(x=>x[1]),'da','vas','new'];
+const webViewers=()=>orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new'],W.user);
 function webSwitchDialog(){
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
  '<header class="web-switcher-head"><h2 id="web-switch-title">Кто смотрит Иви?</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
