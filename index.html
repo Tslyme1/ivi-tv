@@ -1867,10 +1867,11 @@
 .rail.has-viewer-switch .identity-switch .icon{width:20px;height:20px;flex:none}
 .rail.has-viewer-switch .identity-switch-label{white-space:nowrap;font-size:inherit;font-weight:500;opacity:0;transform:translateX(-4px);transition:opacity 160ms ease,transform var(--move)}
 .rail.has-viewer-switch.compact .identity-switch{opacity:0;visibility:hidden;pointer-events:none}
-.rail.has-viewer-switch:has(.identity-switch[data-focus]) .identity{width:48px}
-.rail.has-viewer-switch:has(.identity-switch[data-focus]) .identity-label{opacity:0;transform:translateX(-6px)}
-.rail.has-viewer-switch .identity-switch[data-focus]{left:66px;width:112px;background:#ffffff36;color:#fff}
-.rail.has-viewer-switch .identity-switch[data-focus] .identity-switch-label{opacity:1;transform:none}
+.rail.has-viewer-switch[data-viewer-open] .identity{width:48px}
+.rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
+.rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:112px;background:#ffffff24;color:#fff}
+.rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
+.rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
 .tv[data-mode=viewer-pin] .rail{visibility:hidden}
