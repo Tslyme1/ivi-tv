@@ -4028,15 +4028,7 @@ function steer(k){
  const remoteKey=document.querySelector('[data-remote="'+k+'"]');
  if(remoteKey){remoteKey.classList.add('is-used');clearTimeout(remoteKey.releaseTimer);remoteKey.releaseTimer=setTimeout(()=>remoteKey.classList.remove('is-used'),110);}
  if(S.mode==='loading')return;
- if(k==='Escape'){
-  // Back returns to the rail. The chooser remains visible while its avatar has focus.
-  if(S.mode==='chooser'&&(directViewerSheet()||quickSwitch()&&footerViewerOpen())){goBack();return;}
-   if(profilePages()&&S.mode==='chooser'&&(S.back.at(-1)?.mode==='home'||leftProfileChooser())){
-   if(!nkeys.includes(S.focus)){S.drawerFocus=S.focus;putFocus('identity');return;}
-   if(S.focus==='identity'){putFocus('identity');return;}
-  }
-  goBack();return;
- }
+ if(k==='Escape'){goBack();return;}
  if(k==='Enter'){if(document.activeElement.matches('.local-form input'))submitLocal(document.activeElement.form,false);else if(S.focus==='auth-input')authSubmit();else activate(S.focus);return;}
  const up=k==='ArrowUp',down=k==='ArrowDown',left=k==='ArrowLeft',right=k==='ArrowRight',delta=up?-1:1;
  if(S.mode==='home'){
