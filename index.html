@@ -4197,7 +4197,7 @@ function steer(k){
    if(down||right)enterFooterViewer();
    return;
   }
-  if(left||up&&S.focus===keys[0]){S.drawerFocus=S.focus;putFocus('identity-switch');return;}
+  if(left){S.drawerFocus=S.focus;putFocus('identity-switch');return;}
   if(up||down)moveList(keys,delta);
   return;
  }
