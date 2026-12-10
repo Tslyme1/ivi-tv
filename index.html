@@ -1912,6 +1912,14 @@
 .sheet.viewer-chooser>.chooser>.person{min-height:var(--viewer-avatar-size);scroll-snap-align:start}
 .sheet.viewer-chooser>.chooser.is-scrolled{mask-image:linear-gradient(to bottom,transparent,#000 15px)}
 .context[data-footer-chooser]>.sheet{left:234px}
+/* Fit six whole rows in the tall footer chooser, including focus-ring clearance. */
+.context[data-footer-chooser]>.viewer-chooser:has(.chooser>.person:nth-child(6)){top:16px;--viewer-avatar-size:50px}
+.context[data-footer-chooser]>.viewer-chooser>.chooser:has(>.person:nth-child(6)){
+ --viewer-top-pad:16px;--viewer-bottom-pad:20px;margin-top:3px;
+ max-height:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
+}
+.context[data-footer-chooser]>.viewer-chooser:has(.chooser>.person:nth-child(6))>.chooser>.person{grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr) 16px}
+.context[data-footer-chooser]>.viewer-chooser:has(.chooser>.person:nth-child(6))>.chooser>.person>.avatar{width:var(--viewer-avatar-size);height:var(--viewer-avatar-size)}
 .context[data-profile-picker-direct]>.sheet{left:32px;right:auto}
 /* Fit the standalone viewer list to the TV safe area without clipping its focus ring. */
 .context[data-profile-picker-direct]>.viewer-chooser{bottom:14px;display:flex;flex-direction:column;align-items:flex-start}
@@ -3971,8 +3979,11 @@ function revealFamily(el){
  }
  const top=el.offsetTop,bottom=top+el.offsetHeight,visible=scroller.clientHeight;
  let target=scroller.scrollTop;
- if(top<target+16)target=top-16;
- else if(bottom>target+visible-26)target=bottom-visible+26;
+ const footerChooser=scroller.matches('[data-footer-chooser]>.viewer-chooser>.chooser');
+ const style=footerChooser?getComputedStyle(scroller):null;
+ const start=style?parseFloat(style.paddingTop):16,end=style?parseFloat(style.paddingBottom):26;
+ if(top<target+start-1)target=top-start;
+ else if(bottom>target+visible-end+1)target=bottom-visible+end;
  // Reveal a clipped focus ring before painting it; leave ordinary scroll motion smooth.
  const viewerRingOutside=scroller.matches('.viewer-chooser>.chooser')&&
   (top-7<scroller.scrollTop||bottom+7>scroller.scrollTop+visible);
