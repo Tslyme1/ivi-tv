@@ -3760,9 +3760,9 @@ function sizeTVIdentity(rail){
  measure.style.cssText='position:absolute;visibility:hidden;display:block;width:max-content;max-width:none;white-space:nowrap;font-size:inherit;transform:none;transition:none';
  label.parentElement.append(measure);
  const width=measure.offsetWidth;measure.remove();
- // Keep the quick-switch pill snug around the name, not a fixed-width target.
- const quick=rail.classList.contains('has-viewer-switch'),chrome=quick?55:69;
- const expanded=Math.min(216,Math.max(quick?76:132,width+chrome));
+ // Keep the profile pill equally snug in both sidebar variants.
+ const chrome=55;
+ const expanded=Math.min(216,Math.max(76,width+chrome));
  const ratio=Math.min(1,(expanded-chrome)/Math.max(1,width));
  const font=Math.max(12,15*ratio);
  tv.style.setProperty('--identity-expanded-width',expanded+'px');
