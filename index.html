@@ -1876,7 +1876,7 @@
 .sheet.viewer-chooser{left:198px;--viewer-avatar-size:56px;--viewer-row-gap:24px}
 /* Five complete rows with room for the focus ring and a soft leading edge. */
 .sheet.viewer-chooser>.chooser{
- --viewer-top-pad:20px;--viewer-bottom-pad:12px;
+ --viewer-top-pad:20px;--viewer-bottom-pad:22px;
  margin-top:7px;padding-block:var(--viewer-top-pad) var(--viewer-bottom-pad);
  row-gap:var(--viewer-row-gap);
  max-height:calc(5 * var(--viewer-avatar-size) + 4 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
@@ -3842,7 +3842,10 @@ function revealFamily(el){
  let target=scroller.scrollTop;
  if(top<target+16)target=top-16;
  else if(bottom>target+visible-26)target=bottom-visible+26;
- if(Math.abs(target-scroller.scrollTop)>1)scroller.scrollTo({top:Math.max(0,target),behavior:reduce?'instant':'smooth'});
+ // Reveal a clipped focus ring before painting it; leave ordinary scroll motion smooth.
+ const viewerRingOutside=scroller.matches('.viewer-chooser>.chooser')&&
+  (top-7<scroller.scrollTop||bottom+7>scroller.scrollTop+visible);
+ if(Math.abs(target-scroller.scrollTop)>1)scroller.scrollTo({top:Math.max(0,target),behavior:reduce||viewerRingOutside?'instant':'smooth'});
 }
 function screen(mode,focus,{push=true,beforeRender,viewerFooter=false,profilePicker=false}={}){
  if(push)S.back.push({viewerFooter,profilePicker,mode:S.mode,focus:viewerFooter?'identity':S.focus,area:S.area,extended:S.extended,lang:S.lang,shift:S.shift,symbols:S.symbols,value:S.value,error:S.error,drawerFocus:S.drawerFocus});
