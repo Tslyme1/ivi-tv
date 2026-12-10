@@ -1512,6 +1512,14 @@
 [data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .profile-pane>[data-profile-pane=account] h2{margin-bottom:20px}
 .paper-library-title{height:72px;min-height:72px}
 .paper-library-posters{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+/* The first profile row in Paper: short labels with a lower poster strip. */
+.paper-library-card.paper-media-preview .paper-library-title{min-height:0;height:22px;margin-top:12px;padding-block:0;line-height:22px}
+.paper-media-preview .paper-library-posters{margin-top:auto;flex:0 0 82px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;overflow:hidden}
+.paper-media-preview .paper-cover{height:96px}
+.paper-media-preview .paper-cover:nth-child(2){height:85px;width:94%;justify-self:center}
+.paper-media-preview .paper-cover:first-child{border-radius:0 8px}
+.paper-media-preview .paper-cover:last-child{border-radius:8px 0}
+[data-profile-pages=true] .paper-promo-code>img{width:min(90px,57%);height:90px;right:9px;bottom:8px}
 .paper-promo-code>img{display:block;position:absolute;inset:auto 4px 3px auto;width:min(100px,57%);height:100px;object-fit:contain;pointer-events:none}
 .paper-gift{padding-inline-start:12px}
 .paper-gift small{max-width:173px}
@@ -1889,6 +1897,16 @@
 /* Fit the standalone viewer list to the TV safe area without clipping its focus ring. */
 .context[data-profile-picker-direct]>.viewer-chooser{bottom:14px;display:flex;flex-direction:column;align-items:flex-start}
 .context[data-profile-picker-direct]>.viewer-chooser>.chooser{flex:0 1 auto;min-height:0;width:calc(100% + 8px)}
+/* Keep six full rows in the tall, standalone picker without changing its 24px rhythm. */
+.context[data-profile-picker-direct]>.viewer-chooser:has(.chooser>.person:nth-child(6)){
+ top:16px;bottom:8px;--viewer-avatar-size:50px;
+}
+.context[data-profile-picker-direct]>.viewer-chooser>.chooser:has(>.person:nth-child(6)){
+ margin-top:3px;max-height:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
+}
+.context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person>.avatar{
+ width:var(--viewer-avatar-size);height:var(--viewer-avatar-size);
+}
 .context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person{width:100%;grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr)}
 .context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person>.next-icon{display:none}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
@@ -2895,6 +2913,7 @@ const profilePaperIcons={"tab-account": "<svg class=\"icon paper-glyph\" viewBox
 const profilePaperGlyph=(key,fallback)=>profilePaperIcons[key]||fallback();
 const profilePaperImg=(name,cl='')=>'<img alt="" class="'+cl+'" src="'+profilePaperArt[name]+'">';
 const profilePaperPosters={
+ top:[['Холод','p3',''],['Невероятные','p2',''],['Мир Дикого Запада','p1','']],
  history:[['Сокровища императора','h1','logo1'],['Мастер игры','h2','logo2'],['Большой куш','h3','logo3']],
  purchases:[['Мир Дикого Запада','p1',''],['Невероятные','p2',''],['Холод','p3','']]
 };
@@ -2915,13 +2934,16 @@ function profilePaperOverview(viewer,action){
  const slots=familyMembers.slice(0,4).map(([,id])=>avatar(id));
  while(slots.length<4)slots.push('<i class="paper-family-slot">'+(slots.length===count?'+':'')+'</i>');
  const balance='128 ₽';
+ const firstRow=profilePages()
+ ?[['top-ivi','Топ на Иви',profilePaperPosters.top],['history','Просмотры',profilePaperPosters.history]]
+ :[['history','История просмотров',profilePaperPosters.history],['purchases','Покупки',profilePaperPosters.purchases]];
  return '<div class="paper-shortcuts" role="group" aria-label="Быстрые действия">'+
   shortcut('quick-family','Семья',family,'<span class="paper-family-stack">'+slots.join('')+'</span>','Моя семья, '+family)+
   shortcut('quick-share','Поделиться','подпиской',profilePaperImg('share','paper-share-art')+'<span class="paper-share-badge">1 место</span>','Поделиться подпиской, ещё 1 место бесплатно')+
   shortcut('saved','Избранное','',profilePaperImg('favorite','paper-favorite'),'Избранное')+
   shortcut('quick-balance','Счёт',balance,profilePaperImg('coin','paper-coin'),'Личный счёт, '+balance)+'</div>'+
   '<div class="paper-library" role="group" aria-label="Библиотека и промокоды">'+
-  [['history','История просмотров'],['purchases','Покупки']].map(([key,title])=>paperLibraryCard(action,key,title,profilePaperPosters[key].map(profilePaperCover).join(''))).join('')+
+  firstRow.map(([key,title,posters])=>paperLibraryCard(action,key,title,posters.map(profilePaperCover).join(''),{className:profilePages()?'paper-media-preview':''})).join('')+
   action('quick-promo','<span class="paper-library-title">Активировать промокод</span>'+profilePaperImg('promo'),'paper-library-card paper-promo-code')+'</div>'+
   '<div class="paper-promotion-row" role="group" aria-label="Предложения">'+
    action('quick-year','<span><b>Годовой пакет Иви</b><small>249 ₽ в месяц<br>при оплате за год</small></span><span class="promo-cta">Подключить</span>'+profilePaperImg('annual'),
@@ -2934,9 +2956,10 @@ const profilePaperArrows={
  'quick-share':{ArrowLeft:'quick-family',ArrowRight:'saved'},
  saved:{ArrowLeft:'quick-share',ArrowRight:'quick-balance'},
  'quick-balance':{ArrowLeft:'saved'},
- history:{ArrowRight:'purchases'},
+ 'top-ivi':{ArrowRight:'history'},
+ history:{get ArrowLeft(){return profilePages()?'top-ivi':null},get ArrowRight(){return profilePages()?'quick-promo':'purchases'}},
  purchases:{ArrowLeft:'history',ArrowRight:'quick-promo'},
- 'quick-promo':{ArrowLeft:'purchases'},
+ 'quick-promo':{get ArrowLeft(){return profilePages()?'history':'purchases'}},
  'quick-year':{ArrowRight:'quick-gift'},
  'quick-gift':{ArrowLeft:'quick-year'}
 };
@@ -2953,7 +2976,7 @@ const localDetailNames={
  'children-profile':'Детские аккаунты','device-list':'Мои устройства','device-code':'Вход по коду','device-connect':'Подключить устройство',
  'profile-account':'Мой аккаунт','promo-code':'Активация промокода','profile-balance':'Личный счёт','payment-methods':'Способы оплаты',
  'receipts':'Чеки','profile-settings':'Настройки','settings-alerts':'Уведомления','help-signin':'Служба поддержки','support-email':'Написать на почту','support-phone':'Позвонить Иви','support-tech':'Техническая информация','profile-about':'О сервисе',
- 'quick-gift':'Подари год Иви','profile-exit':'Выйти из аккаунта?','saved':'Избранное','history':'История просмотров','purchases':'Покупки',
+ 'quick-gift':'Подари год Иви','profile-exit':'Выйти из аккаунта?','saved':'Избранное','top-ivi':'Топ на Иви',get history(){return profilePages()?'Просмотры':'История просмотров'},'purchases':'Покупки',
  'device-disconnect':'Отключить устройство','invite-local':'Пригласить по телефону','child-local':'Добавить детский аккаунт','child-profile-local':'Детский аккаунт','child-remove-local':'Удалить детский аккаунт?','new-card':'Новая карта','manual-local':'Вход по телефону или почте','account-pin':'ПИН-код','settings-language':'Язык интерфейса'
 };
 const pinGlyph='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>';
