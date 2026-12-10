@@ -1941,7 +1941,8 @@
 .context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person>.next-icon{display:none}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=current] .rail:not(.compact):not(.has-guest-entry) .identity-label{translate:0 -2px}
-.rail-profile-row{position:absolute;left:12px;bottom:24px;display:flex;align-items:center;gap:6px;pointer-events:none}
+.rail-profile-row{position:absolute;left:12px;bottom:24px;display:grid;pointer-events:none}
+.rail-profile-primary,.account-profile-primary{position:relative;display:flex;align-items:center;gap:6px;isolation:isolate}
 .rail.has-rail-kids .rail-profile-row :is(.identity,.rail-child,.identity-switch){
  position:relative;left:auto;bottom:auto;flex:none;height:48px;display:flex;align-items:center;border:0;border-radius:999px;pointer-events:auto;
 }
@@ -1953,20 +1954,40 @@
 .rail.has-rail-kids .rail-profile-row .avatar{width:32px;height:32px;font-size:14px;flex:none}
 .profile-row-label{display:grid;grid-template-columns:0fr;opacity:0;margin-inline-start:0;transition:grid-template-columns var(--move,180ms ease),margin var(--move,180ms ease),opacity 140ms ease}
 .profile-row-label>span{display:block;min-width:0;overflow:hidden;white-space:nowrap;line-height:20px}
-.rail.has-rail-kids:not(.compact):not([data-viewer-open]) .rail-profile-row :is(.identity,.rail-child)[data-focus] .profile-row-label,
-.rail.has-rail-kids:not(.compact):not([data-viewer-open]) .rail-profile-row:not(:has([data-focus])) :is(.identity,.rail-child):hover .profile-row-label,
-.web-account-menu .account-footer-v3 :is(.account-profile-v3,.account-child-v3):is(:hover,:focus-visible) .profile-row-label{grid-template-columns:1fr;opacity:1;margin-inline:8px 4px}
-.rail.has-rail-kids.compact .rail-profile-row :is(.rail-child,.identity-switch){visibility:hidden;opacity:0;pointer-events:none}
+.rail.has-rail-kids:not(.compact):not([data-viewer-open]) .identity[data-focus] .profile-row-label,
+.rail.has-rail-kids:not(.compact):not([data-viewer-open]) .identity:hover .profile-row-label,
+.rail.has-rail-kids[data-kids-open]:not([data-viewer-open]) .identity .profile-row-label,
+.rail.has-rail-kids[data-kids-open] .rail-child .profile-row-label,
+.web-account-menu .account-profile-v3:is(:hover,:focus-visible) .profile-row-label,
+.web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-child-v3 .profile-row-label{grid-template-columns:1fr;opacity:1;margin-inline:8px 4px}
+.rail.has-rail-kids.compact .rail-profile-row .identity-switch{visibility:hidden;opacity:0;pointer-events:none}
+.rail-profile-preview,.account-profile-preview{position:absolute;top:8px;left:22px;z-index:-1;pointer-events:none;transition:opacity 105ms ease,transform 170ms ease}
+.rail-profile-preview>.avatar,.account-profile-preview>.avatar{border:2px solid #171717;box-sizing:border-box}
+.rail.has-rail-kids.compact .rail-profile-preview,.rail.has-rail-kids[data-kids-open] .rail-profile-preview,
+.web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-profile-preview{opacity:0;transform:translateX(-7px)}
+.rail-profile-primary:has(.rail-profile-preview) .identity-switch{margin-left:7px;transition:margin 170ms ease}
+.rail.has-rail-kids[data-kids-open] .rail-profile-primary .identity-switch{margin-left:0}
 .rail.has-rail-kids .rail-profile-row .identity-switch{padding-left:6px}
 .rail.has-rail-kids[data-viewer-open] .rail-profile-row .identity-switch{padding-left:10px}
-[data-switch-study=kids-rail] .context[data-footer-chooser]>.sheet{left:var(--kids-chooser-start,234px)}
+.rail.has-rail-kids .rail-list{transition:transform 185ms cubic-bezier(.2,.7,.2,1)}
+.rail.has-rail-kids[data-kids-open] .rail-list{transform:translateY(calc(-1 * var(--rail-menu-lift,0px)))}
+.rail-kids-expand,.account-kids-expand{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateY(-5px);
+ transition:grid-template-rows 185ms cubic-bezier(.2,.7,.2,1),opacity 130ms ease,transform 185ms cubic-bezier(.2,.7,.2,1),visibility 0s 185ms}
+.rail.has-rail-kids[data-kids-open] .rail-kids-expand,.web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-kids-expand{
+ grid-template-rows:1fr;opacity:1;visibility:visible;transform:none;transition-delay:0s
+}
+.rail-kids-list,.account-kids-v3{min-height:0;overflow:hidden;display:grid;justify-items:start;gap:4px}
+.rail-kids-expand{margin-inline:-4px}
+.rail-kids-list>button{margin:4px}
+.rail.has-rail-kids:not([data-kids-open]) .rail-child{pointer-events:none}
 [data-switch-study=kids-rail] .web-account-menu{width:min(380px,80cqw)}
-.web-account-menu .account-footer-v3{display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff20}
-.web-account-menu .account-kids-v3{display:contents}
+.web-account-menu .account-footer-v3{display:grid;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff20}
 .web-account-menu .account-footer-v3 :is(.account-profile-v3,.account-child-v3,.account-switch){display:flex;align-items:center;flex:none;width:max-content;height:40px;min-height:40px;min-width:40px;margin:0;padding:4px;overflow:hidden;border-radius:999px}
-.web-account-menu .account-footer-v3 .account-switch{justify-content:center}
+.web-account-menu .account-footer-v3 .account-switch{justify-content:center;margin-left:10px}
 .web-account-menu .account-footer-v3 :is(.account-profile-v3,.account-child-v3):is(:hover,:focus-visible){background:#ffffff24;box-shadow:inset 0 0 0 1px #fff}
 .web-account-menu .account-footer-v3 .avatar{width:32px;height:32px;font-size:16px;flex:none}
+.web-account-menu .account-profile-preview{top:4px}
+@media(prefers-reduced-motion:reduce){.rail.has-rail-kids .rail-list,.rail-kids-expand,.account-kids-expand,.rail-profile-preview,.account-profile-preview,.rail-profile-primary .identity-switch{transition:none!important}}
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
 </style></head>
@@ -2087,7 +2108,9 @@ const rail=()=>{
  const identity=button('identity',(S.auth?avatar(S.profile):ic('user'))+(inline?rowProfileLabel(name):'<span class="identity-label">'+escapeHtml(name)+'</span>'),'identity','aria-label="'+(S.auth?(quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ')+escapeHtml(name):'Войти')+'"');
  const swap=withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'';
  return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':S.auth?'':' has-guest-entry')+(inline?' has-rail-kids':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,label])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+label+'</span>','nav','aria-label="'+label+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+
- (inline?'<div class="rail-profile-row">'+identity+children+swap+'</div>':identity+swap)+'</nav>';
+ (inline?'<div class="rail-profile-row"><div class="rail-profile-primary">'+identity+
+ (kids.length?'<span class="rail-profile-preview" aria-hidden="true">'+avatar(kids[0])+'</span>':'')+swap+'</div>'+
+ (kids.length?'<div class="rail-kids-expand" inert><div class="rail-kids-list">'+children+'</div></div>':'')+'</div>':identity+swap)+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
 const footerViewerOpen=()=>quickSwitch()&&S.auth&&['chooser','add','share','family'].includes(S.mode)&&S.back.some(x=>x.viewerFooter);
@@ -3818,6 +3841,12 @@ function syncTVRailPresentation(){
  const entryClosing=tv.hasAttribute('data-profile-entry-closing');
  const expanded=!entryClosing&&(depth!=='base'||profileRailOpen);
  rail.classList.toggle('compact',!expanded);
+ const children=rail.querySelector('.rail-kids-expand');
+ if(children){
+  const show=expanded&&!rail.hidden&&(S.focus==='identity'||S.focus?.startsWith('rail-child-')||footerViewerOpen());
+  rail.toggleAttribute('data-kids-open',show);
+  children.inert=!show;
+ }
  tvBrandWord.toggleAttribute('data-visible',expanded&&!rail.hidden);
  rail.toggleAttribute('data-viewer-open',footerViewerOpen());
  rail.querySelector('.identity-switch')?.setAttribute('aria-expanded',String(footerViewerOpen()));
@@ -3941,7 +3970,7 @@ function render(profileCovered=false){
  const railKey=[S.auth,S.profile,profile328Enabled(),switchStudy.value,quickSwitch()&&chooserIds().join(','),S.auth&&railChildIds(false,S.profile).join(',')].join(':');
  if(railKey!==railStamp){
   railSlot.innerHTML=rail();railStamp=railKey;sizeTVIdentity(railSlot.firstElementChild);
-  tv.style.setProperty('--kids-chooser-start',Math.max(234,198+54*railSlot.querySelectorAll('.rail-child').length)+'px');
+  railSlot.firstElementChild.style.setProperty('--rail-menu-lift',Math.min(112,railSlot.querySelectorAll('.rail-child').length*28)+'px');
  }
  const r=railSlot.firstElementChild;
  const identity=r.querySelector('.identity');
@@ -4024,9 +4053,9 @@ function putFocus(key,{preserveProfileScroll=false}={}){
  const openProfilePreview=profilePages()&&(!quickSwitch()||!S.auth)&&key==='identity'&&S.focus!=='identity'&&S.mode==='home'&&S.area==='rail';
  if(S.mode==='profile'&&!preserveProfileScroll)tvProfileWheelPanes.delete(activeProfilePane());
  for(const old of tv.querySelectorAll('[data-focus]')){if(old!==el){old.removeAttribute('data-focus');old.tabIndex=-1;}}
- S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');el.focus({preventScroll:true});
+ S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');if(kidsRail())syncTVRailPresentation();el.focus({preventScroll:true});
  if(openProfilePreview){screen(S.auth?'chooser':'login','identity');return;}
- if(S.mode==='profile')syncTVRailPresentation();
+ if(S.mode==='profile'&&!kidsRail())syncTVRailPresentation();
  if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
  if(S.mode==='subscriptions-all'&&el.closest('.sub-showcase')){if(!el.closest('[data-sub-expanded]')){previewSubscription(false,el.closest('.sub-plan-row'));revealSubscriptionFocus(el);}else revealSubscriptionPage(el);}
@@ -4286,10 +4315,11 @@ function steerKidsFooter(key){
  if(!kidsRail()||!S.auth||railSlot.firstElementChild?.classList.contains('compact'))return false;
  const keys=kidsFooterKeys(),i=keys.indexOf(S.focus);
  if(i<0)return false;
- if(key==='ArrowRight'){if(keys[i+1])putFocus(keys[i+1]);else openFooterViewer();return true;}
- if(key==='ArrowLeft'&&i>0){putFocus(keys[i-1]);return true;}
- if(key==='ArrowUp'){putFocus('nav-kid');return true;}
- return key==='ArrowDown';
+ if(key==='ArrowRight'){openFooterViewer();return true;}
+ if(key==='ArrowLeft'&&i>0){putFocus('identity');return true;}
+ if(key==='ArrowDown'){if(keys[i+1])putFocus(keys[i+1]);return true;}
+ if(key==='ArrowUp'){putFocus(keys[i-1]||'nav-kid');return true;}
+ return false;
 }
 function steer(k){
  const remoteKey=document.querySelector('[data-remote="'+k+'"]');
@@ -4348,7 +4378,7 @@ function steer(k){
  }
  if(footerViewerOpen()&&S.mode==='chooser'){
   if(S.focus==='identity-switch'){
-   if(up||left){goBack(kidsRail()&&left?kidsFooterKeys().at(-1):'identity');return;}
+   if(up||left){goBack('identity');return;}
    if(down||right)enterFooterViewer();
    return;
   }
@@ -4431,11 +4461,13 @@ function webMenu(){
  const primary=kidsRail()?webButton('profile',avatar(W.user)+rowProfileLabel(people[W.user].name),'account-summary account-profile-v3','aria-label="Открыть профиль '+webName()+'"'):
   webButton('profile','<b>'+webName()+'</b><small>128 ₽ на счёте</small>','account-summary','aria-label="Открыть профиль '+webName()+'"');
  const swap=webButton('switch',webAccountIcon('swap')+(kidsRail()?'':quickSwitch()?'Сменить профиль':'Переключить аккаунт'),'account-switch','aria-label="Сменить профиль" aria-haspopup="dialog"');
- const childs=()=>'<div class="account-kids-v3">'+railChildIds(true,W.user).map(id=>webButton('viewer-'+id,avatar(id)+rowProfileLabel(people[id].name),'account-child-v3','aria-label="'+escapeHtml(people[id].name)+'"')).join('')+'</div>';
+ const kids=railChildIds(true,W.user);
+ const childs=()=>kids.length?'<div class="account-kids-expand"><div class="account-kids-v3">'+kids.map(id=>webButton('viewer-'+id,avatar(id)+rowProfileLabel(people[id].name),'account-child-v3','aria-label="'+escapeHtml(people[id].name)+'"')).join('')+'</div></div>':'';
  return '<div class="web-menu web-account-menu" id="web-user-menu" aria-label="Меню профиля">'+(kidsRail()?'':primary+swap)+
   '<div class="account-links">'+links([['saved','Буду смотреть','bookmark'],['purchases','Покупки','wallet'],['history','Просмотры','history']])+'<hr>'+
   links([['connect','Вход по коду','code'],['promo','Активация промокода','award'],['subs','Подписки','diamond']])+'</div>'+
-  (kidsRail()?'<div class="account-footer-v3">'+primary+childs()+swap+'</div>':'')+'</div>';
+  (kidsRail()?'<div class="account-footer-v3"><div class="account-profile-primary">'+primary+
+  (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+avatar(kids[0])+'</span>':'')+swap+'</div>'+childs()+'</div>':'')+'</div>';
 }
 const webViewers=()=>quickSwitch()?alternateViewers(true,W.user):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
 function webSwitchDialog(){
