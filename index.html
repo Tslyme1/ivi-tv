@@ -255,7 +255,7 @@
 
 .context.profile-underlay{z-index:1}
 .context.profile-underlay .profile-view{pointer-events:none}
-.tv[data-depth=context]:has(.profile-underlay) .shade:not(.open-rail){background:linear-gradient(90deg,#000 0%,#000 55%,#000e 64%,#0007 84%,#0004 100%)}
+.tv[data-depth=context]:has(.profile-underlay) .shade:not(.open-rail):where(:not([data-left-profile-chooser])){background:linear-gradient(90deg,#000 0%,#000 55%,#000e 64%,#0007 84%,#0004 100%)}
 .profile-who{width:100%;padding:0 6px 0 0;text-align:left;border-radius:16px;justify-content:flex-start;gap:9px}.profile-who small{white-space:nowrap}
 .profile-who>.icon{margin-left:auto;color:#ccc}.profile-who[data-focus]{background:#222}
 .profile-who .avatar{width:54px;height:54px}
@@ -1895,8 +1895,9 @@ const rail=()=>{
  return '<nav class="rail '+(compact?'compact':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><img class="logo full" src="'+assets.logo+'" alt="Иви"><img class="logo compact-mark" src="'+compactIviMark+'" alt=""><div class="rail-list">'+navItems.map(([id,name])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+name+'</span>','nav','aria-label="'+name+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+button('identity',avatar(S.auth?S.profile:'guest')+'<span class="identity-label">'+(S.auth?escapeHtml(profile().name):'Войти')+'</span>','identity','aria-label="'+(S.auth?'Профили, сейчас смотрит '+escapeHtml(profile().name):'Войти')+'"')+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
+const leftProfileChooser=()=>profilePages()&&S.mode==='chooser'&&chooserOverProfile();
 function chooser(){
- const ids=chooserIds(),overProfile=chooserOverProfile();
+ const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser();
  return '<section class="sheet'+(overProfile?' contextual-chooser':'')+'" aria-label="Кто смотрит Иви">'+(overProfile?backButton():'')+'<h2>Кто смотрит Иви?</h2><p class="sub">Здесь все, кто смотрит Иви на этом устройстве</p><div class="chooser">'+(!isChild(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),id===S.profile?'Сейчас смотрит':'')).join('')+row('add','add','Новый')+'</div></section>';
 }
 function pairing(add){
@@ -3559,7 +3560,7 @@ function syncTVRailPresentation(){
  const rail=railSlot.firstElementChild;
  if(!rail)return;
  const depth=tv.dataset.depth,profileRailOpen=profileRailFocused();
- const homeSheet=profilePages()&&depth==='context'&&S.back.some(x=>x.mode==='home')&&!S.back.some(x=>x.mode==='profile');
+ const homeSheet=depth==='context'&&(leftProfileChooser()||profilePages()&&S.back.some(x=>x.mode==='home')&&!S.back.some(x=>x.mode==='profile'));
  rail.classList.toggle('compact',depth==='base'&&!profileRailOpen);
  // Keep the existing rail shade while the wider sheet shade fades in above it.
  railShade.classList.toggle('is-on',!rail.hidden&&(depth==='rail'||profileRailOpen||homeSheet));
@@ -3569,11 +3570,14 @@ function syncTVRail(){
  if(!rail)return;
  const overProfile=S.back.some(x=>x.mode==='profile');
  const profileActive=S.mode==='profile'||overProfile;
- const profileSheet=profile328Enabled()&&(overProfile&&tv.dataset.depth==='context'||
+ const profileSheet=profile328Enabled()&&(overProfile&&tv.dataset.depth==='context'&&!leftProfileChooser()||
   S.mode==='profile'&&Boolean(contextSlot.querySelector('.is-current .has-local-drawer')));
  tv.toggleAttribute('data-profile-sheet-open',profileSheet);
  // Retain the current angle during fade-out so the shadow never flips sides.
- if(tv.dataset.depth==='context')sheetShade.classList.toggle('is-right',overProfile);
+ if(tv.dataset.depth==='context'){
+  sheetShade.classList.toggle('is-right',overProfile&&!leftProfileChooser());
+  sheetShade.toggleAttribute('data-left-profile-chooser',leftProfileChooser());
+ }
  const standaloneSubscriptions=profile328Enabled()&&S.mode==='subscriptions-all';
  rail.hidden=profileSheet||profileActive&&replaceProfileNav()||S.mode==='app-closed'||standaloneSubscriptions;
  tv.toggleAttribute('data-sub-storefront',standaloneSubscriptions);
@@ -3635,7 +3639,7 @@ function render(){
     if(S.mode!=='home'){
      const node=document.createElement('div');node.className='context is-current';
      if(profileMotion&&!outgoing&&(S.mode==='profile'||keepProfile))node.classList.add('profile-screen-enter');
-     node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled());
+     node.toggleAttribute('data-profile-sheet',keepProfile&&depth==='context'&&profile328Enabled()&&!leftProfileChooser());
      node.innerHTML=layers[S.mode]?.()??'';contextSlot.append(node);initProfileScroll(node);
      const g=node.querySelector('.gup-scroll');
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
@@ -3863,9 +3867,15 @@ function steer(k){
  if(S.mode==='profile-info'&&S.profileInfo==='profile-exit'){if(up||down)moveList(['back','sign-out-demo'],delta);return;}
  if(S.mode==='subscriptions-all'&&profile328Enabled()){steerSubscriptions(k);return;}
  if(S.mode==='subscriptions-all'){if(up||down)moveList(['back','profile-plan','plan-amediateka','plan-start'],delta);return;}
- const keys={chooser:[...(chooserOverProfile()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
+ const keys={chooser:[...(chooserOverProfile()&&!leftProfileChooser()?['back']:[]),...(!isChild(S.profile)?['share']:[]),...chooserIds().map(x=>'person-'+x),'add'],login:['manual'],add:['back','manual'],share:['back','family','invite-phone'],gift:['gift-done'],family:familyKeys()}[S.mode];
  if(!keys)return;
  if(nkeys.includes(S.focus)){
+   if(leftProfileChooser()){
+    if(left){goBack();return;}
+    if(right){putFocus(keys.includes(S.drawerFocus)?S.drawerFocus:'person-'+S.profile);return;}
+    if(up||down)moveList(nkeys,delta);
+    return;
+   }
    if(profilePages()&&S.focus==='identity'&&(S.mode==='chooser'||S.mode==='login')&&S.back.at(-1)?.mode==='home'){
      if(up){goBack('nav-kid');return;}
      if(left){goBack();return;}
