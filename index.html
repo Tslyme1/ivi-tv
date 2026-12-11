@@ -1906,12 +1906,11 @@
  left:var(--viewer-sheet-start,192px);top:16px;bottom:8px;display:flex;flex-direction:column;align-items:flex-start;
  --viewer-avatar-size:50px;--viewer-row-gap:24px
 }
-/* Keep the six-row viewport and its header fixed; only the list scrolls. */
+/* Keep the header fixed and let the list extend to the bottom of the sheet. */
 .context>.sheet.viewer-chooser>.chooser{
- --viewer-top-pad:16px;--viewer-bottom-pad:20px;
- flex:0 1 auto;min-height:0;width:calc(100% + 8px);margin-top:3px;
+ --viewer-top-pad:16px;--viewer-bottom-pad:26px;
+ flex:1 1 0;min-height:0;width:calc(100% + 8px);margin-top:3px;
  padding-block:var(--viewer-top-pad) var(--viewer-bottom-pad);row-gap:var(--viewer-row-gap);
- block-size:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
  max-height:none;align-content:start;
  scroll-snap-type:y mandatory;scroll-padding-block-start:var(--viewer-top-pad)
 }
@@ -1919,7 +1918,12 @@
  min-height:var(--viewer-avatar-size);grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr) 16px;scroll-snap-align:start
 }
 .sheet.viewer-chooser>.chooser>.person>.avatar{width:var(--viewer-avatar-size);height:var(--viewer-avatar-size)}
-.sheet.viewer-chooser>.chooser.is-scrolled{mask-image:linear-gradient(to bottom,transparent,#000 15px)}
+.sheet.viewer-chooser>.chooser{--viewer-top-fade:0px;--viewer-bottom-fade:0px}
+.sheet.viewer-chooser>.chooser.is-scrolled{--viewer-top-fade:15px}
+.sheet.viewer-chooser>.chooser[data-viewer-more-below]{--viewer-bottom-fade:24px}
+.sheet.viewer-chooser>.chooser:is(.is-scrolled,[data-viewer-more-below]){
+ mask-image:linear-gradient(to bottom,transparent,#000 var(--viewer-top-fade),#000 calc(100% - var(--viewer-bottom-fade)),transparent);
+}
 .sheet.viewer-chooser>.chooser[data-viewer-gliding]{scroll-snap-type:none}
 .context[data-viewer-add-sheet]:not([data-footer-chooser]):not([data-profile-picker-direct])>.sheet.add{left:var(--viewer-sheet-start,192px);right:auto}
 .context[data-footer-chooser]>.sheet.viewer-chooser,.context[data-footer-chooser]>.sheet{left:234px}
@@ -3780,6 +3784,11 @@ function profilePosition(el,pane){
  const scale=viewport.height/Math.max(1,pane.offsetHeight)||1;
  return {y:pane.scrollTop+(item.top-viewport.top)/scale,h:item.height/scale};
 }
+function syncChooserScrollEdges(list){
+ list.classList.toggle('is-scrolled',list.scrollTop>3);
+ if(list.matches('.viewer-chooser>.chooser'))
+  list.toggleAttribute('data-viewer-more-below',list.scrollHeight-list.clientHeight-list.scrollTop>3);
+}
 const profileScrollFrames=new WeakMap();
 function glideProfile(pane,top,isActive=()=>pane===activeProfilePane(),settle=()=>{}){
  const target=Math.min(Math.max(0,pane.scrollHeight-pane.clientHeight),Math.max(0,top));
@@ -4159,7 +4168,8 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
      const g=node.querySelector('.gup-scroll');
      if(g){g.scrollTop=S.gupScroll;g.addEventListener('scroll',()=>{if(g.closest('.is-current'))S.gupScroll=g.scrollTop;},{passive:true});}
      for(const scroller of node.querySelectorAll('.family-scroll,.viewer-chooser>.chooser')){
-      scroller.addEventListener('scroll',()=>scroller.classList.toggle('is-scrolled',scroller.scrollTop>3),{passive:true});
+      syncChooserScrollEdges(scroller);
+      scroller.addEventListener('scroll',()=>syncChooserScrollEdges(scroller),{passive:true});
       if(scroller.matches('.viewer-chooser>.chooser'))scroller.addEventListener('wheel',()=>{
        const pending=profileScrollFrames.get(scroller);
        if(!pending)return;
@@ -5179,7 +5189,7 @@ function refreshViewerList(list,next){
  list.replaceChildren(...next.childNodes);
  list.removeAttribute('data-viewer-gliding');
  list.scrollTop=scroll;
- list.classList.toggle('is-scrolled',list.scrollTop>3);
+ syncChooserScrollEdges(list);
  fadeViewerList(list,snapshot);
 }
 function reflectChildCount(){document.querySelector('#child-count-field').hidden=switchRoster.value!=='multi';childCountPicker.reflect();}
@@ -5329,6 +5339,8 @@ function refreshProfileNames(){
  }
  for(const item of tv.querySelectorAll('.is-current .chooser [data-key^="person-"]:not([data-viewer-list-exit] *)'))
   updateProfileName(item.querySelector('.pname'),item.dataset.key.slice(7));
+ const activeTVChooser=contextSlot.querySelector('.is-current .viewer-chooser>.chooser');
+ if(activeTVChooser)syncChooserScrollEdges(activeTVChooser);
  const account=web.querySelector('.web-account-menu [data-web-action="profile"]');
  if(account){
   const name=people[W.user].name;account.setAttribute('aria-label','Открыть профиль '+name);
