@@ -1901,44 +1901,35 @@
 .rail.has-viewer-switch[data-viewer-open] .identity-label{opacity:0;transform:translateX(-6px)}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch{left:66px;width:120px;padding-left:10px;background:#ffffff24;color:#fff}
 .rail.has-viewer-switch[data-viewer-open] .identity-switch-label{opacity:1;transform:none}
-.sheet.viewer-chooser{left:max(192px,calc(var(--identity-expanded-width,132px) + 32px));--viewer-avatar-size:56px;--viewer-row-gap:24px}
-/* Five complete rows with room for the focus ring and a soft leading edge. */
-.sheet.viewer-chooser>.chooser{
- --viewer-top-pad:20px;--viewer-bottom-pad:22px;
- margin-top:7px;padding-block:var(--viewer-top-pad) var(--viewer-bottom-pad);
- row-gap:var(--viewer-row-gap);
- max-height:calc(5 * var(--viewer-avatar-size) + 4 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
- scroll-snap-type:y mandatory;scroll-padding-block-start:var(--viewer-top-pad);
+.context>.sheet.viewer-chooser{
+ left:192px;top:16px;bottom:8px;display:flex;flex-direction:column;align-items:flex-start;
+ --viewer-avatar-size:50px;--viewer-row-gap:24px
 }
-.sheet.viewer-chooser>.chooser>.person{min-height:var(--viewer-avatar-size);scroll-snap-align:start}
+/* Keep the six-row viewport and its header fixed; only the list scrolls. */
+.context>.sheet.viewer-chooser>.chooser{
+ --viewer-top-pad:16px;--viewer-bottom-pad:20px;
+ flex:0 1 auto;min-height:0;width:calc(100% + 8px);margin-top:3px;
+ padding-block:var(--viewer-top-pad) var(--viewer-bottom-pad);row-gap:var(--viewer-row-gap);
+ block-size:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
+ max-height:none;align-content:start;
+ scroll-snap-type:y mandatory;scroll-padding-block-start:var(--viewer-top-pad)
+}
+.context>.sheet.viewer-chooser>.chooser>.person{
+ min-height:var(--viewer-avatar-size);grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr) 16px;scroll-snap-align:start
+}
+.sheet.viewer-chooser>.chooser>.person>.avatar{width:var(--viewer-avatar-size);height:var(--viewer-avatar-size)}
 .sheet.viewer-chooser>.chooser.is-scrolled{mask-image:linear-gradient(to bottom,transparent,#000 15px)}
 .sheet.viewer-chooser>.chooser[data-viewer-gliding]{scroll-snap-type:none}
-.context[data-viewer-add-sheet]:not([data-footer-chooser]):not([data-profile-picker-direct])>.sheet.add{left:max(192px,calc(var(--identity-expanded-width,132px) + 32px));right:auto}
-.context[data-footer-chooser]>.sheet{left:234px}
-/* Fit six complete rows in either main-menu chooser, with room for the focus ring. */
-.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser):has(.chooser>.person:nth-child(6)){top:16px;--viewer-avatar-size:50px}
-.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser)>.chooser:has(>.person:nth-child(6)){
- --viewer-top-pad:16px;--viewer-bottom-pad:20px;margin-top:3px;
- max-height:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
-}
-.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser):has(.chooser>.person:nth-child(6))>.chooser>.person{grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr) 16px}
-.context:not([data-profile-picker-direct])>.viewer-chooser:not(.contextual-chooser):has(.chooser>.person:nth-child(6))>.chooser>.person>.avatar{width:var(--viewer-avatar-size);height:var(--viewer-avatar-size)}
-.context[data-profile-picker-direct]>.sheet{left:32px;right:auto}
-/* Fit the standalone viewer list to the TV safe area without clipping its focus ring. */
-.context[data-profile-picker-direct]>.viewer-chooser{bottom:14px;display:flex;flex-direction:column;align-items:flex-start}
-.context[data-profile-picker-direct]>.viewer-chooser>.chooser{flex:0 1 auto;min-height:0;width:calc(100% + 8px)}
-/* Keep six full rows in the tall, standalone picker without changing its 24px rhythm. */
-.context[data-profile-picker-direct]>.viewer-chooser:has(.chooser>.person:nth-child(6)){
- top:16px;bottom:8px;--viewer-avatar-size:50px;
-}
-.context[data-profile-picker-direct]>.viewer-chooser>.chooser:has(>.person:nth-child(6)){
- margin-top:3px;max-height:calc(6 * var(--viewer-avatar-size) + 5 * var(--viewer-row-gap) + var(--viewer-top-pad) + var(--viewer-bottom-pad));
-}
-.context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person>.avatar{
- width:var(--viewer-avatar-size);height:var(--viewer-avatar-size);
-}
+.context[data-viewer-add-sheet]:not([data-footer-chooser]):not([data-profile-picker-direct])>.sheet.add{left:192px;right:auto}
+.context[data-footer-chooser]>.sheet.viewer-chooser,.context[data-footer-chooser]>.sheet{left:234px}
+.context[data-profile-picker-direct]>.sheet.viewer-chooser,.context[data-profile-picker-direct]>.sheet{left:32px;right:auto}
 .context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person{width:100%;grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr)}
 .context[data-profile-picker-direct]>.viewer-chooser>.chooser>.person>.next-icon{display:none}
+.tv .rail.has-rail-kids[data-viewer-open] .rail-list{transform:translateY(-56px)}
+.web-switcher{position:relative;height:min(590px,calc(var(--web-picker-height,580px) - 24px))}
+.local-drawer.profile-chooser .local-detail-body{position:relative}
+.local-drawer.profile-chooser .chooser{height:350px;align-content:start}
+[data-viewer-list-exit], [data-viewer-list-exit] *{pointer-events:none!important}
 .rail.has-viewer-switch .identity-switch[data-focus]{background:#ffffff36;color:#fff}
 [data-switch-study=current] .rail:not(.compact):not(.has-guest-entry) .identity-label{translate:0 -2px}
 .rail-profile-row{position:absolute;left:12px;bottom:24px;display:grid;pointer-events:none}
@@ -4945,7 +4936,7 @@ web.addEventListener('keydown',e=>{
   if(/^Arrow(Left|Right|Up|Down)$/.test(e.key)){e.preventDefault();moveDeviceDrawer(deviceLayer,e.target,e.key,true);return;}
  }
  if(e.key==='Tab'&&d?.classList.contains('local-drawer')){
-  const items=[...d.querySelectorAll('button:not([disabled]),input,a[href]')],i=items.indexOf(e.target);
+  const items=[...d.querySelectorAll(':is(button:not([disabled]),input,a[href]):not([data-viewer-list-exit] *)')],i=items.indexOf(e.target);
   if(e.shiftKey&&i<=0){e.preventDefault();items.at(-1)?.focus();return;}
   if(!e.shiftKey&&(i===items.length-1||i<0)){e.preventDefault();items[0]?.focus();return;}
  }
@@ -5001,12 +4992,12 @@ web.addEventListener('keydown',e=>{
   if(e.shiftKey&&i<=0){e.preventDefault();items.at(-1)?.focus();}else if(!e.shiftKey&&i===items.length-1){e.preventDefault();items[0]?.focus();}
  }
  if(quickSwitch()&&W.dialog==='switch'&&['ArrowUp','ArrowDown'].includes(e.key)&&e.target.matches('.web-viewer')){
-  const row=Array.from(web.querySelectorAll('.web-switcher .web-viewer'));
+  const row=Array.from(web.querySelectorAll('.web-switcher .web-viewer:not([data-viewer-list-exit] *)'));
   const next=row[row.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)];
   e.preventDefault();next?.focus();return;
  }
  if(W.dialog==='switch'&&e.key==='Tab'){
-  const items=[...web.querySelectorAll('.web-switcher button,.web-switcher input')],i=items.indexOf(document.activeElement);
+  const items=[...web.querySelectorAll('.web-switcher :is(button,input):not([data-viewer-list-exit] *)')],i=items.indexOf(document.activeElement);
   if(e.shiftKey&&i<=0){e.preventDefault();items.at(-1)?.focus();return;}
   if(!e.shiftKey&&i===items.length-1){e.preventDefault();items[0]?.focus();return;}
  }
@@ -5025,13 +5016,39 @@ function reflectSwitchStudy(){
  document.documentElement.dataset.switchStudy=switchStudy.value;
  studyPicker.reflect();rosterPicker.reflect();
 }
+const viewerFades=new WeakMap();
+function viewerSnapshot(list){
+ if(!list||!list.getClientRects().length||reducedMotion())return null;
+ const layer=list.cloneNode(true);
+ layer.inert=true;layer.setAttribute('aria-hidden','true');layer.dataset.viewerListExit='';
+ for(const node of layer.querySelectorAll('[data-key],[data-web-action],[data-focus],[id]'))
+  for(const name of ['data-key','data-web-action','data-focus','id'])node.removeAttribute(name);
+ return {layer,scroll:list.scrollTop};
+}
+function fadeViewerList(list,snapshot){
+ const previous=viewerFades.get(list);
+ if(previous){previous.cleanup();previous.incoming.cancel();}
+ if(!snapshot)return;
+ const {layer,scroll}=snapshot;
+ layer.style.cssText=`position:absolute;inset:auto;left:${list.offsetLeft}px;top:${list.offsetTop}px;width:${list.offsetWidth}px;height:${list.offsetHeight}px;margin:0;overflow:hidden;scroll-snap-type:none;z-index:1`;
+ list.after(layer);layer.scrollTop=scroll;
+ const incoming=list.animate([{opacity:0},{opacity:1}],{duration:245,easing:'ease-in-out'});
+ const outgoing=layer.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'});
+ const cleanup=()=>{outgoing.cancel();layer.remove();};
+ const motion={incoming,cleanup};viewerFades.set(list,motion);
+ incoming.finished.then(()=>{cleanup();if(viewerFades.get(list)===motion)viewerFades.delete(list);},cleanup);
+}
 function refreshViewerList(list,next){
+ const keys=el=>Array.from(el.children).map(row=>(row.dataset.key||row.dataset.webAction||'')+row.textContent).join('|');
+ if(keys(list)===keys(next))return;
+ const snapshot=viewerSnapshot(list);
  const scroll=list.scrollTop,pending=profileScrollFrames.get(list);
  if(pending){cancelAnimationFrame(pending.frame);profileScrollFrames.delete(list);}
  list.replaceChildren(...next.childNodes);
  list.removeAttribute('data-viewer-gliding');
  list.scrollTop=scroll;
  list.classList.toggle('is-scrolled',list.scrollTop>3);
+ fadeViewerList(list,snapshot);
 }
 function refreshDeviceRoster(){
  rosterPicker.reflect();
@@ -5054,9 +5071,10 @@ function refreshDeviceRoster(){
  const list=web.querySelector('.web-switcher .web-viewer-list');
  const scroll=list?.scrollTop||0;
  if(webViewerChanged||W.menu){
+  const snapshot=viewerSnapshot(list);
   renderWeb(true);
   const updated=web.querySelector('.web-switcher .web-viewer-list');
-  if(updated)updated.scrollTop=scroll;
+  if(updated){updated.scrollTop=scroll;fadeViewerList(updated,snapshot);}
   if(inlineChooser){
    const mount=detailMount(true);
    detailList(mount).inert=true;
