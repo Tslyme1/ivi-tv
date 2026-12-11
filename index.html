@@ -2141,7 +2141,7 @@ function localChildren(isWeb){
  return all.filter(([,id])=>!W.inlineHiddenKids?.includes(id));
 }
 const childAge=([,,,meta])=>meta;
-const chooserCaption=(id,current)=>id===current?'Сейчас смотрит':'';
+const chooserCaption=(id,current)=>[isChild(id)?'Ребёнок':'',id===current?'Сейчас смотрит':''].filter(Boolean).join(' · ');
 const profile=()=>people[S.profile];
 const hasOwnSubscription=viewer=>people[viewer]?.subscription==='active';
 const canShareSubscription=viewer=>hasOwnSubscription(viewer)&&!isChild(viewer);
