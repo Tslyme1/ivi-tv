@@ -2063,7 +2063,7 @@
 <button type="button" role="option" aria-selected="false" data-scenario="guest">Не авторизован</button>
 </div></div></div>
 <div class="profile-lab">
- <div class="lab-field" id="switch-study-field"><span id="switch-study-caption">Переключение профилей</span><select hidden id="switch-study"><option value="current">Вариант 1</option><option value="kids-rail">Вариант 2</option><option value="focus-rail">Вариант 3</option></select></div>
+ <div class="lab-field" id="switch-study-field"><span id="switch-study-caption">Переключение профилей</span><select hidden id="switch-study"><option value="current">Вариант 1</option><option value="focus-rail">Вариант 2</option></select></div>
  <div class="lab-field" id="profile-names-field"><span id="profile-names-caption">Имена профилей</span><select hidden id="profile-names"><option value="normal">Короткие</option><option value="long">Длинные</option></select></div>
  <div class="lab-field" id="switch-roster-field"><span id="switch-roster-caption">Профили на устройстве</span><select hidden id="switch-roster"><option value="multi" selected>Взрослые и дети</option><option value="kids">Только дети</option><option value="single">Один профиль</option></select></div>
 </div>
@@ -2136,11 +2136,16 @@ function orderChooserViewers(ids){
  return [...owners.flatMap(id=>[id,...ids.filter(child=>people[child]?.parent===id)]),
   ...ids.filter(id=>people[id]?.parent&&!owners.includes(people[id].parent))];
 }
-const railChildIds=(isWeb,current)=>kidsRail()&&!isChild(current)?localChildren(isWeb).map(x=>x[1]).filter(id=>id!==current):[];
+const railChildIds=(isWeb,current)=>kidsRail()&&!isChild(current)?localChildren(isWeb).map(x=>x[1]).filter(id=>id!==current&&people[id]?.parent===current):[];
 const addWebChild=name=>W.webChildren.push({name,parent:ownerOf(W.user)});
 const roster=isWeb=>orderChooserViewers([...demoAdults(),...localChildren(isWeb).map(x=>x[1]),...((isWeb?W.extra:S.extra)?['new']:[])]);
 const showsAllChooserViewers=(current,fromProfile)=>!kidsRail()||fromProfile||isChild(current);
-const accountChooserViewers=(isWeb,current,fromProfile)=>roster(isWeb).filter(id=>showsAllChooserViewers(current,fromProfile)||id===current||!people[id]?.parent);
+const accountChooserViewers=(isWeb,current,fromProfile)=>{
+ const all=roster(isWeb);
+ if(showsAllChooserViewers(current,fromProfile))return all;
+ const onRail=new Set(railChildIds(isWeb,current));
+ return all.filter(id=>!onRail.has(id));
+};
 const tvChooserFromProfile=()=>S.mode==='profile'||S.back.some(entry=>entry.mode==='profile');
 const chooserIds=()=>accountChooserViewers(false,S.profile,tvChooserFromProfile());
 function saveChild(){
@@ -4038,12 +4043,12 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
  const depth=S.mode.startsWith('invite-')?'base':S.mode==='home'?(S.area==='rail'?'rail':'base'):S.mode==='profile'||S.mode==='profile-info'||['subscriptions-all','gup','gup-pay','gup-confirm'].includes(S.mode)||S.mode==='loading'||AUTH_MODES.has(S.mode)?'base':'context';
  tv.dataset.depth=depth;
  sheetShade.classList.toggle('is-on',depth==='context');
- const homeKey=[S.profile,S.tab,profileNames.value].join(':');
+ const homeKey=[S.profile,S.tab].join(':');
  if(homeKey!==homeStamp){homeSlot.innerHTML=home();homeStamp=homeKey;}
  const h=homeSlot.firstElementChild;
  h.inert=depth!=='base'||S.mode!=='home';
  h.dataset.zone=S.mode==='home'&&S.area!=='rail'?S.area:(lastHomeFocus.startsWith('tile-')?'shelf':'hero');
- const railKey=[S.auth,S.profile,profile328Enabled(),switchStudy.value,profileNames.value,quickSwitch()&&chooserIds().join(','),S.auth&&railChildIds(false,S.profile).join(',')].join(':');
+ const railKey=[S.auth,S.profile,profile328Enabled(),switchStudy.value,quickSwitch()&&chooserIds().join(','),S.auth&&railChildIds(false,S.profile).join(',')].join(':');
  if(railKey!==railStamp){
   railSlot.innerHTML=rail();railStamp=railKey;sizeTVIdentity(railSlot.firstElementChild);
  }
@@ -4057,7 +4062,7 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
  
  tv.classList.toggle('is-chooser',S.mode==='chooser');
  if(depth==='context'&&!(quickSwitch()&&S.auth))identity.setAttribute('aria-expanded','true');else identity.removeAttribute('aria-expanded');
- const nextLayer=S.mode==='home'?'home':[S.mode,quickSwitch(),profileNames.value,S.mode==='chooser'&&chooserIds().join(','),['profile','subscriptions-all'].includes(S.mode)&&profile328Enabled(),(S.mode==='profile'||keepProfile)&&replaceProfileNav(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
+ const nextLayer=S.mode==='home'?'home':[S.mode,quickSwitch(),S.mode==='chooser'&&chooserIds().join(','),['profile','subscriptions-all'].includes(S.mode)&&profile328Enabled(),(S.mode==='profile'||keepProfile)&&replaceProfileNav(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
  if(rosterRefresh&&S.mode==='chooser'&&nextLayer!==layerStamp){
    const current=contextSlot.querySelector('.is-current .viewer-chooser');
    if(current){
@@ -5182,7 +5187,7 @@ function resetSwitchStudy(){
 const studyQuery=new URLSearchParams(location.search);
 if(studyQuery.get('names')==='long')profileNames.value='long';
 applyProfileNames();
-if(['kids-rail','focus-rail'].includes(studyQuery.get('switch')))switchStudy.value=studyQuery.get('switch');
+if(['kids-rail','focus-rail'].includes(studyQuery.get('switch')))switchStudy.value='focus-rail';
 if(['single','kids','multi'].includes(studyQuery.get('profiles')))switchRoster.value=studyQuery.get('profiles');
 let openPicker;
 function closeScenarios(restore=false){openPicker?.close(restore);}
@@ -5248,7 +5253,42 @@ const authPicker=bindLabPicker({root:scenario.closest('.scenario-control'),trigg
 const studyPicker=makeStudyPicker(switchStudy),rosterPicker=makeStudyPicker(switchRoster);
 const namesPicker=makeStudyPicker(profileNames);
 namesPicker.reflect();
-profileNames.addEventListener('change',()=>{applyProfileNames();refreshDeviceRoster();if(!W.menu&&!W.dialog&&!detailCard(true))renderWeb(true);});
+const profileNameEffects=new WeakMap();
+function updateProfileName(el,id){
+ if(!el||!people[id]||el.textContent===people[id].name)return;
+ profileNameEffects.get(el)?.cancel();
+ const textNode=el.matches('.web-viewer-name')?Array.from(el.childNodes).find(n=>n.nodeType===Node.TEXT_NODE):null;
+ if(textNode)textNode.nodeValue=people[id].name;else el.textContent=people[id].name;
+ if(!reducedMotion())profileNameEffects.set(el,el.animate([{opacity:.32},{opacity:1}],{duration:225,easing:'ease-out'}));
+}
+function refreshProfileNames(){
+ applyProfileNames();
+ const rail=railSlot.firstElementChild,identity=rail?.querySelector('.identity');
+ if(S.auth&&identity){
+  const prefix=quickSwitch()?'Открыть профиль. Сейчас смотрит ':'Профили, сейчас смотрит ';
+  identity.setAttribute('aria-label',prefix+people[S.profile].name);
+  updateProfileName(identity.querySelector('.identity-label,.profile-row-label>span'),S.profile);
+  if(!kidsRail())sizeTVIdentity(rail);
+ }
+ for(const item of rail?.querySelectorAll('[data-key^="rail-child-"]')??[]){
+  const id=item.dataset.key.slice(11);
+  item.setAttribute('aria-label',people[id].name);updateProfileName(item.querySelector('.profile-row-label>span'),id);
+ }
+ for(const item of tv.querySelectorAll('.is-current .chooser [data-key^="person-"]:not([data-viewer-list-exit] *)'))
+  updateProfileName(item.querySelector('.pname'),item.dataset.key.slice(7));
+ const account=web.querySelector('.web-account-menu [data-web-action="profile"]');
+ if(account){
+  const name=people[W.user].name;account.setAttribute('aria-label','Открыть профиль '+name);
+  updateProfileName(account.querySelector('.profile-row-label>span,:scope>b'),W.user);
+ }
+ for(const item of web.querySelectorAll('.web-account-menu [data-web-action^="viewer-"],.web-switcher .web-viewer[data-web-action^="viewer-"]:not([data-viewer-list-exit] *)')){
+  const id=item.dataset.webAction.slice(7);
+  if(!people[id])continue;
+  if(item.hasAttribute('aria-label'))item.setAttribute('aria-label',people[id].name);
+  updateProfileName(item.querySelector('.profile-row-label>span,.web-viewer-name'),id);
+ }
+}
+profileNames.addEventListener('change',refreshProfileNames);
 switchStudy.addEventListener('change',resetSwitchStudy);
 switchRoster.addEventListener('change',refreshDeviceRoster);
 function reflectScenario(){reflectSwitchStudy();authPicker.reflect();}
