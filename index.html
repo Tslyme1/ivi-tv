@@ -5048,15 +5048,32 @@ function refreshDeviceRoster(){
  render(false,{rosterRefresh:true});
  const webViewerChanged=!roster(true).includes(W.user);
  if(webViewerChanged)W.user='dm';
+ const detail=detailCard(true);
+ const inlineChooser=detail?.dataset.detail==='switch'?detail:null;
+ const scrim=inlineChooser?.parentElement.querySelector('.local-drawer-scrim');
  const list=web.querySelector('.web-switcher .web-viewer-list');
  const scroll=list?.scrollTop||0;
  if(webViewerChanged||W.menu){
   renderWeb(true);
   const updated=web.querySelector('.web-switcher .web-viewer-list');
   if(updated)updated.scrollTop=scroll;
+  if(inlineChooser){
+   const mount=detailMount(true);
+   detailList(mount).inert=true;
+   mount.classList.add('has-local-detail','has-local-drawer');
+   mount.closest('.profile-view').querySelector('.profile-menu').inert=true;
+   web.querySelector('.web-head').inert=true;
+   if(scrim)mount.append(scrim);
+   mount.append(inlineChooser);
+  }
  }else if(W.dialog==='switch'&&list){
   const fresh=document.createElement('template');fresh.innerHTML=webSwitchDialog();
   refreshViewerList(list,fresh.content.querySelector('.web-viewer-list'));
+ }
+ if(inlineChooser){
+  const fresh=document.createElement('template');
+  fresh.innerHTML=localDetailContent('switch',true,webButton);
+  refreshViewerList(inlineChooser.querySelector('.chooser'),fresh.content.querySelector('.chooser'));
  }
 }
 function resetSwitchStudy(){
