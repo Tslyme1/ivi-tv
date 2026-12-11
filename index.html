@@ -2145,7 +2145,7 @@ const button=(id,content,cl='',attrs='')=>'<button type="button" class="'+cl+'"'
 const personRow=(action,id,aid,title,sub='',art=avatar(aid))=>action(id,art+'<span><span class="pname">'+title+'</span>'+(sub?'<small class="pmeta">'+sub+'</small>':'')+'</span>'+ic('right','icon next-icon'),'person');
 const row=(...args)=>personRow(button,...args);
 const chooserShareAvatar=()=>avatar('share').replace('avatar gift','avatar gift chooser-share-avatar').replace('</span>','<span class="chooser-seat-badge">1 место</span></span>');
-const chooserAdd=(action,key)=>personRow(action,key,'add','Добавить','Новый аккаунт');
+const chooserAdd=(action,key)=>personRow(action,key,'add','Добавить','Новый профиль');
 const chooserShare=(action,key)=>personRow(action,key,'share','Поделиться','Подпиской',chooserShareAvatar());
 const line=(id,label)=>button(id,'<span>'+label+'</span>'+ic('right'),'menu-line');
 const qr=(art='')=>art?'<div class="qr">'+art+'</div>':'<div class="qr" role="img" aria-label="Демонстрационный QR-код"><img alt="" src="'+QR_ART+'"></div>';
@@ -4557,7 +4557,7 @@ function webMenu(){
 }
 const webViewers=()=>accountChooserViewers(true,W.user,W.page==='profile');
 function webSwitchDialog(){
- const add=webButton(quickSwitch()?'viewer-add':'auth',avatar('add')+'<span class="web-viewer-name">Добавить<small>Новый аккаунт</small></span>','web-viewer');
+ const add=webButton(quickSwitch()?'viewer-add':'auth',avatar('add')+'<span class="web-viewer-name">Добавить<small>Новый профиль</small></span>','web-viewer');
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
   '<header class="web-switcher-head"><h2 class="chooser-title" id="web-switch-title">Сменить профиль</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
   '<div class="web-viewer-list" aria-label="Профили">'+
