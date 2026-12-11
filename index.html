@@ -1994,10 +1994,11 @@
 [data-switch-study=quick] .web-switcher .web-viewer .avatar{border-radius:50%}
 [data-switch-study=quick] .web-switcher .web-viewer-list{margin-bottom:0}
 
-.tv .sheet.viewer-chooser>.sub.chooser-title,.web-switcher-head>.sub.chooser-title{font-size:13px;line-height:18px;font-weight:400;color:#b0aeb3;letter-spacing:0;text-align:start}
-.tv .sheet.viewer-chooser>.sub.chooser-title{margin:0 0 12px}
-.web-switcher-head>.sub.chooser-title{margin:0}
-[data-ui-version=nebula] :is(.tv,.web-preview) .profile-328 .local-detail[data-detail=switch] .local-detail-head h2{color:#b0aeb3;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0}
+
+.chooser-share-avatar{position:relative}
+.chooser-share-avatar>img{transform:translateY(-8%)}
+.chooser-seat-badge{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;display:block;padding:2px 4px;border-radius:20px;background:#1f0b1ceF;color:#fff;font-size:8px;font-weight:650;line-height:1;letter-spacing:0;text-shadow:0 1px 2px #160716}
+.tv .chooser-seat-badge{font-size:9px}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -2103,8 +2104,11 @@ const avatar=(id)=>{
  return '<span class="avatar"'+(item.color?' style="background:'+item.color+'"':'')+'>'+(item.asset?'<img alt="" src="'+assets[item.asset]+'">':item.letter)+'</span>';
 };
 const button=(id,content,cl='',attrs='')=>'<button type="button" class="'+cl+'"'+(window.iviNebula?.mark(cl)||'')+' data-key="'+id+'" tabindex="'+(S.focus===id?'0':'-1')+'" '+attrs+'>'+content+'</button>';
-const personRow=(action,id,aid,title,sub='')=>action(id,avatar(aid)+'<span><span class="pname">'+title+'</span>'+(sub?'<small class="pmeta">'+sub+'</small>':'')+'</span>'+ic('right','icon next-icon'),'person');
+const personRow=(action,id,aid,title,sub='',art=avatar(aid))=>action(id,art+'<span><span class="pname">'+title+'</span>'+(sub?'<small class="pmeta">'+sub+'</small>':'')+'</span>'+ic('right','icon next-icon'),'person');
 const row=(...args)=>personRow(button,...args);
+const chooserShareAvatar=()=>avatar('share').replace('avatar gift','avatar gift chooser-share-avatar').replace('</span>','<span class="chooser-seat-badge">1 место</span></span>');
+const chooserAdd=(action,key)=>personRow(action,key,'add','Добавить','Новый аккаунт');
+const chooserShare=(action,key)=>personRow(action,key,'share','Поделиться','Подпиской',chooserShareAvatar());
 const line=(id,label)=>button(id,'<span>'+label+'</span>'+ic('right'),'menu-line');
 const qr=(art='')=>art?'<div class="qr">'+art+'</div>':'<div class="qr" role="img" aria-label="Демонстрационный QR-код"><img alt="" src="'+QR_ART+'"></div>';
 const profileBackControl=(action,key)=>action(key,'<svg class="icon detail-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>','local-back','aria-label="Назад"');
@@ -2150,10 +2154,10 @@ function chooser(){
  const ids=chooserIds(),overProfile=chooserOverProfile()&&!leftProfileChooser(),title='Сменить профиль';
  return '<section class="sheet viewer-chooser'+(!quickSwitch()&&overProfile?' contextual-chooser':'')+'"'+(quickSwitch()?' id="tv-chooser"':'')+' aria-label="'+title+'">'+
   (!quickSwitch()&&overProfile?backButton():'')+
-  '<p class="sub chooser-title">'+title+'</p><div class="chooser">'+
+  '<h2 class="chooser-title">'+title+'</h2><div class="chooser">'+
   ids.map(id=>row('person-'+id,id,escapeHtml(people[id].name),chooserCaption(id,S.profile))).join('')+
-  row('add','add','Добавить аккаунт')+
-  (canShareSubscription(S.profile)?row('share','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+'</div></section>';
+  chooserAdd(button,'add')+
+  (canShareSubscription(S.profile)?chooserShare(button,'share'):'')+'</div></section>';
 }
 function pairing(add){
  return '<section class="sheet '+(add?'add':'login')+'" aria-label="'+(add?'Добавить новый аккаунт':'Войти в Иви')+'">'+(add?sheetBack():'')+'<h2>'+(add?'Добавить новый аккаунт':'Войти в Иви')+'</h2><p class="sub">Наведите камеру телефона на QR-код</p><div class="pair">'+qr()+'<strong class="digits">944778</strong><p class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</p></div>'+button('manual','По телефону или почте'+ic('right'),'remote-action')+'</section>';
@@ -3330,8 +3334,8 @@ function localDetailContent(page,isWeb,action){
   const ids=isWeb?webViewers().filter(id=>id!=='new'||viewer==='new'):chooserIds();
   return '<div class="chooser">'+
    ids.map(id=>personRow(action,'inline-view-'+id,id,escapeHtml(people[id].name),chooserCaption(id,viewer))).join('')+
-   personRow(action,'inline-add-account','add','Добавить аккаунт')+
-   (canShareSubscription(viewer)?personRow(action,'inline-share-profile','share','Поделиться подпиской','Ещё 1 место бесплатно'):'')+'</div>';
+   chooserAdd(action,'inline-add-account')+
+   (canShareSubscription(viewer)?chooserShare(action,'inline-share-profile'):'')+'</div>';
  }
  if(page==='add-account')return '<p class="pairing-sub">Наведите камеру телефона на QR-код</p><div class="pair pairing-sheet">'+qr()+
   '<strong class="digits">944778</strong><small class="code-help">Или введите код на другом устройстве,<br>ivi.ru → «Вход по коду»</small>'+action('inline-manual-local','По телефону или почте','remote-action')+'</div>';
@@ -4006,7 +4010,6 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
    if(current){
     const fresh=document.createElement('template');fresh.innerHTML=chooser();
     refreshViewerList(current.querySelector('.chooser'),fresh.content.querySelector('.chooser'));
-    current.querySelector('.sub').textContent=fresh.content.querySelector('.sub').textContent;
     layerStamp=nextLayer;
    }
  }
@@ -4249,6 +4252,7 @@ function simulateSwitch(id){
 }
 function activate(key){
  if(S.mode==='loading'||!key)return;
+ if((S.mode==='chooser'&&key==='share')||key==='inline-share-profile')return;
  if(quickSwitch()&&key==='identity-switch'){
   if(footerViewerOpen()&&S.mode==='chooser'){enterFooterViewer();}
   else openFooterViewer();
@@ -4507,13 +4511,13 @@ function webMenu(){
 }
 const webViewers=()=>accountChooserViewers(true,W.user,W.page==='profile');
 function webSwitchDialog(){
- const add=quickSwitch()?webButton('viewer-add',avatar('add')+'<span>Добавить аккаунт</span>','web-viewer'):webButton('auth','<span class="web-other-login">'+webAccountIcon('login')+'</span>Добавить аккаунт','web-viewer');
+ const add=webButton(quickSwitch()?'viewer-add':'auth',avatar('add')+'<span class="web-viewer-name">Добавить<small>Новый аккаунт</small></span>','web-viewer');
  return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
-  '<header class="web-switcher-head"><p class="sub chooser-title" id="web-switch-title">Сменить профиль</p>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
+  '<header class="web-switcher-head"><h2 class="chooser-title" id="web-switch-title">Сменить профиль</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
   '<div class="web-viewer-list" aria-label="Профили">'+
   webViewers().map(id=>webButton('viewer-'+id,avatar(id)+'<span class="web-viewer-name">'+escapeHtml(people[id].name)+(chooserCaption(id,W.user)?'<small>'+chooserCaption(id,W.user)+'</small>':'')+'</span>'+
   (id===W.user?'<span class="web-viewer-check">'+webAccountIcon('check')+'</span>':''),'web-viewer','aria-current="'+(id===W.user)+'"')).join('')+
-  add+(canShareSubscription(W.user)?webButton('family',avatar('share')+'<span class="web-viewer-name">Поделиться подпиской<small>Ещё 1 место бесплатно</small></span>','web-viewer'):'')+'</div></section></div>';
+  add+(canShareSubscription(W.user)?webButton('family',chooserShareAvatar()+'<span class="web-viewer-name">Поделиться<small>Подпиской</small></span>','web-viewer'):'')+'</div></section></div>';
 }
 const webPlanMark=()=>'<img src="'+planMark+'" alt="">';
 function webProfile(){
@@ -4782,6 +4786,7 @@ function returnQuickWebAdd(){
 }
 web.addEventListener('click',e=>{
  const target=e.target.closest('[data-web-action]');let id=target?.dataset.webAction;
+ if(id==='inline-share-profile'||(id==='family'&&target.closest('.web-switcher')))return;
  if(!profileEntryEnabled()&&webIsAuth()&&(id==='profile'||id==='viewer-'+W.user))return;
  if(profilePages()&&W.page==='profile'&&!W.dialog&&target?.matches('.profile-who')){
   if(target.closest('[inert]'))return;
