@@ -2071,7 +2071,9 @@
 .tv .rail.has-rail-kids .profile-row-label{max-width:116px}
 
 [data-ui-version=nebula] .tv .rail .nav:not([data-focus]){color:#8f8f8f}
-.tv .hero.is-kids .hero-art{right:0;background-position:right center}
+.tv .hero.is-kids{background:#000}
+.tv .hero.is-kids .hero-art{right:0;background-position:right center;--kids-hero-edge:linear-gradient(to bottom,#000 calc(100% - 12px),transparent calc(100% - 3px));-webkit-mask-image:var(--kids-hero-edge);mask-image:var(--kids-hero-edge)}
+.tv .hero.is-kids::after{border-bottom:3px solid #000;background-origin:border-box}
 .tv .hero.is-kids .herocopy{top:68px}
 .tv .hero.is-kids .kids-title-logo{width:245px;max-width:100%;height:auto;display:block;margin-bottom:12px}
 .tv .kids-home .home-track{position:relative;padding-bottom:38px;transform:translateY(var(--kids-home-y,0px))}
