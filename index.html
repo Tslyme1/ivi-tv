@@ -2000,8 +2000,9 @@
 
 .chooser-share-avatar{position:relative}
 .chooser-share-avatar>img{transform:translateY(-8%)}
-.chooser-seat-badge{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;display:block;padding:2px 4px;border-radius:20px;background:#1f0b1ceF;color:#fff;font-size:8px;font-weight:650;line-height:1;letter-spacing:0;text-shadow:0 1px 2px #160716}
-.tv .chooser-seat-badge{font-size:9px}
+.chooser-share-avatar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to bottom,transparent 45%,rgba(0,0,0,.53) 76%,rgba(0,0,0,.83) 100%);pointer-events:none;z-index:1}
+.chooser-seat-caption{position:absolute;z-index:2;left:50%;bottom:12%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:8px;font-weight:650;line-height:1;text-shadow:0 1px 2px #160716;pointer-events:none}
+.tv .chooser-seat-caption{font-size:9px}
 
 .tv .rail:not(.has-guest-entry) .identity-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .profile-row-label>span{text-overflow:ellipsis}
@@ -2013,7 +2014,6 @@
 .context>.sheet.viewer-chooser>.chooser>.person{grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr)}
 .context>.sheet.viewer-chooser .next-icon{display:none}
 .tv .sheet.viewer-chooser>h2.chooser-title,.web-switcher .web-switcher-head>h2.chooser-title{font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;color:#a8a6ac}
-.chooser-seat-badge{bottom:11%;padding-inline:3px}
 .tv .rail.has-rail-kids .rail-profile-row .identity-switch{height:39px;width:max-content;max-width:160px;padding:0 10px;justify-content:flex-start;gap:7px;margin:0;font-size:15px;font-weight:500;line-height:20px;color:#a8a6ac;background:transparent}
 .tv .rail.has-rail-kids:not(.compact)[data-kids-open] .rail-profile-row .identity-switch{visibility:visible;opacity:1;pointer-events:auto}
 .tv .rail.has-rail-kids[data-kids-open] .identity-switch .identity-switch-label{opacity:1;transform:none;font-size:15px;font-weight:500}
@@ -2177,7 +2177,7 @@ const avatar=(id)=>{
 const button=(id,content,cl='',attrs='')=>'<button type="button" class="'+cl+'"'+(window.iviNebula?.mark(cl)||'')+' data-key="'+id+'" tabindex="'+(S.focus===id?'0':'-1')+'" '+attrs+'>'+content+'</button>';
 const personRow=(action,id,aid,title,sub='',art=avatar(aid))=>action(id,art+'<span><span class="pname">'+title+'</span>'+(sub?'<small class="pmeta">'+sub+'</small>':'')+'</span>'+ic('right','icon next-icon'),'person');
 const row=(...args)=>personRow(button,...args);
-const chooserShareAvatar=()=>avatar('share').replace('avatar gift','avatar gift chooser-share-avatar').replace('</span>','<span class="chooser-seat-badge">1 место</span></span>');
+const chooserShareAvatar=()=>avatar('share').replace('avatar gift','avatar gift chooser-share-avatar').replace('</span>','<span class="chooser-seat-caption">1 место</span></span>');
 const chooserAdd=(action,key)=>personRow(action,key,'add','Добавить','Профиль');
 const chooserShare=(action,key)=>personRow(action,key,'share','Поделиться','Подпиской',chooserShareAvatar());
 const line=(id,label)=>button(id,'<span>'+label+'</span>'+ic('right'),'menu-line');
