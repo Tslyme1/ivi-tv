@@ -2009,9 +2009,8 @@
 <button type="button" role="option" aria-selected="false" data-scenario="guest">Не авторизован</button>
 </div></div></div>
 <div class="profile-lab">
- <div class="lab-field" id="profile-entry-field"><span id="profile-entry-caption">Сценарий</span><select hidden id="profile-entry"><option value="full">Переключение + профиль</option><option value="switch-only">Только переключение</option></select></div>
  <div class="lab-field" id="switch-study-field"><span id="switch-study-caption">Переключение профилей</span><select hidden id="switch-study"><option value="current">Вариант 1</option><option value="kids-rail">Вариант 2</option></select></div>
- <div class="lab-field" id="profile-names-field"><span id="profile-names-caption">Имена профилей</span><select hidden id="profile-names"><option value="normal">Текущие</option><option value="long">Длинные</option></select></div>
+ <div class="lab-field" id="profile-names-field"><span id="profile-names-caption">Имена профилей</span><select hidden id="profile-names"><option value="normal">Короткие</option><option value="long">Длинные</option></select></div>
  <div class="lab-field" id="switch-roster-field"><span id="switch-roster-caption">Профили на устройстве</span><select hidden id="switch-roster"><option value="multi" selected>Взрослые и дети</option><option value="kids">Только дети</option><option value="single">Один профиль</option></select></div>
 </div>
 <button type="button" class="control-button quiet" id="simulate" hidden>Сымитировать вход с телефона</button></div>
@@ -2044,8 +2043,7 @@ const S={mode:'home',area:'hero',focus:'watch',auth:true,profile:'dm',extended:f
 const switchStudy=document.querySelector('#switch-study'),switchRoster=document.querySelector('#switch-roster');
 const kidsRail=()=>switchStudy.value==='kids-rail';
 const quickSwitch=kidsRail;
-const profileEntry=document.querySelector('#profile-entry');
-const profileEntryEnabled=()=>profileEntry.value==='full';
+const profileEntryEnabled=()=>false;
 const profileNames=document.querySelector('#profile-names');
 const normalNames=Object.fromEntries(Object.entries(people).map(([id,p])=>[id,p.name]));
 const longNames={dm:'Дмитрий Александрович',da:'Дарья Константиновна',ki:'Мария Дмитриевна',new:'Алексей Владимирович',vas:'Василиса Александровна',ol:'Ольга Константиновна',al:'Алиса Дмитриевна'};
@@ -5112,7 +5110,6 @@ function resetSwitchStudy(){
  if(trigger?.closest('.profile-lab'))trigger.focus({preventScroll:true});
 }
 const studyQuery=new URLSearchParams(location.search);
-if(studyQuery.get('flow')==='switch-only')profileEntry.value='switch-only';
 if(studyQuery.get('names')==='long')profileNames.value='long';
 applyProfileNames();
 if(studyQuery.get('switch')==='kids-rail')switchStudy.value='kids-rail';
@@ -5178,11 +5175,10 @@ function makeStudyPicker(field){
 const authPicker=bindLabPicker({root:scenario.closest('.scenario-control'),trigger:scenario,list:scenarioList,label:scenarioLabel,read:()=>selectedScenario,write:value=>{
  selectedScenario=value;reflectScenario();start(selectedScenario);resetWeb();
 }});
-const studyPicker=makeStudyPicker(switchStudy),rosterPicker=makeStudyPicker(switchRoster),entryPicker=makeStudyPicker(profileEntry);
+const studyPicker=makeStudyPicker(switchStudy),rosterPicker=makeStudyPicker(switchRoster);
 const namesPicker=makeStudyPicker(profileNames);
-entryPicker.reflect();namesPicker.reflect();
+namesPicker.reflect();
 profileNames.addEventListener('change',()=>{applyProfileNames();refreshDeviceRoster();if(!W.menu&&!W.dialog&&!detailCard(true))renderWeb(true);});
-profileEntry.addEventListener('change',resetSwitchStudy);
 switchStudy.addEventListener('change',resetSwitchStudy);
 switchRoster.addEventListener('change',refreshDeviceRoster);
 function reflectScenario(){reflectSwitchStudy();authPicker.reflect();}
