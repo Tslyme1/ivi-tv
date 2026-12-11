@@ -1881,6 +1881,13 @@
 .controls .lab-field{display:grid;gap:8px;min-width:0}
 .controls .lab-field>span{padding-inline:3px;color:#acabb3;font-size:clamp(12px,.85vw,14px);line-height:1.3}
 .profile-lab [hidden]{display:none}
+.lab-checkbox{display:flex;align-items:center;gap:8px;min-height:32px;margin-top:-12px;padding-inline:3px;color:#acabb3;cursor:pointer;font-size:clamp(12px,.85vw,14px);line-height:1.3}
+.lab-checkbox:hover{color:#e5e3eb}
+.lab-checkbox input{appearance:none;display:grid;place-items:center;flex:none;width:15px;height:15px;margin:0;border:1px solid #87858e;border-radius:4px;background:transparent;cursor:pointer}
+.lab-checkbox input:checked{border-color:#acabb3;background:#acabb3}
+.lab-checkbox input:checked::after{content:'';width:7px;height:4px;border:solid #24242b;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.lab-checkbox input:focus-visible{outline:2px solid #eee;outline-offset:3px}
+@media(forced-colors:active){.lab-checkbox input{appearance:auto}}
 /* This footer opens the picker only when its explicit switch action is reached. */
 .rail.has-viewer-switch .identity{transition:width var(--move),bottom var(--move),background 160ms ease,color 160ms ease}
 .rail:not(.has-guest-entry) .identity{height:48px;width:var(--identity-expanded-width,132px);padding:8px}
@@ -2081,6 +2088,7 @@
  <div class="lab-field" id="profile-names-field"><span id="profile-names-caption">Имена профилей</span><select hidden id="profile-names"><option value="normal">Короткие</option><option value="long">Длинные</option></select></div>
  <div class="lab-field" id="switch-roster-field"><span id="switch-roster-caption">Профили на устройстве</span><select hidden id="switch-roster"><option value="multi" selected>Взрослые и дети</option><option value="kids">Только дети</option><option value="single">Один профиль</option></select></div>
  <div class="lab-field" id="child-count-field"><span id="child-count-caption">Детские профили</span><select hidden id="child-count"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+ <label class="lab-checkbox"><input type="checkbox" id="kids-sidebar" autocomplete="off"><span>Дети в сайдбаре</span></label>
 </div>
 <button type="button" class="control-button quiet" id="simulate" hidden>Сымитировать вход с телефона</button></div>
 <div class="remote" aria-label="Виртуальный пульт"><div class="cross"><button data-remote="ArrowUp" aria-label="Вверх"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5-5 5 5"/></svg></button><button data-remote="ArrowLeft" aria-label="Влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5-5 5 5 5"/></svg></button><button class="ok" data-remote="Enter" aria-label="ОК">OK</button><button data-remote="ArrowRight" aria-label="Вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5 5 5-5 5"/></svg></button><button data-remote="ArrowDown" aria-label="Вниз"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5 5 5-5"/></svg></button></div><button class="remote-back" data-remote="Escape" aria-label="Назад"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5 5 9l5 4M5 9h8a3.5 3.5 0 0 1 0 7h-3"/></svg></button></div>
@@ -2110,9 +2118,10 @@ const tv=document.querySelector('#tv'), viewport=document.querySelector('#viewpo
 let seq=0, toastTimer;
 const S={mode:'home',area:'hero',focus:'watch',auth:true,profile:'dm',extended:false,profileTab:'account',profileScroll:0,profileInfo:'help-signin',profileRight:{},gupPeriod:'month',gupPay:'card',gupScroll:0,children:[],value:'',lang:'en',shift:false,symbols:false,error:'',drawerFocus:'',back:[],extra:false,tab:0,toast:''};
 const switchRoster=document.querySelector('#switch-roster'),childCount=document.querySelector('#child-count');
-const switchVariant='current';
-const focusRail=()=>false;
-const kidsRail=()=>false;
+const kidsSidebar=document.querySelector('#kids-sidebar');
+const focusRail=()=>kidsSidebar.checked;
+const kidsRail=focusRail;
+const switchVariant=()=>focusRail()?'focus-rail':'current';
 const quickSwitch=kidsRail;
 const explicitViewerSwitch=()=>kidsRail()&&!focusRail();
 const profileEntryEnabled=()=>false;
@@ -4102,10 +4111,10 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
  const h=homeSlot.firstElementChild;
  h.inert=depth!=='base'||S.mode!=='home';
  h.dataset.zone=S.mode==='home'&&S.area!=='rail'?S.area:(lastHomeFocus.startsWith('tile-')?'shelf':'hero');
- const railKey=[S.auth,S.profile,profile328Enabled(),switchVariant,quickSwitch()&&chooserIds().join(','),S.auth&&railChildIds(false,S.profile).join(',')].join(':');
+ const railKey=[S.auth,S.profile,profile328Enabled(),switchVariant(),quickSwitch()&&chooserIds().join(','),S.auth&&railChildIds(false,S.profile).join(',')].join(':');
  if(railKey!==railStamp){
   const existing=railSlot.firstElementChild;
-  if(rosterRefresh&&existing?.classList.contains('has-rail-kids')&&existing.dataset.viewer===S.profile&&existing.dataset.variant===switchVariant){
+  if(rosterRefresh&&existing?.classList.contains('has-rail-kids')&&existing.dataset.viewer===S.profile&&existing.dataset.variant===switchVariant()){
    const fresh=document.createElement('template');fresh.innerHTML=rail();
    const updated=fresh.content.firstElementChild,oldList=existing.querySelector('.rail-kids-list'),newList=updated.querySelector('.rail-kids-list');
    const oldButtons=new Map([...oldList.children].map(node=>[node.firstElementChild.dataset.key,node]));
@@ -4120,7 +4129,7 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
    existing.querySelector('.rail-profile-row').style.setProperty('--rail-stack-size',updated.querySelector('.rail-profile-row').style.getPropertyValue('--rail-stack-size'));
   }else{
    railSlot.innerHTML=rail();sizeTVIdentity(railSlot.firstElementChild);
-   railSlot.firstElementChild.dataset.viewer=S.profile;railSlot.firstElementChild.dataset.variant=switchVariant;
+   railSlot.firstElementChild.dataset.viewer=S.profile;railSlot.firstElementChild.dataset.variant=switchVariant();
   }
   railStamp=railKey;
   watchViewerRail();
@@ -4140,6 +4149,7 @@ function render(profileCovered=false,{rosterRefresh=false}={}){
    const current=contextSlot.querySelector('.is-current .viewer-chooser');
    if(current){
     const fresh=document.createElement('template');fresh.innerHTML=chooser();
+    current.parentElement.toggleAttribute('data-focus-viewer',focusRail());
     refreshViewerList(current.querySelector('.chooser'),fresh.content.querySelector('.chooser'));
     layerStamp=nextLayer;
    }
@@ -5171,7 +5181,7 @@ web.addEventListener('keydown',e=>{
 });
 
 function reflectSwitchStudy(){
- document.documentElement.dataset.switchStudy=switchVariant;
+ document.documentElement.dataset.switchStudy=switchVariant();
  rosterPicker.reflect();
 }
 const viewerFades=new WeakMap();
@@ -5364,6 +5374,12 @@ function refreshProfileNames(){
 }
 profileNames.addEventListener('change',refreshProfileNames);
 switchRoster.addEventListener('change',refreshDeviceRoster);
+kidsSidebar.addEventListener('change',()=>{
+ const hadFocus=document.activeElement===kidsSidebar;
+ reflectSwitchStudy();
+ refreshDeviceRoster();
+ if(hadFocus)kidsSidebar.focus({preventScroll:true});
+});
 function reflectScenario(){reflectSwitchStudy();authPicker.reflect();}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.scenario-control'))closeScenarios();});
 document.querySelector('#restart').onclick=()=>{
