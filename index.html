@@ -2013,8 +2013,8 @@
 <button type="button" role="option" aria-selected="false" data-scenario="guest">Не авторизован</button>
 </div></div></div>
 <div class="profile-lab">
- <div class="lab-field" id="switch-study-field"><span id="switch-study-caption">Переключение профилей</span><select hidden id="switch-study"><option value="current">Вариант 1</option><option value="quick">Вариант 2</option><option value="kids-rail">Вариант 3</option></select></div>
- <div class="lab-field" id="switch-roster-field" hidden><span id="switch-roster-caption">Профили на устройстве</span><select hidden id="switch-roster"><option value="single">Один профиль</option><option value="kids">Взрослый и дети</option><option value="multi" selected>Взрослые и дети</option></select></div>
+ <div class="lab-field" id="switch-study-field"><span id="switch-study-caption">Переключение профилей</span><select hidden id="switch-study"><option value="current">Вариант 1</option><option value="kids-rail">Вариант 3</option></select></div>
+ <div class="lab-field" id="switch-roster-field"><span id="switch-roster-caption">Профили на устройстве</span><select hidden id="switch-roster"><option value="single">Один профиль</option><option value="kids">Взрослый и дети</option><option value="multi" selected>Взрослые и дети</option></select></div>
 </div>
 <button type="button" class="control-button quiet" id="simulate" hidden>Сымитировать вход с телефона</button></div>
 <div class="remote" aria-label="Виртуальный пульт"><div class="cross"><button data-remote="ArrowUp" aria-label="Вверх"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5-5 5 5"/></svg></button><button data-remote="ArrowLeft" aria-label="Влево"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5-5 5 5 5"/></svg></button><button class="ok" data-remote="Enter" aria-label="ОК">OK</button><button data-remote="ArrowRight" aria-label="Вправо"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 5 5 5-5 5"/></svg></button><button data-remote="ArrowDown" aria-label="Вниз"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 5 5 5-5"/></svg></button></div><button class="remote-back" data-remote="Escape" aria-label="Назад"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5 5 9l5 4M5 9h8a3.5 3.5 0 0 1 0 7h-3"/></svg></button></div>
@@ -2045,17 +2045,17 @@ let seq=0, toastTimer;
 const S={mode:'home',area:'hero',focus:'watch',auth:true,profile:'dm',extended:false,profileTab:'account',profileScroll:0,profileInfo:'help-signin',profileRight:{},gupPeriod:'month',gupPay:'card',gupScroll:0,children:[],value:'',lang:'en',shift:false,symbols:false,error:'',drawerFocus:'',back:[],extra:false,tab:0,toast:''};
 const switchStudy=document.querySelector('#switch-study'),switchRoster=document.querySelector('#switch-roster');
 const kidsRail=()=>switchStudy.value==='kids-rail';
-const quickSwitch=()=>switchStudy.value==='quick'||kidsRail();
+const quickSwitch=kidsRail;
 const demoAdults=()=>switchRoster.value==='multi'?['dm','da','vas']:['dm'];
 const demoBaseKids=()=>switchRoster.value==='single'?[]:baseChildren;
 const navItems=[['search','Поиск'],['home','Главная'],['tv','ТВ'],['kid','Детям']];
 const baseChildren=[['kid-main','ki',people.ki.name,'Детский профиль'],['kid-alisa','al','Алиса','Детский профиль']];
-const allTVChildren=()=>[...(quickSwitch()?demoBaseKids():baseChildren),...S.children];
+const allTVChildren=()=>[...demoBaseKids(),...S.children];
 const childrenOf=()=>allTVChildren().filter(([,id])=>!S.inlineHiddenKids?.includes(id));
 const isChild=id=>allTVChildren().some(x=>x[1]===id)||Boolean(id?.startsWith('web-kid-'));
 function localChildren(isWeb){
  if(!isWeb)return childrenOf();
- const all=[...(quickSwitch()?demoBaseKids():baseChildren),...(W.webChildren||[]).map(({name,parent},i)=>{
+ const all=[...demoBaseKids(),...(W.webChildren||[]).map(({name,parent},i)=>{
   const id='web-kid-'+i;
   people[id]={name,asset:'ki',parent};
   return [id,id,name,'Детский профиль'];
@@ -2088,7 +2088,7 @@ const roster=isWeb=>orderChooserViewers([...demoAdults(),...localChildren(isWeb)
 const showsAllChooserViewers=(current,fromProfile)=>!kidsRail()||fromProfile||isChild(current);
 const accountChooserViewers=(isWeb,current,fromProfile)=>roster(isWeb).filter(id=>showsAllChooserViewers(current,fromProfile)||id===current||!people[id]?.parent);
 const tvChooserFromProfile=()=>S.mode==='profile'||S.back.some(entry=>entry.mode==='profile');
-const chooserIds=()=>quickSwitch()?accountChooserViewers(false,S.profile,tvChooserFromProfile()):orderChooserViewers(['dm','da',...childrenOf().map(x=>x[1]),...(S.extra?['new']:[])]);
+const chooserIds=()=>accountChooserViewers(false,S.profile,tvChooserFromProfile());
 function saveChild(){
  if(!canAddChild()||!S.value.trim())return;
  const name=S.value.trim(),id='kid-new-'+S.children.length;
@@ -3973,7 +3973,7 @@ function cancelTVProfileCover(){
  entry.motion.reverse();
  entry.motion.finished.then(()=>clearTVProfileEntry(entry),()=>{});
 }
-function render(profileCovered=false){
+function render(profileCovered=false,{rosterRefresh=false}={}){
  const sectionCovered=tvProfileEntry?.phase==='swap';
  if(tvProfileEntry&&!profileCovered&&!sectionCovered&&(tvProfileEntry.phase!=='reveal'||S.mode!==(tvProfileEntry.destination||'profile')))clearTVProfileEntry();
  const previousMode=tv.dataset.mode,previousDepth=tv.dataset.depth;
@@ -4001,7 +4001,16 @@ function render(profileCovered=false){
  
  tv.classList.toggle('is-chooser',S.mode==='chooser');
  if(depth==='context'&&!(quickSwitch()&&S.auth))identity.setAttribute('aria-expanded','true');else identity.removeAttribute('aria-expanded');
- const nextLayer=S.mode==='home'?'home':[S.mode,quickSwitch(),quickSwitch()&&chooserIds().join(','),['profile','subscriptions-all'].includes(S.mode)&&profile328Enabled(),(S.mode==='profile'||keepProfile)&&replaceProfileNav(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
+ const nextLayer=S.mode==='home'?'home':[S.mode,quickSwitch(),S.mode==='chooser'&&chooserIds().join(','),['profile','subscriptions-all'].includes(S.mode)&&profile328Enabled(),(S.mode==='profile'||keepProfile)&&replaceProfileNav(),S.profile,S.extra,S.children.length,S.lang,S.shift,S.symbols,S.profileInfo,S.gupPeriod,S.gupPay].join(':');
+ if(rosterRefresh&&S.mode==='chooser'&&nextLayer!==layerStamp){
+   const current=contextSlot.querySelector('.is-current .viewer-chooser');
+   if(current){
+    const fresh=document.createElement('template');fresh.innerHTML=chooser();
+    refreshViewerList(current.querySelector('.chooser'),fresh.content.querySelector('.chooser'));
+    current.querySelector('.sub').textContent=fresh.content.querySelector('.sub').textContent;
+    layerStamp=nextLayer;
+   }
+ }
  if(nextLayer!==layerStamp){
    const old=contextSlot.querySelector('.is-current');
    const retained=contextSlot.querySelector('.profile-underlay');
@@ -4057,7 +4066,13 @@ function render(profileCovered=false){
 
  if(S.toast)toastSlot.innerHTML='<p class="toast">'+S.toast+'</p>';
  simulate.hidden=!(S.mode==='login'||S.mode==='add');simulate.textContent=S.mode==='add'?'Сымитировать добавление с телефона':'Сымитировать вход с телефона';
- syncTVRail();syncAuth();if(S.focus) putFocus(S.focus);
+ syncTVRail();syncAuth();
+ if(rosterRefresh){
+  if(S.drawerFocus&&!get(S.drawerFocus))S.drawerFocus='';
+  if(S.mode==='chooser'&&!get(S.focus))S.focus='person-'+S.profile;
+  if(S.focus&&!get(S.focus))S.focus=S.area==='rail'?'identity':'p-tab-'+S.profileTab;
+ }
+ if(S.focus) putFocus(S.focus,{preserveProfileScroll:rosterRefresh,preserveViewerScroll:rosterRefresh});
 }
 window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render();return;}if(S.mode==='profile'){if(S.focus?.startsWith('inline-')){closeLocalDetail(false,false);S.focus='p-tab-'+S.profileTab;}if(!profile328Enabled()&&['device-code','device-list'].includes(S.focus))S.focus='p-tab-devices';
  if((replaceProfileNav()&&nkeys().includes(S.focus))||(!replaceProfileNav()&&S.focus==='profile-parent-back'))S.focus='p-tab-'+S.profileTab;
@@ -4067,7 +4082,7 @@ window.addEventListener('ivi-ui-version-change',()=>{if(S.mode==='home'){render(
   render();
  }});
 function get(key){return tv.querySelector('[data-key="'+key+'"]:not(.is-leaving *, .profile-underlay *, .rail[hidden] *)')}
-function putFocus(key,{preserveProfileScroll=false}={}){
+function putFocus(key,{preserveProfileScroll=false,preserveViewerScroll=false}={}){
  const el=get(key);if(!el)return;
  const openProfilePreview=profilePages()&&(!quickSwitch()||!S.auth)&&key==='identity'&&S.focus!=='identity'&&S.mode==='home'&&S.area==='rail';
  if(S.mode==='profile'&&!preserveProfileScroll)tvProfileWheelPanes.delete(activeProfilePane());
@@ -4075,7 +4090,7 @@ function putFocus(key,{preserveProfileScroll=false}={}){
  S.focus=key;if(S.mode==='home'&&S.area!=='rail'){lastHomeFocus=key;homeSlot.firstElementChild.dataset.zone=S.area;if(key.startsWith('tile-')){const paper=el.closest('.paper-home');if(paper){S.area='shelf';paper.dataset.zone='shelf';const i=Number(key.slice(5))%5;el.closest('.posters').style.transform='translateX('+(-Math.max(0,i-3)*210)+'px)';}else homeSlot.querySelector('.posters').style.transform='translateX('+(-Math.max(0,Number(key.slice(5))-2)*110)+'px)';}} el.tabIndex=0;el.setAttribute('data-focus','');if(kidsRail())syncTVRailPresentation();el.focus({preventScroll:true});
  if(openProfilePreview){screen(S.auth?'chooser':'login','identity');return;}
  if(S.mode==='profile'&&!kidsRail())syncTVRailPresentation();
- if(S.mode==='family'||S.mode==='chooser') revealFamily(el);
+ if(S.mode==='family'||S.mode==='chooser'&&!preserveViewerScroll) revealFamily(el);
  if(S.mode==='gup'&&el.closest('.gup-scroll'))revealGup(el);
  if(S.mode==='subscriptions-all'&&el.closest('.sub-showcase')){if(!el.closest('[data-sub-expanded]')){previewSubscription(false,el.closest('.sub-plan-row'));revealSubscriptionFocus(el);}else revealSubscriptionPage(el);}
  if(S.mode==='profile'&&detailCard(false)?.contains(el)){
@@ -4488,7 +4503,7 @@ function webMenu(){
   (kidsRail()?'<div class="account-footer-v3"><div class="account-profile-primary">'+primary+
   (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+swap+'</div>'+childs()+'</div>':'')+'</div>';
 }
-const webViewers=()=>quickSwitch()?accountChooserViewers(true,W.user,W.page==='profile'):orderChooserViewers(['dm',...localChildren(true).map(x=>x[1]),'da','vas','new']);
+const webViewers=()=>accountChooserViewers(true,W.user,W.page==='profile');
 function webSwitchDialog(){
  if(quickSwitch())return '<div class="web-switch-overlay"><section class="web-switcher" role="dialog" aria-modal="true" aria-labelledby="web-switch-title">'+
   '<header class="web-switcher-head"><h2 id="web-switch-title">Сменить профиль</h2>'+webButton('close-switch',webAccountIcon('close'),'web-switcher-close','aria-label="Закрыть"')+'</header>'+
@@ -5009,8 +5024,40 @@ web.addEventListener('keydown',e=>{
 function reflectSwitchStudy(){
  document.documentElement.dataset.switchStudy=switchStudy.value;
  studyPicker.reflect();rosterPicker.reflect();
- const visible=quickSwitch()&&selectedScenario==='authorized';
- document.querySelector('#switch-roster-field').hidden=!visible;
+}
+function refreshViewerList(list,next){
+ const scroll=list.scrollTop,pending=profileScrollFrames.get(list);
+ if(pending){cancelAnimationFrame(pending.frame);profileScrollFrames.delete(list);}
+ list.replaceChildren(...next.childNodes);
+ list.removeAttribute('data-viewer-gliding');
+ list.scrollTop=scroll;
+ list.classList.toggle('is-scrolled',list.scrollTop>3);
+}
+function refreshDeviceRoster(){
+ rosterPicker.reflect();
+ if(!roster(false).includes(S.profile)){
+  S.profile='dm';
+  // This retained profile was drawn for a viewer no longer on the device.
+  contextSlot.querySelector('.profile-underlay')?.remove();
+ }
+ if(S.back.some(entry=>entry.focus?.startsWith('rail-child-'))){
+  const railKids=railChildIds(false,S.profile);
+  for(const entry of S.back)
+   if(entry.focus?.startsWith('rail-child-')&&!railKids.includes(entry.focus.slice(11)))entry.focus='identity';
+ }
+ render(false,{rosterRefresh:true});
+ const webViewerChanged=!roster(true).includes(W.user);
+ if(webViewerChanged)W.user='dm';
+ const list=web.querySelector('.web-switcher .web-viewer-list');
+ const scroll=list?.scrollTop||0;
+ if(webViewerChanged||W.menu){
+  renderWeb(true);
+  const updated=web.querySelector('.web-switcher .web-viewer-list');
+  if(updated)updated.scrollTop=scroll;
+ }else if(W.dialog==='switch'&&list){
+  const fresh=document.createElement('template');fresh.innerHTML=webSwitchDialog();
+  refreshViewerList(list,fresh.content.querySelector('.web-viewer-list'));
+ }
 }
 function resetSwitchStudy(){
  closeScenarios();reflectSwitchStudy();
@@ -5019,7 +5066,7 @@ function resetSwitchStudy(){
  if(trigger?.closest('.profile-lab'))trigger.focus({preventScroll:true});
 }
 const studyQuery=new URLSearchParams(location.search);
-if(['quick','kids-rail'].includes(studyQuery.get('switch')))switchStudy.value=studyQuery.get('switch');
+if(studyQuery.get('switch')==='kids-rail')switchStudy.value='kids-rail';
 if(['single','kids','multi'].includes(studyQuery.get('profiles')))switchRoster.value=studyQuery.get('profiles');
 let openPicker;
 function closeScenarios(restore=false){openPicker?.close(restore);}
@@ -5083,7 +5130,8 @@ const authPicker=bindLabPicker({root:scenario.closest('.scenario-control'),trigg
  selectedScenario=value;reflectScenario();start(selectedScenario);resetWeb();
 }});
 const studyPicker=makeStudyPicker(switchStudy),rosterPicker=makeStudyPicker(switchRoster);
-for(const field of [switchStudy,switchRoster])field.addEventListener('change',resetSwitchStudy);
+switchStudy.addEventListener('change',resetSwitchStudy);
+switchRoster.addEventListener('change',refreshDeviceRoster);
 function reflectScenario(){reflectSwitchStudy();authPicker.reflect();}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.scenario-control'))closeScenarios();});
 document.querySelector('#restart').onclick=()=>{
