@@ -1999,6 +1999,32 @@
 .chooser-share-avatar>img{transform:translateY(-8%)}
 .chooser-seat-badge{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);white-space:nowrap;display:block;padding:2px 4px;border-radius:20px;background:#1f0b1ceF;color:#fff;font-size:8px;font-weight:650;line-height:1;letter-spacing:0;text-shadow:0 1px 2px #160716}
 .tv .chooser-seat-badge{font-size:9px}
+
+.tv .rail:not(.has-guest-entry) .identity-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.profile-row-label>span{text-overflow:ellipsis}
+.tv .rail.has-rail-kids .rail-profile-row .profile-pill{max-width:160px}
+.tv .rail.has-rail-kids .profile-row-label{min-width:0;max-width:104px}
+.web-account-menu .account-footer-v3 .profile-pill{max-width:100%}
+.web-account-menu .account-footer-v3 .profile-row-label{max-width:min(160px,39cqw);min-width:0}
+.context>.sheet.viewer-chooser .person .pname,.local-drawer.profile-chooser .person .pname{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.context>.sheet.viewer-chooser>.chooser>.person{grid-template-columns:var(--viewer-avatar-size) minmax(0,1fr)}
+.context>.sheet.viewer-chooser .next-icon{display:none}
+.tv .sheet.viewer-chooser>h2.chooser-title,.web-switcher .web-switcher-head>h2.chooser-title{font-size:15px;line-height:20px;font-weight:500;letter-spacing:0;color:#a8a6ac}
+.chooser-seat-badge{bottom:11%;padding-inline:3px}
+.tv .rail.has-rail-kids .rail-profile-row .identity-switch{height:39px;width:max-content;max-width:160px;padding:0 10px;justify-content:flex-start;gap:7px;margin:0;font-size:15px;font-weight:500;line-height:20px;color:#a8a6ac;background:transparent}
+.tv .rail.has-rail-kids:not(.compact)[data-kids-open] .rail-profile-row .identity-switch{visibility:visible;opacity:1;pointer-events:auto}
+.tv .rail.has-rail-kids[data-kids-open] .identity-switch .identity-switch-label{opacity:1;transform:none;font-size:15px;font-weight:500}
+.tv .rail.has-rail-kids .rail-profile-row .identity-switch[data-focus],.tv .rail.has-rail-kids[data-viewer-open] .rail-profile-row .identity-switch{color:#fff;background:#ffffff24}
+.tv .rail.has-rail-kids .rail-kids-expand,.web-account-menu .account-kids-expand{transform:none;transition:grid-template-rows 375ms cubic-bezier(.26,.65,.3,1),opacity 260ms ease,visibility 0s 375ms}
+.tv .rail.has-rail-kids[data-kids-open] .rail-kids-expand,.web-account-menu .account-footer-v3:is(:hover,:focus-within) .account-kids-expand{transition-delay:0s}
+.tv .rail.has-rail-kids .rail-kids-list>.profile-pill-slot,.web-account-menu .account-kids-v3>.profile-pill-slot{transform:none;transition:opacity 245ms ease;transition-delay:0s}
+.tv .rail.has-rail-kids[data-kids-open] .rail-profile-preview{visibility:hidden}
+.context[data-footer-chooser]>.sheet.viewer-chooser{left:192px;animation:ivi-chooser-soft-in 330ms cubic-bezier(.25,.6,.35,1) both}
+.context.is-leaving[data-footer-chooser]>.sheet.viewer-chooser{animation:contextOut 195ms ease both}
+@keyframes ivi-chooser-soft-in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.web-account-menu .account-switch-slot .account-switch{justify-content:flex-start;margin:4px 0 0;padding-inline:9px;gap:7px}
+.web-account-menu .account-footer-v3:not(:hover):not(:focus-within) .account-switch-slot{height:0;overflow:hidden;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.tv .rail.has-rail-kids :is(.rail-kids-expand,.profile-pill-slot),.web-account-menu :is(.account-kids-expand,.profile-pill-slot){transition:none!important}.context[data-footer-chooser]>.sheet.viewer-chooser{animation:none!important}}
 </style></head>
 <body><main class="shell">
 <div class="workspace"><div class="viewport" id="viewport"><div class="tv" id="tv" aria-label="Интерфейс Иви ТВ"></div><div class="web-preview" id="web-preview" aria-label="Интерфейс Иви в браузере" hidden></div></div>
@@ -2047,7 +2073,7 @@ const quickSwitch=kidsRail;
 const profileEntryEnabled=()=>false;
 const profileNames=document.querySelector('#profile-names');
 const normalNames=Object.fromEntries(Object.entries(people).map(([id,p])=>[id,p.name]));
-const longNames={dm:'Дмитрий Александрович',da:'Дарья Константиновна',ki:'Мария Дмитриевна',new:'Алексей Владимирович',vas:'Василиса Александровна',ol:'Ольга Константиновна',al:'Алиса Дмитриевна'};
+const longNames={dm:'+7 (999) •••-12-34',da:'username_ivi_20318462',ki:'Мария Дмитриевна',new:'user_481627309',vas:'Участник 837209154',ol:'olga.family_ivi2026',al:'Алиса Дмитриевна'};
 function applyProfileNames(){
  const names=profileNames.value==='long'?longNames:normalNames;
  for(const [id,name] of Object.entries(names))people[id].name=name;
@@ -2130,8 +2156,8 @@ const rail=()=>{
  const swap=withSwitch?button('identity-switch',webAccountIcon('swap')+'<span class="identity-switch-label">Сменить</span>','identity-switch','aria-label="Сменить профиль" aria-expanded="false" aria-controls="tv-chooser"'):'';
  return '<nav class="rail '+(compact?'compact':'')+(withSwitch?' has-viewer-switch':S.auth?'':' has-guest-entry')+(inline?' has-rail-kids':'')+'" aria-label="Главное меню"'+(S.mode==='loading'?' inert':'')+'><div class="rail-list">'+navItems.map(([id,label])=>button('nav-'+id,(profile328Enabled()?railIcon(id):ic(id))+'<span class="nav-label">'+label+'</span>','nav','aria-label="'+label+'"'+(id==='home'?' aria-current="page"':''))).join('')+'</div>'+
  (inline?'<div class="rail-profile-row"><div class="rail-profile-primary">'+identity+
- (kids.length?'<span class="rail-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+swap+'</div>'+
- (kids.length?'<div class="rail-kids-expand" inert><div class="rail-kids-list">'+children+'</div></div>':'')+'</div>':identity+swap)+'</nav>';
+ (kids.length?'<span class="rail-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+'</div>'+
+ '<div class="rail-kids-expand" inert><div class="rail-kids-list">'+children+'<div class="profile-pill-slot rail-switch-slot">'+swap+'</div></div></div></div>':identity+swap)+'</nav>';
 };
 const chooserOverProfile=()=>profile328Enabled()&&S.back.some(x=>x.mode==='profile');
 const footerViewerOpen=()=>quickSwitch()&&S.auth&&['chooser','add','share','family'].includes(S.mode)&&S.back.some(x=>x.viewerFooter);
@@ -3844,12 +3870,11 @@ function sizeTVIdentity(rail){
  const width=measure.offsetWidth;measure.remove();
  // Keep the profile pill equally snug in both sidebar variants.
  const chrome=55;
- const expanded=Math.min(216,Math.max(76,width+chrome));
- const ratio=Math.min(1,(expanded-chrome)/Math.max(1,width));
- const font=Math.max(12,15*ratio);
+ const expanded=Math.min(160,Math.max(76,width+chrome));
+ const font=15;
  tv.style.setProperty('--identity-expanded-width',expanded+'px');
  tv.style.setProperty('--identity-name-size',font+'px');
- tv.style.setProperty('--identity-name-scale',String(Math.min(1,ratio*15/font)));
+ tv.style.setProperty('--identity-name-scale','1');
 }
 document.fonts?.ready.then(()=>sizeTVIdentity(railSlot.firstElementChild));
 function profileRailFocused(){
@@ -3865,7 +3890,7 @@ function syncTVRailPresentation(){
  rail.classList.toggle('compact',!expanded);
  const children=rail.querySelector('.rail-kids-expand');
  if(children){
-  const show=expanded&&!rail.hidden&&(S.focus==='identity'||S.focus?.startsWith('rail-child-')||footerViewerOpen());
+  const show=expanded&&!rail.hidden&&(S.focus==='identity'||S.focus==='identity-switch'||S.focus?.startsWith('rail-child-')||footerViewerOpen());
   rail.toggleAttribute('data-kids-open',show);
   children.inert=!show;
  }
@@ -4349,13 +4374,14 @@ function activate(key){
  if(key.startsWith('tile-')){flash('Воспроизведение не входит в прототип');}
 }
 function moveList(keys,delta){const i=keys.indexOf(S.focus);if(i<0){if(keys.length)putFocus(keys[0]);return;}const target=keys[i+delta];if(target)putFocus(target);}
-const kidsFooterKeys=()=>['identity',...railChildIds(false,S.profile).map(id=>'rail-child-'+id)];
+const kidsFooterKeys=()=>['identity',...railChildIds(false,S.profile).map(id=>'rail-child-'+id),...(kidsRail()&&S.auth?['identity-switch']:[])];
 const nkeys=()=>['nav-search','nav-home','nav-tv','nav-kid',...(S.auth?kidsFooterKeys():['identity'])];
 function steerKidsFooter(key){
  if(!kidsRail()||!S.auth||railSlot.firstElementChild?.classList.contains('compact'))return false;
  const keys=kidsFooterKeys(),i=keys.indexOf(S.focus);
  if(i<0)return false;
- if(key==='ArrowRight'){if(i===0)openFooterViewer();else putFocus('identity');return true;}
+ if(key==='ArrowRight'&&S.focus==='identity-switch'){openFooterViewer();return true;}
+ if(key==='ArrowRight')return false;
  if(key==='ArrowLeft'&&i>0){putFocus('identity');return true;}
  if(key==='ArrowDown'){if(keys[i+1])putFocus(keys[i+1]);return true;}
  if(key==='ArrowUp'){putFocus(keys[i-1]||'nav-kid');return true;}
@@ -4375,7 +4401,6 @@ function steer(k){
  if(S.mode==='home'){
    if(S.area==='rail'){
      if(steerKidsFooter(k))return;
-     if(right&&quickSwitch()&&S.auth&&S.focus==='identity'){openFooterViewer();return;}
      if(right){if(S.focus==='identity'&&!(quickSwitch()&&S.auth)){if(profilePages())openIdentity();return;}homeScreen(lastHomeFocus,lastHomeFocus.startsWith('tile-')?'shelf':lastHomeFocus.startsWith('filter-')?'filters':'hero');return;}
      if(up||down)moveList(nkeys(),delta);
      return;
@@ -4418,7 +4443,7 @@ function steer(k){
  }
  if(footerViewerOpen()&&S.mode==='chooser'){
   if(S.focus==='identity-switch'){
-   if(up||left){goBack('identity');return;}
+   if(up||left){goBack(up?(kidsFooterKeys().at(-2)||'identity'):'identity');return;}
    if(down||right)enterFooterViewer();
    return;
   }
@@ -4500,14 +4525,14 @@ function webMenu(){
  const links=(rows)=>rows.map(([id,label,icon])=>webButton(id,webAccountIcon(icon)+'<span>'+label+'</span>')).join('');
  const primary=kidsRail()?profilePill(webButton,'profile',W.user,'account-summary account-profile-v3','Открыть профиль '+people[W.user].name):
   webButton('profile','<b>'+webName()+'</b><small>128 ₽ на счёте</small>','account-summary','aria-label="Открыть профиль '+webName()+'"');
- const swap=webButton('switch',webAccountIcon('swap')+(kidsRail()?'':quickSwitch()?'Сменить профиль':'Переключить аккаунт'),'account-switch','aria-label="Сменить профиль" aria-haspopup="dialog"');
+ const swap=webButton('switch',webAccountIcon('swap')+(kidsRail()?'Сменить профиль':quickSwitch()?'Сменить профиль':'Переключить аккаунт'),'account-switch','aria-label="Сменить профиль" aria-haspopup="dialog"');
  const kids=railChildIds(true,W.user);
  const childs=()=>kids.length?'<div class="account-kids-expand"><div class="account-kids-v3">'+kids.map(id=>pillSlot(profilePill(webButton,'viewer-'+id,id,'account-child-v3'))).join('')+'</div></div>':'';
  return '<div class="web-menu web-account-menu" id="web-user-menu" aria-label="Меню профиля">'+(kidsRail()?'':primary+swap)+
   '<div class="account-links">'+links([['saved','Буду смотреть','bookmark'],['purchases','Покупки','wallet'],['history','Просмотры','history']])+'<hr>'+
   links([['connect','Вход по коду','code'],['promo','Активация промокода','award'],['subs','Подписки','diamond']])+'</div>'+
   (kidsRail()?'<div class="account-footer-v3"><div class="account-profile-primary">'+primary+
-  (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+swap+'</div>'+childs()+'</div>':'')+'</div>';
+  (kids.length?'<span class="account-profile-preview" aria-hidden="true">'+kids.map(avatar).join('')+'</span>':'')+'</div>'+childs()+'<div class="account-switch-slot">'+swap+'</div></div>':'')+'</div>';
 }
 const webViewers=()=>accountChooserViewers(true,W.user,W.page==='profile');
 function webSwitchDialog(){
